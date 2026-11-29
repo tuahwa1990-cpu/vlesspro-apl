@@ -2,7 +2,7 @@ name: Bina APK
 on:
   push:
     branches: [main]
-    paths-ignore: ['README.md']
+    paths-ignore: ['README.md', 'netwrt/**', '.github/workflows/bina-netwrt.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -29,7 +29,7 @@ jobs:
       - name: Bina
         env:
           KS_PASS: ${{ secrets.KS_PASS }}
-        run: gradle assembleRelease --no-daemon --stacktrace -PvCode=${{ github.run_number }} -PvName=1.0.${{ github.run_number }}
+        run: gradle :app:assembleRelease --no-daemon --stacktrace -PvCode=${{ github.run_number }} -PvName=1.0.${{ github.run_number }}
       - name: Terbit
         env:
           GH_TOKEN: ${{ github.token }}
