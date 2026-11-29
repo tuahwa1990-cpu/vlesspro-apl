@@ -16,6 +16,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -118,7 +120,10 @@ private fun Rangka() {
 private fun MenuTimbul(buka: Boolean, bahagian: String, pilih: (String) -> Unit) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
         AnimatedVisibility(visible = buka, enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut() + slideOutVertically { it / 2 }) {
-            Kad(mod = Modifier.padding(bottom = 4.dp)) { MenuGrid(pilih, bahagian) }
+            val tinggi = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.6f).dp
+            Kad(mod = Modifier.padding(bottom = 96.dp).heightIn(max = tinggi)) {
+                Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())) { MenuGrid(pilih, bahagian) }
+            }
         }
     }
 }
