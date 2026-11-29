@@ -31,8 +31,8 @@ fun LogMasuk() {
     var pasang by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = 40.dp)) {
-        Kad {
-            Teks("NetWrt", 30, Tema.pal.ac, true)
+        Hero {
+            Teks("NetWrt", 34, Tema.pal.teks, true)
             Sub(t("log_info"))
             Medan(ip, { ip = it.trim() }, t("alamat_modem"))
             Medan(kata, { kata = it }, t("kata_root"), kata = true)
@@ -54,7 +54,7 @@ fun LogMasuk() {
             }
             Mesej(msg, mj)
         }
-        if (pasang) Kad(t("pasang_semula")) {
+        if (pasang) Kad(t("pasang_semula"), ikon = "🛠️") {
             Sub(t("pasang_info2"))
             val ctx2 = LocalContext.current
             Btn(t("pasang_sekarang"), mod = Modifier.fillMaxWidth()) {

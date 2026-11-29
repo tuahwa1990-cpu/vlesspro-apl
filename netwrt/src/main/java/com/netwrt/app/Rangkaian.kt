@@ -28,7 +28,7 @@ private fun masaSah(s: String) = Regex("^([01][0-9]|2[0-3]):[0-5][0-9]$").matche
 @Composable
 fun Rangkaian() {
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 12.dp)) {
-        Kad { Teks(t("alat_rangkaian"), 22, Tema.pal.teks, true) }
+        Hero { Teks("🌐 " + t("alat_rangkaian"), 24, Tema.pal.teks, true) }
         Kelajuan(); JadualWifi(); BandTerbaik(); SaluranWifi(); KualitiIsyarat(); GrafTambahan()
     }
 }
@@ -51,7 +51,7 @@ private fun Kelajuan() {
     }
     LaunchedEffect(Unit) { ambil() }
     LaunchedEffect(jalan) { while (jalan) { delay(1000); ambil() } }
-    Kad(t("ujian_kelajuan")) {
+    Kad(t("ujian_kelajuan"), ikon = "⚡") {
         Sub(t("kelajuan_info"))
         val l = hist.lastOrNull()
         var d = l?.get(1)?.toString() ?: "-"; var u = l?.get(2)?.toString() ?: "-"; var p = l?.get(3)?.toString() ?: "-"
@@ -86,7 +86,7 @@ private fun JadualWifi() {
         val j = Api.skrip("wifi.sh", "get")
         if (j.optBoolean("ok")) { on = j.optBoolean("aktif"); if (j.optString("mati").isNotBlank()) mati = j.optString("mati"); if (j.optString("hidup").isNotBlank()) hidup = j.optString("hidup"); padam = j.optBoolean("padam") }
     }
-    Kad(t("jadual_wifi")) {
+    Kad(t("jadual_wifi"), ikon = "🌐") {
         Sub(t("jadual_wifi_info"))
         Suis(t("aktifkan_jadual"), on) { on = it }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -147,7 +147,7 @@ private fun BandTerbaik() {
         if (a.optBoolean("ok")) { autoOn = a.optBoolean("aktif"); if (a.optString("jam").isNotBlank()) autoJam = a.optString("jam") }
     }
     LaunchedEffect(jalan) { while (jalan) { delay(3000); ambil() } }
-    Kad(t("band_terbaik")) {
+    Kad(t("band_terbaik"), ikon = "🎯") {
         Sub(t("band_info"))
         Sub(t("band_5g"))
         nr.chunked(4).forEach { r -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { r.forEach { b -> val k = "5:$b"; Pilih("n$b", k in pilih) { if (k in pilih) pilih.remove(k) else pilih.add(k) } } } }
@@ -216,7 +216,7 @@ private fun SaluranWifi() {
         else if (j.optBoolean("jalan")) { msg = t("mengimbas"); mj = 3 }
     }
     LaunchedEffect(imbas) { while (imbas) { delay(2500); ambil() } }
-    Kad(t("saluran_terbaik")) {
+    Kad(t("saluran_terbaik"), ikon = "🧭") {
         Sub(t("saluran_info"))
         Btn(if (imbas) t("mengimbas") else t("imbas_sekarang"), aktif = !imbas) {
             imbas = true; msg = t("memulakan_imbasan"); mj = 3
@@ -274,7 +274,7 @@ private fun KualitiIsyarat() {
             val o = j.a("putus"); putus = (0 until o.length()).mapNotNull { o.optJSONArray(it)?.nums() }.reversed()
         }
     }
-    Kad(t("kualiti_isyarat")) {
+    Kad(t("kualiti_isyarat"), ikon = "📈") {
         Sub(t("isyarat_info"))
         if (sig.size > 1) {
             Garis(listOf(sig.map { it[1].toFloat() }), listOf(Color(0xFF38BDF8)), 110, min = -130f, max = -60f)
@@ -312,7 +312,7 @@ private fun GrafTambahan() {
     }
     LaunchedEffect(Unit) { ambil() }
     LaunchedEffect(jalan) { while (jalan) { delay(3000); ambil() } }
-    Kad(t("graf_tambahan")) {
+    Kad(t("graf_tambahan"), ikon = "📊") {
         Sub(t("graf_info"))
         Btn(t("pasang_graf"), aktif = !jalan) {
             if (!Sesi.buka()) { msg = t("terkunci"); mj = 3 } else scope.launch {

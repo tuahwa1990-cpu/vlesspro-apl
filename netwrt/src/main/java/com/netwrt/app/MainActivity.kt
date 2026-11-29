@@ -4,8 +4,12 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,7 +18,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -24,14 +30,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Store.init(this)
         Bhs.muat()
-        Tema.id = Store.str("tema", "aurora")
+        Tema.id = Store.str("tema", "pelangi")
         setContent { Akar() }
     }
 }
@@ -41,8 +54,14 @@ private fun Akar() {
     val p = Tema.pal
     val cs = if (p.cerah) lightColorScheme(primary = p.ac, background = p.bg, surface = p.kad) else darkColorScheme(primary = p.ac, background = p.bg, surface = p.kad)
     MaterialTheme(colorScheme = cs) {
-        Box(Modifier.fillMaxSize().background(p.bg).statusBarsPadding().navigationBarsPadding()) {
-            if (Sesi.masuk && Sesi.vlessUrl.isNotEmpty()) VlessWeb() else if (Sesi.masuk) Rangka() else LogMasuk()
+        Box(Modifier.fillMaxSize().background(p.bg)) {
+            Canvas(Modifier.fillMaxSize()) {
+                drawRect(Brush.radialGradient(listOf(p.ac.copy(alpha = 0.28f), Color.Transparent), center = Offset(size.width * 0.95f, 0f), radius = size.width * 1.1f))
+                drawRect(Brush.radialGradient(listOf(p.ac2.copy(alpha = 0.22f), Color.Transparent), center = Offset(0f, size.height * 0.85f), radius = size.width * 1.2f))
+            }
+            Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+                if (Sesi.masuk) Rangka() else LogMasuk()
+            }
         }
     }
 }
@@ -53,13 +72,34 @@ private fun Rangka() {
     BackHandler(enabled = tab != 0) { tab = 0 }
     val p = Tema.pal
     Column(Modifier.fillMaxSize()) {
-        Box(Modifier.weight(1f)) {
-            when (tab) { 0 -> Utama(); 1 -> Rangkaian(); 2 -> Peranti(); else -> Lagi() }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text("NetWrt", style = TextStyle(brush = Brush.horizontalGradient(listOf(p.ac, p.ac2)), fontSize = 26.sp, fontWeight = FontWeight.ExtraBold))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Pilih("🎨", false) { val i = Tema.senarai.indexOfFirst { it.id == Tema.id }; Tema.pilih(Tema.senarai[(i + 1) % Tema.senarai.size].id) }
+                Pilih(Bhs.kod.uppercase(), false) { val k = Bhs.nama.map { it.first }; Bhs.pilih(k[(k.indexOf(Bhs.kod) + 1) % k.size]) }
+            }
         }
-        Row(Modifier.fillMaxWidth().background(p.kad).padding(vertical = 6.dp)) {
-            listOf("tab_utama", "tab_rangkaian", "tab_peranti", "tab_lagi").forEachIndexed { i, k ->
-                Box(Modifier.weight(1f).clickable { tab = i }.padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
-                    Teks(t(k), 13, if (tab == i) p.ac else p.sub, tab == i)
+        Box(Modifier.weight(1f)) {
+            Crossfade(targetState = tab, label = "tab") { k ->
+                when (k) { 0 -> Utama(); 1 -> Rangkaian(); 2 -> Peranti(); else -> Lagi() }
+            }
+        }
+        val b = RoundedCornerShape(26.dp)
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp).clip(b).background(p.kad.copy(alpha = 0.96f), b)
+                .border(1.dp, Brush.horizontalGradient(listOf(p.ac.copy(alpha = 0.6f), p.ac2.copy(alpha = 0.6f))), b).padding(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            listOf("🏠" to "tab_utama", "🌐" to "tab_rangkaian", "📱" to "tab_peranti", "⚙️" to "tab_lagi").forEachIndexed { i, (e, k) ->
+                val on = tab == i
+                val ib = RoundedCornerShape(20.dp)
+                Column(
+                    Modifier.weight(1f).clip(ib).then(if (on) Modifier.background(Brush.horizontalGradient(listOf(p.ac.copy(alpha = 0.35f), p.ac2.copy(alpha = 0.35f))), ib) else Modifier)
+                        .clickable { tab = i }.padding(vertical = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(e, fontSize = if (on) 22.sp else 19.sp)
+                    Teks(t(k), 11, if (on) p.teks else p.sub, on)
                 }
             }
         }

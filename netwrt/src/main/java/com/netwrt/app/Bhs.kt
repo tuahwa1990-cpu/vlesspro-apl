@@ -321,7 +321,9 @@ object Bhs {
         "pasang_dibuka" to listOf("Pemasang Android dibuka. Sahkan pemasangan.", "The Android installer opened. Confirm the installation.", "已打开 Android 安装程序，请确认安装。", "Android நிறுவி திறக்கப்பட்டது. நிறுவலை உறுதிப்படுத்தவும்."),
         "sel_berhampiran" to listOf("Sel Berhampiran", "Nearby Cells", "附近小区", "அருகிலுள்ள செல்கள்"),
         "tiada_data" to listOf("Tiada data.", "No data.", "无数据。", "தரவு இல்லை."),
-        "bersambung" to listOf("bersambung", "connected", "已连接", "இணைக்கப்பட்டது")
+        "bersambung" to listOf("bersambung", "connected", "已连接", "இணைக்கப்பட்டது"),
+        "status_had" to listOf("Status had kelajuan", "Speed limit status", "限速状态", "வேக வரம்பு நிலை"),
+        "mati" to listOf("Mati", "Off", "关闭", "அணைவு")
     )
     fun ambil(k: String): String {
         val v = J[k] ?: return k

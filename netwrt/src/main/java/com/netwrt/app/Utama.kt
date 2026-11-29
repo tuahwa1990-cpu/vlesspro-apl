@@ -106,8 +106,8 @@ fun Utama() {
         val plmn = sa?.opt("plmn")?.toString() ?: ""
         val pg = w.optString("ping").toDoubleOrNull()
 
-        Kad {
-            Teks(t("tajuk_utama"), 22, Tema.pal.teks, true)
+        Hero {
+            Teks(t("tajuk_utama"), 26, Tema.pal.teks, true)
             Sub(s.optString("model") + "  ·  NetWrt " + x.optString("ver"))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Cip(if (w.optBoolean("up")) t("online") else t("offline"), if (w.optBoolean("up")) Tema.ok else Tema.buruk)
@@ -125,7 +125,14 @@ fun Utama() {
             }
         }
 
-        Kad(t("isyarat")) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val up = s.optLong("up"); val tp0 = s.optDouble("temp")
+            Jubin("🏓", if (pg == null) "-" else "%.0f ms".format(pg), "Ping", Color(0xFF34D399), Modifier.weight(1f))
+            Jubin("🌡️", if (tp0 > 0) "%.0f°C".format(tp0) else "-", t("suhu"), Color(0xFFFB923C), Modifier.weight(1f))
+            Jubin("👥", x.a("clients").length().toString(), t("peranti"), Color(0xFF38BDF8), Modifier.weight(1f))
+            Jubin("⏱️", if (up >= 86400) "${up / 86400} " + t("hari") else "${up / 3600} " + t("jam"), t("masa_hidup"), Color(0xFFA78BFA), Modifier.weight(1f))
+        }
+        Kad(t("isyarat"), ikon = "📶") {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Gelang(q.pct, if (rsrp != null && rsrp < 0) rsrp.toString() else "-", "RSRP dBm", q.warna)
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -146,7 +153,7 @@ fun Utama() {
             ))
         }
 
-        Kad(t("trafik")) {
+        Kad(t("trafik"), ikon = "🚀") {
             val ld = dl.lastOrNull(); val lu = ul.lastOrNull()
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) { Teks("%.1f".format(ld ?: 0f), 28, Color(0xFF38D6FF), true); Sub("Mbps " + t("turun")) }
@@ -157,7 +164,7 @@ fun Utama() {
             Baris("IP WAN", w.optString("ip").ifBlank { "-" })
         }
 
-        Kad(t("sistem")) {
+        Kad(t("sistem"), ikon = "🖥️") {
             val mu = if (s.optDouble("mem_total") > 0) (100 * (1 - s.optDouble("mem_avail") / s.optDouble("mem_total"))).toFloat() else 0f
             val tp = s.optDouble("temp").toFloat()
             Baris("CPU", if (cpu >= 0) "%.0f%%".format(cpu) else "-"); Bar(maxOf(cpu, 0f) / 100f, cpu > 85)
@@ -167,7 +174,7 @@ fun Utama() {
             Baris(t("beban_sambungan"), s.optString("load") + " / " + s.optInt("conn"))
         }
 
-        Kad(t("antena")) {
+        Kad(t("antena"), ikon = "📡") {
             if (!Sesi.buka()) Kunci() else {
                 val cc = sg.a("nr_cc_info").objs().firstOrNull()
                 if (cc == null) Sub(t("tiada_antena")) else {
@@ -187,7 +194,7 @@ fun Utama() {
             }
         }
 
-        Kad(t("sel_berhampiran")) {
+        Kad(t("sel_berhampiran"), ikon = "🗼") {
             if (!Sesi.buka()) Kunci() else {
                 val nb = (cell.a("sa_info").objs().ifEmpty { cell.a("lte_info").objs() })
                 if (nb.isEmpty()) Sub(t("tiada_data"))
@@ -197,7 +204,7 @@ fun Utama() {
             }
         }
 
-        Kad("Carrier Aggregation") {
+        Kad("Carrier Aggregation", ikon = "🔗") {
             if (!Sesi.buka()) Kunci() else {
                 val pcc = ca.a("nr_pcc_info").objs(); val scc = ca.a("nr_scc_info").objs()
                 if (pcc.isEmpty() && scc.isEmpty()) Sub(t("tiada_ca"))
@@ -206,7 +213,7 @@ fun Utama() {
             }
         }
 
-        Kad(t("peranti_sambung") + " (" + x.a("clients").length() + ")") {
+        Kad(t("peranti_sambung") + " (" + x.a("clients").length() + ")", ikon = "📱") {
             if (!Sesi.buka()) Kunci() else {
                 val cl = x.a("clients").objs()
                 if (cl.isEmpty()) Sub(t("tiada_peranti"))

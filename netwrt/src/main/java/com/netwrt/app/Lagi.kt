@@ -29,7 +29,7 @@ const val VER_APL = "1.0"
 @Composable
 fun Lagi() {
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 12.dp)) {
-        Kad { Teks(t("lagi"), 22, Tema.pal.teks, true) }
+        Hero { Teks("✨ " + t("lagi"), 24, Tema.pal.teks, true) }
         Persediaan(); VlessKad(); DataKuota(); AlatPintar(); Notifikasi(); Sandar(); SandarFail(); Slot(); KemaskiniPenuh(); Lesen(); TemaBahasa(); Tindakan(); Pemasang(); Tentang()
     }
 }
@@ -58,7 +58,7 @@ private fun DataKuota() {
         bulan = try { j.o("bulan_vn").a("interfaces").getJSONObject(0).o("traffic").a("month").objs().takeLast(12).reversed().map { listOf("%d-%02d".format(it.o("date").optInt("year"), it.o("date").optInt("month")), saizB(it.optDouble("rx")), saizB(it.optDouble("tx"))) } } catch (_: Exception) { listOf() }
     }
     LaunchedEffect(Unit) { muat() }
-    Kad(t("data_kuota")) {
+    Kad(t("data_kuota"), ikon = "💾") {
         val lim = (had.toDoubleOrNull() ?: 0.0) * 1073741824
         val p = if (lim > 0) (guna / lim).toFloat().coerceIn(0f, 1f) else 0f
         Baris(t("antara_muka"), iface); Baris(t("mula_kitaran"), mula)
@@ -99,7 +99,7 @@ private fun AlatPintar() {
             qs = q.optString("enabled") == "1"; qd = q.optString("down"); qu = q.optString("up"); qi = q.optString("iface"); qstate = q.optString("state")
         }
     }
-    Kad(t("alat_pintar")) {
+    Kad(t("alat_pintar"), ikon = "🧰") {
         Sub(t("alat_info"))
         Suis(t("pengawas_wan"), wd) { wd = it }
         Medan(tg, { tg = it }, t("sasaran_ping"))
@@ -116,7 +116,7 @@ private fun AlatPintar() {
             Medan(qu, { qu = it.filter { c -> c.isDigit() } }, t("naik_kbps"), Modifier.weight(1f), nombor = true)
         }
         Medan(qi, { qi = it.trim() }, t("antara_muka_qos"))
-        if (qstate.isNotBlank()) Sub(qstate)
+        if (qstate.isNotBlank()) Baris(t("status_had"), if (qstate == "mati") t("mati") else qstate)
         Btn(t("simpan")) {
             if (!Sesi.buka()) { msg = t("terkunci"); mj = 3 } else scope.launch {
                 val r = Api.skrip("apl.sh", "tools_set", if (wd) "1" else "0", tg.trim(), iv, fl, ra.ifBlank { "0" }, if (rb) "1" else "0", rt, if (qs) "1" else "0", qd.ifBlank { "0" }, qu.ifBlank { "0" }, qi)
@@ -143,7 +143,7 @@ private fun Notifikasi() {
         val tk = token.trim().ifBlank { if (ada) "KEKAL" else "" }
         return Api.skrip("notif.sh", "set", tk, chat.trim(), semua.filter { it in ev.value }.joinToString(" "), if (on) "1" else "0", saat = 30)
     }
-    Kad(t("notifikasi")) {
+    Kad(t("notifikasi"), ikon = "🔔") {
         Sub(t("notif_info"))
         Suis(t("aktifkan"), on) { on = it }
         Medan(token, { token = it }, if (ada) t("token_kekal") else t("token_bot"), kata = true)
@@ -165,7 +165,7 @@ private fun Sandar() {
     val scope = rememberCoroutineScope()
     suspend fun muat() { val j = Api.skrip("backup.sh", "info"); if (j.optBoolean("ok")) { ada = j.optBoolean("ada"); waktu = j.optLong("waktu"); saiz = j.optDouble("saiz"); auto = j.optBoolean("auto") } }
     LaunchedEffect(Unit) { muat() }
-    Kad(t("sandar_pulih")) {
+    Kad(t("sandar_pulih"), ikon = "💽") {
         Sub(t("sandar_info"))
         Baris(t("sandaran_auto"), if (ada) tarikh(waktu) + "  (" + saizB(saiz) + ")" else t("tiada"))
         Suis(t("sandar_auto_tutup"), auto) { v ->
@@ -187,7 +187,7 @@ private fun Slot() {
     LaunchedEffect(Unit) { muat() }
     val sibuk = j?.optBoolean("sibuk") == true
     LaunchedEffect(sibuk) { while (sibuk) { delay(2500); val r = Api.skrip("slot.sh", "job"); job = r; if (r.optBoolean("selesai")) { muat(); break } } }
-    Kad(t("slot_ab")) {
+    Kad(t("slot_ab"), ikon = "🔀") {
         Sub(t("slot_info"))
         val x = j
         if (x == null) Sub(t("memuatkan")) else {
@@ -222,7 +222,7 @@ private fun Lesen() {
     val scope = rememberCoroutineScope()
     suspend fun muat() { st = Api.skrip("licence.sh", "status"); id = withContext(Dispatchers.IO) { try { Ssh.run("/usr/libexec/netwrt/licence.sh id", null, 20).lineSequence().firstOrNull { it.isNotBlank() }?.trim() ?: "" } catch (_: Exception) { "" } }; Sesi.lesen = st?.optString("state") ?: "" }
     LaunchedEffect(Unit) { muat() }
-    Kad(t("lesen")) {
+    Kad(t("lesen"), ikon = "🔑") {
         val s = st?.optString("state") ?: ""
         Baris(t("status"), when (s) { "licensed" -> t("berlesen"); "trial" -> t("percubaan"); "expired" -> t("tamat"); "revoked" -> t("dibatalkan"); "" -> "-"; else -> t("tidak_sah") }, if (s == "licensed" || s == "trial") Tema.ok else Tema.buruk)
         if (id.isNotBlank()) Baris(t("id_peranti"), id)
@@ -238,7 +238,7 @@ private fun Lesen() {
 
 @Composable
 private fun TemaBahasa() {
-    Kad(t("tema_bahasa")) {
+    Kad(t("tema_bahasa"), ikon = "🎨") {
         Sub(t("tema"))
         Tema.senarai.chunked(3).forEach { r -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { r.forEach { p -> Pilih(p.nama, Tema.id == p.id) { Tema.pilih(p.id) } } } }
         Sub(t("gaya_tulisan"))
@@ -256,7 +256,7 @@ private fun Tindakan() {
     var msg by remember { mutableStateOf("") }; var mj by remember { mutableStateOf(0) }
     var tanya by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
-    Kad(t("tindakan")) {
+    Kad(t("tindakan"), ikon = "⚙️") {
         Btn(t("mula_semula_wan"), sekunder = true, mod = Modifier.fillMaxWidth()) { if (!Sesi.buka()) { msg = t("terkunci"); mj = 3 } else tanya = "wan" }
         Btn(t("reboot_modem"), sekunder = true, mod = Modifier.fillMaxWidth()) { if (!Sesi.buka()) { msg = t("terkunci"); mj = 3 } else tanya = "reboot" }
         Mesej(msg, mj)
@@ -274,7 +274,7 @@ private fun Pemasang() {
     var sibuk by remember { mutableStateOf(false) }
     var tanya by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    Kad(t("pasang_semula")) {
+    Kad(t("pasang_semula"), ikon = "🛠️") {
         Sub(t("pasang_info"))
         Btn(t("pasang_semula"), aktif = !sibuk, sekunder = true) { tanya = true }
         Mesej(msg, mj)

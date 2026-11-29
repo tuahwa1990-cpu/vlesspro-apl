@@ -36,14 +36,14 @@ fun Peranti() {
     val p = pilih
     if (p != null) { Sunting(p, { pilih = null }) { scope.launch { muat() } }; return }
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 12.dp)) {
-        Kad {
-            Teks(t("peranti"), 22, Tema.pal.teks, true)
+        Hero {
+            Teks("📱 " + t("peranti"), 24, Tema.pal.teks, true)
             Sub(t("peranti_info"))
             Btn(t("muat_semula"), sekunder = true) { scope.launch { muat() } }
             Mesej(msg, mj)
         }
         senarai.forEach { d ->
-            Kad(mod = Modifier) {
+            Kad(mod = Modifier, ikon = if (d.optBoolean("online")) "🟢" else "⚪") {
                 val nama = d.optString("nama").ifBlank { d.optString("host").let { if (it == "*" || it.isBlank()) t("tanpa_nama") else it } }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Teks(nama, 16, Tema.pal.teks, true)
@@ -71,7 +71,7 @@ private fun Sunting(d: JSONObject, tutup: () -> Unit, siap: () -> Unit) {
     val scope = rememberCoroutineScope()
     androidx.activity.compose.BackHandler { tutup() }
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 12.dp)) {
-        Kad(d.optString("mac")) {
+        Kad(d.optString("mac"), ikon = "🏷️") {
             Medan(nama, { nama = it.take(32) }, t("nama_peranti"))
             Sub(t("mod_akses"))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

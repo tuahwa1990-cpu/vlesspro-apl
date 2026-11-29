@@ -40,13 +40,14 @@ private fun tm(set: (String, Int) -> Unit, j: JSONObject, ok: String) { if (j.op
 // ---------------- VLESS Pro ----------------
 @Composable
 fun VlessKad() {
+    val ctx = LocalContext.current
     var d by remember { mutableStateOf<JSONObject?>(null) }
     var msg by remember { mutableStateOf("") }; var mj by remember { mutableStateOf(0) }
     val scope = rememberCoroutineScope()
     suspend fun muat() { val r = Api.skrip("apl.sh", "vless_status"); if (r.optBoolean("ok")) d = r else { msg = r.ralat(); mj = 2 } }
     LaunchedEffect(Unit) { while (true) { muat(); delay(6000) } }
     fun act(a: String, tunggu: Long) { scope.launch { msg = t("memproses"); mj = 3; val r = Api.skrip("apl.sh", "vless_act", a); delay(tunggu); muat(); tm({ x, y -> msg = x; mj = y }, r, t("arahan_dihantar")) } }
-    Kad("VLESS Pro") {
+    Kad("VLESS Pro", ikon = "🛡️") {
         val x = d
         if (x == null) Sub(t("memuatkan")) else if (!x.optBoolean("pasang")) { Sub(t("vless_belum")); Btn(t("mula")) { act("start", 6000) } } else {
             Baris(t("servis_ui"), if (x.optBoolean("ui")) t("berjalan") else t("berhenti"), if (x.optBoolean("ui")) Tema.ok else Tema.buruk)
@@ -62,27 +63,9 @@ fun VlessKad() {
                 Btn(t("mula_semula"), sekunder = true) { act("restart", 7000) }
                 Btn(t("henti"), sekunder = true) { act("stop", 2500) }
             }
-            Btn(t("buka_vless"), aktif = x.optBoolean("ui"), mod = Modifier.fillMaxWidth()) { Sesi.vlessUrl = "http://" + Ssh.host + ":" + x.optInt("port", 8990) + "/" }
+            Btn(t("buka_vless"), aktif = x.optBoolean("ui"), mod = Modifier.fillMaxWidth()) { ctx.startActivity(Intent(ctx, VlessActivity::class.java).putExtra("url", "http://" + Ssh.host + ":" + x.optInt("port", 8990) + "/")) }
         }
         Mesej(msg, mj)
-    }
-}
-
-@Composable
-fun VlessWeb() {
-    BackHandler { Sesi.vlessUrl = "" }
-    Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            Teks("VLESS Pro", 16, Tema.pal.teks, true)
-            Btn(t("tutup"), sekunder = true) { Sesi.vlessUrl = "" }
-        }
-        AndroidView(modifier = Modifier.fillMaxSize(), factory = { c ->
-            WebView(c).apply {
-                settings.javaScriptEnabled = true; settings.domStorageEnabled = true
-                webViewClient = WebViewClient()
-                loadUrl(Sesi.vlessUrl)
-            }
-        })
     }
 }
 
@@ -97,7 +80,7 @@ fun Persediaan() {
     LaunchedEffect(Unit) { muat() }
     val x = j
     if (x != null && x.optBoolean("selesai")) return
-    Kad(t("persediaan")) {
+    Kad(t("persediaan"), ikon = "✅") {
         Sub(t("persediaan_info"))
         Baris("1. " + t("kata_panel"), if (x?.optBoolean("kata_laluan") == true) "✓" else "-", if (x?.optBoolean("kata_laluan") == true) Tema.ok else Tema.amaran)
         Medan(p1, { p1 = it }, t("kata_baharu"), kata = true); Medan(p2, { p2 = it }, t("ulang_kata"), kata = true)
@@ -143,7 +126,7 @@ fun SandarFail() {
         }
     }
     val pilihFail = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) tanya = uri }
-    Kad(t("sandaran_fail")) {
+    Kad(t("sandaran_fail"), ikon = "📦") {
         Sub(t("sandaran_fail_info"))
         Btn(t("muat_turun_sandaran"), aktif = !sibuk) { simpanFail.launch("NetWrt-sandaran-AW1000-Ultra.tgz") }
         Btn(t("pulih_daripada_fail"), aktif = !sibuk, sekunder = true) { pilihFail.launch(arrayOf("*/*")) }
@@ -191,7 +174,7 @@ fun KemaskiniPenuh() {
             }
         }
     }
-    Kad(t("kemaskini_panel")) {
+    Kad(t("kemaskini_panel"), ikon = "🔄") {
         val x = info
         Baris(t("versi_semasa"), semasa.ifBlank { "-" })
         if (x != null) {
@@ -260,7 +243,7 @@ fun Tentang() {
         } catch (e: Exception) { if (!senyap) { msg = t("tiada_sambungan"); mj = 2 } }
     }
     LaunchedEffect(Unit) { semak(true) }
-    Kad(t("tentang")) {
+    Kad(t("tentang"), ikon = "ℹ️") {
         Baris(t("versi_apl"), VER_APL + " (" + kod + ")")
         Baris(t("model"), "Arcadyan AW1000 Ultra")
         Btn(t("semak_apl"), sekunder = true, aktif = !sibuk) { scope.launch { msg = t("menyemak"); mj = 3; semak(false) } }
