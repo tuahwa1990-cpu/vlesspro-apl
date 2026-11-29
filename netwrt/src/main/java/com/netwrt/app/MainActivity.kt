@@ -90,7 +90,7 @@ private fun Rangka() {
             Crossfade(targetState = tab, label = "tab") { k ->
                 when (k) { 0 -> Utama(); 1 -> Rangkaian(); 2 -> Peranti(); else -> Lagi(bahagian) { bahagian = it; menuBuka = false } }
             }
-            MenuTimbul(menuBuka, bahagian) { bahagian = it; tab = 3; menuBuka = false }
+            MenuTimbul(menuBuka && bahagian.isNotEmpty(), bahagian) { bahagian = it; tab = 3; menuBuka = false }
         }
         val b = RoundedCornerShape(26.dp)
         Row(
@@ -103,7 +103,7 @@ private fun Rangka() {
                 val ib = RoundedCornerShape(20.dp)
                 Column(
                     Modifier.weight(1f).clip(ib).then(if (on) Modifier.background(Brush.horizontalGradient(listOf(p.ac.copy(alpha = 0.35f), p.ac2.copy(alpha = 0.35f))), ib) else Modifier)
-                        .clickable { if (i == 3) { if (tab == 3) menuBuka = !menuBuka else { tab = 3; menuBuka = true } } else { tab = i; menuBuka = false } }.padding(vertical = 8.dp),
+                        .clickable { if (i == 3) { if (tab == 3) menuBuka = !menuBuka else { tab = 3; menuBuka = bahagian.isNotEmpty() } } else { tab = i; menuBuka = false } }.padding(vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(e, fontSize = if (on) 22.sp else 19.sp)
