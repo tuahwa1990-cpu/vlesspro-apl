@@ -261,7 +261,7 @@ object Bhs {
         "tab_utama" to listOf("Utama", "Home", "首页", "முகப்பு"),
         "tab_rangkaian" to listOf("Rangkaian", "Network", "网络", "வலையமைப்பு"),
         "tab_peranti" to listOf("Peranti", "Devices", "设备", "சாதனங்கள்"),
-        "tab_lagi" to listOf("Lagi", "More", "更多", "மேலும்"),
+        "tab_lagi" to listOf("Menu", "Menu", "菜单", "மெனு"),
         "salin_tanya" to listOf("Salin sistem semasa ke slot lain?", "Copy the current system to the other slot?", "将当前系统复制到另一槽位？", "தற்போதைய கணினியை மற்ற ஸ்லாட்டுக்கு நகலெடுக்கவா?"),
         "tukar_tanya" to listOf("Tukar ke slot lain dan mulakan semula modem?", "Switch to the other slot and reboot the modem?", "切换到另一槽位并重启调制解调器？", "மற்ற ஸ்லாட்டுக்கு மாறி மோடமை மறுதொடக்கவா?"),
         "wan_tanya" to listOf("Sambungan WAN akan dimulakan semula. Teruskan?", "The WAN connection will restart. Continue?", "WAN 连接将重新启动。继续？", "WAN இணைப்பு மறுதொடக்கம் செய்யப்படும். தொடரவா?"),
@@ -350,7 +350,8 @@ object Bhs {
         "n_kuota" to listOf("Kuota data", "Data quota", "数据配额", "தரவு ஒதுக்கீடு"),
         "n_kuota_b" to listOf("Penggunaan data sudah {p}% daripada had.", "Data usage has reached {p}% of the limit.", "流量已用到上限的 {p}%。", "தரவு பயன்பாடு வரம்பின் {p}% ஆகிவிட்டது."),
         "n_uji" to listOf("Notifikasi ujian", "Test notification", "测试通知", "சோதனை அறிவிப்பு"),
-        "n_uji_b" to listOf("NetWrt boleh menghantar amaran pada telefon ini.", "NetWrt can send alerts to this phone.", "NetWrt 可向此手机发送提醒。", "NetWrt இந்த தொலைபேசிக்கு எச்சரிக்கைகளை அனுப்ப முடியும்.")
+        "n_uji_b" to listOf("NetWrt boleh menghantar amaran pada telefon ini.", "NetWrt can send alerts to this phone.", "NetWrt 可向此手机发送提醒。", "NetWrt இந்த தொலைபேசிக்கு எச்சரிக்கைகளை அனுப்ப முடியும்."),
+        "persediaan_selesai" to listOf("Persediaan sudah selesai.", "Setup is complete.", "设置已完成。", "அமைப்பு முடிந்தது.")
     )
     fun ambil(k: String): String {
         val v = J[k] ?: return k

@@ -4,7 +4,12 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -69,7 +74,9 @@ private fun Akar() {
 @Composable
 private fun Rangka() {
     var tab by remember { mutableStateOf(0) }
-    BackHandler(enabled = tab != 0) { tab = 0 }
+    var menuBuka by remember { mutableStateOf(false) }
+    var bahagian by remember { mutableStateOf("") }
+    BackHandler(enabled = menuBuka || tab != 0) { if (menuBuka) menuBuka = false else if (tab == 3 && bahagian.isNotEmpty()) bahagian = "" else tab = 0 }
     val p = Tema.pal
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -81,7 +88,13 @@ private fun Rangka() {
         }
         Box(Modifier.weight(1f)) {
             Crossfade(targetState = tab, label = "tab") { k ->
-                when (k) { 0 -> Utama(); 1 -> Rangkaian(); 2 -> Peranti(); else -> Lagi() }
+                when (k) { 0 -> Utama(); 1 -> Rangkaian(); 2 -> Peranti(); else -> Lagi(bahagian) { bahagian = it; menuBuka = false } }
+            }
+            AnimatedVisibility(
+                visible = menuBuka, modifier = Modifier.align(Alignment.BottomCenter),
+                enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut() + slideOutVertically { it / 2 }
+            ) {
+                Kad(mod = Modifier.padding(bottom = 4.dp)) { MenuGrid({ bahagian = it; tab = 3; menuBuka = false }, bahagian) }
             }
         }
         val b = RoundedCornerShape(26.dp)
@@ -90,12 +103,12 @@ private fun Rangka() {
                 .border(1.dp, Brush.horizontalGradient(listOf(p.ac.copy(alpha = 0.6f), p.ac2.copy(alpha = 0.6f))), b).padding(6.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            listOf("🏠" to "tab_utama", "🌐" to "tab_rangkaian", "📱" to "tab_peranti", "⚙️" to "tab_lagi").forEachIndexed { i, (e, k) ->
+            listOf("🏠" to "tab_utama", "🌐" to "tab_rangkaian", "📱" to "tab_peranti", "☰" to "tab_lagi").forEachIndexed { i, (e, k) ->
                 val on = tab == i
                 val ib = RoundedCornerShape(20.dp)
                 Column(
                     Modifier.weight(1f).clip(ib).then(if (on) Modifier.background(Brush.horizontalGradient(listOf(p.ac.copy(alpha = 0.35f), p.ac2.copy(alpha = 0.35f))), ib) else Modifier)
-                        .clickable { tab = i }.padding(vertical = 8.dp),
+                        .clickable { if (i == 3) { if (tab == 3) menuBuka = !menuBuka else { tab = 3; menuBuka = true } } else { tab = i; menuBuka = false } }.padding(vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(e, fontSize = if (on) 22.sp else 19.sp)

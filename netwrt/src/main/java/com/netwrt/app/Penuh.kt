@@ -79,7 +79,7 @@ fun Persediaan() {
     suspend fun muat() { val r = Api.skrip("apl.sh", "wiz_status"); if (r.optBoolean("ok")) j = r }
     LaunchedEffect(Unit) { muat() }
     val x = j
-    if (x != null && x.optBoolean("selesai")) return
+    if (x != null && x.optBoolean("selesai")) { Kad(t("persediaan"), ikon = "✅") { Mesej(t("persediaan_selesai"), 1) }; return }
     Kad(t("persediaan"), ikon = "✅") {
         Sub(t("persediaan_info"))
         Baris("1. " + t("kata_panel"), if (x?.optBoolean("kata_laluan") == true) "✓" else "-", if (x?.optBoolean("kata_laluan") == true) Tema.ok else Tema.amaran)

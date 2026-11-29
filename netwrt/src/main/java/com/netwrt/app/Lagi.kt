@@ -1,5 +1,10 @@
 package com.netwrt.app
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,11 +31,64 @@ import java.net.URL
 
 const val VER_APL = "1.1"
 
+val MENU = listOf(
+    "persediaan" to "✅", "vless" to "🛡️", "data_kuota" to "💾", "alat_pintar" to "🧰", "notifikasi" to "🔔", "sandar_pulih" to "💽",
+    "slot_ab" to "🔀", "kemaskini_panel" to "🔄", "lesen" to "🔑", "tema_bahasa" to "🎨", "tindakan" to "⚙️", "tentang" to "ℹ️"
+)
+
+fun namaMenu(id: String) = if (id == "vless") "VLESS Pro" else t(id)
+
 @Composable
-fun Lagi() {
+fun MenuGrid(pilih: (String) -> Unit, semasa: String) {
+    MENU.chunked(3).forEach { r ->
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            r.forEach { (id, e) ->
+                val w = Tema.warnaIkon(e)
+                val b = androidx.compose.foundation.shape.RoundedCornerShape(18.dp)
+                Column(
+                    Modifier.weight(1f).clip(b)
+                        .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(w.copy(alpha = if (id == semasa) 0.5f else 0.28f), w.copy(alpha = 0.08f))), b)
+                        .border(1.dp, w.copy(alpha = if (id == semasa) 0.9f else 0.4f), b)
+                        .clickable { pilih(id) }.padding(vertical = 12.dp, horizontal = 4.dp),
+                    horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
+                ) {
+                    androidx.compose.material3.Text(e, fontSize = 22.sp)
+                    Teks(namaMenu(id), 11, Tema.pal.teks, id == semasa, tengah = true)
+                }
+            }
+            repeat(3 - r.size) { androidx.compose.foundation.layout.Spacer(Modifier.weight(1f)) }
+        }
+    }
+}
+
+@Composable
+fun Lagi(bahagian: String, pilih: (String) -> Unit) {
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 12.dp)) {
-        Hero { Teks("✨ " + t("lagi"), 24, Tema.pal.teks, true) }
-        Persediaan(); VlessKad(); DataKuota(); AlatPintar(); Notifikasi(); NotifTelefon(); Keselamatan(); Sandar(); SandarFail(); Slot(); KemaskiniPenuh(); Lesen(); TemaBahasa(); Tindakan(); Pemasang(); Tentang()
+        if (bahagian.isEmpty()) {
+            Hero { Teks("✨ " + t("tab_lagi"), 24, Tema.pal.teks, true) }
+            Kad { MenuGrid(pilih, "") }
+        } else {
+            Hero {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Teks((MENU.firstOrNull { it.first == bahagian }?.second ?: "") + " " + namaMenu(bahagian), 22, Tema.pal.teks, true, Modifier.weight(1f))
+                    Btn("‹ " + t("tab_lagi"), sekunder = true) { pilih("") }
+                }
+            }
+            when (bahagian) {
+                "persediaan" -> Persediaan()
+                "vless" -> VlessKad()
+                "data_kuota" -> DataKuota()
+                "alat_pintar" -> AlatPintar()
+                "notifikasi" -> { Notifikasi(); NotifTelefon() }
+                "sandar_pulih" -> { Sandar(); SandarFail() }
+                "slot_ab" -> Slot()
+                "kemaskini_panel" -> KemaskiniPenuh()
+                "lesen" -> Lesen()
+                "tema_bahasa" -> { TemaBahasa(); Keselamatan() }
+                "tindakan" -> { Tindakan(); Pemasang() }
+                "tentang" -> Tentang()
+            }
+        }
     }
 }
 
