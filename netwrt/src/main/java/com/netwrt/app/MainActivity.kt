@@ -90,12 +90,7 @@ private fun Rangka() {
             Crossfade(targetState = tab, label = "tab") { k ->
                 when (k) { 0 -> Utama(); 1 -> Rangkaian(); 2 -> Peranti(); else -> Lagi(bahagian) { bahagian = it; menuBuka = false } }
             }
-            AnimatedVisibility(
-                visible = menuBuka, modifier = Modifier.align(Alignment.BottomCenter),
-                enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut() + slideOutVertically { it / 2 }
-            ) {
-                Kad(mod = Modifier.padding(bottom = 4.dp)) { MenuGrid({ bahagian = it; tab = 3; menuBuka = false }, bahagian) }
-            }
+            MenuTimbul(menuBuka, bahagian) { bahagian = it; tab = 3; menuBuka = false }
         }
         val b = RoundedCornerShape(26.dp)
         Row(
@@ -115,6 +110,15 @@ private fun Rangka() {
                     Teks(t(k), 11, if (on) p.teks else p.sub, on)
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun MenuTimbul(buka: Boolean, bahagian: String, pilih: (String) -> Unit) {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+        AnimatedVisibility(visible = buka, enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut() + slideOutVertically { it / 2 }) {
+            Kad(mod = Modifier.padding(bottom = 4.dp)) { MenuGrid(pilih, bahagian) }
         }
     }
 }
