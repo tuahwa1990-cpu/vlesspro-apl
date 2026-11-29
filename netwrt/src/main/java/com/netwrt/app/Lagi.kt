@@ -29,10 +29,11 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.net.URL
 
-const val VER_APL = "1.1"
+const val VER_APL = "1.2"
 
 val MENU = listOf(
     "persediaan" to "✅", "vless" to "🛡️", "data_kuota" to "💾", "alat_pintar" to "🧰", "notifikasi" to "🔔", "sandar_pulih" to "💽",
+    "wifi_apn" to "📶", "data_peranti" to "📊", "rangkaian_lanjut" to "🧭", "tetamu" to "🎫", "diagnosis" to "🩺", "cari_isyarat" to "📡", "log_terminal" to "📜", "laporan" to "📝",
     "slot_ab" to "🔀", "kemaskini_panel" to "🔄", "lesen" to "🔑", "tema_bahasa" to "🎨", "tindakan" to "⚙️", "tentang" to "ℹ️"
 )
 
@@ -86,6 +87,14 @@ fun Lagi(bahagian: String, pilih: (String) -> Unit) {
                 "lesen" -> Lesen()
                 "tema_bahasa" -> { TemaBahasa(); Keselamatan() }
                 "tindakan" -> { Tindakan(); Pemasang() }
+                "wifi_apn" -> WifiApn()
+                "data_peranti" -> DataPeranti()
+                "rangkaian_lanjut" -> RangkaianLanjut()
+                "tetamu" -> Tetamu()
+                "diagnosis" -> Diagnosis()
+                "cari_isyarat" -> CariIsyarat()
+                "log_terminal" -> LogTerminal()
+                "laporan" -> Laporan()
                 "tentang" -> Tentang()
             }
         }

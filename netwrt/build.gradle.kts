@@ -41,4 +41,5 @@ dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("com.github.mwiede:jsch:0.2.20")
     implementation("androidx.work:work-runtime-ktx:2.9.1")
+    implementation("com.google.zxing:core:3.5.3")
 }
