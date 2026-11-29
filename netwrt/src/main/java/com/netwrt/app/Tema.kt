@@ -21,8 +21,8 @@ object Tema {
     fun pilih(p: String) { id = p; Store.put("tema", p) }
     var skala by mutableStateOf(Store.str("skala", "100").toIntOrNull() ?: 100)
     var fon by mutableStateOf(Store.str("fon", "biasa"))
-    fun setSkala(v: Int) { skala = v; Store.put("skala", v.toString()) }
-    fun setFon(v: String) { fon = v; Store.put("fon", v) }
+    fun ubahSkala(v: Int) { skala = v; Store.put("skala", v.toString()) }
+    fun ubahFon(v: String) { fon = v; Store.put("fon", v) }
     val fam: androidx.compose.ui.text.font.FontFamily get() = when (fon) {
         "serif" -> androidx.compose.ui.text.font.FontFamily.Serif
         "mono" -> androidx.compose.ui.text.font.FontFamily.Monospace

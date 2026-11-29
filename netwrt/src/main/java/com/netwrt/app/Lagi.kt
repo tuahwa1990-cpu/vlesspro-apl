@@ -242,10 +242,10 @@ private fun TemaBahasa() {
         Sub(t("tema"))
         Tema.senarai.chunked(3).forEach { r -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { r.forEach { p -> Pilih(p.nama, Tema.id == p.id) { Tema.pilih(p.id) } } } }
         Sub(t("gaya_tulisan"))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("biasa" to "Aa", "serif" to "Serif", "mono" to "Mono", "cursive" to "Script").forEach { (k, n) -> Pilih(n, Tema.fon == k) { Tema.setFon(k) } } }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("biasa" to "Aa", "serif" to "Serif", "mono" to "Mono", "cursive" to "Script").forEach { (k, n) -> Pilih(n, Tema.fon == k) { Tema.ubahFon(k) } } }
         Sub(t("saiz_tulisan") + " " + Tema.skala + "%")
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf(85, 100, 115, 130).forEach { v -> Pilih("$v%", Tema.skala == v) { Tema.setSkala(v) } } }
-        Btn(t("set_semula"), sekunder = true) { Tema.pilih("aurora"); Tema.setFon("biasa"); Tema.setSkala(100) }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf(85, 100, 115, 130).forEach { v -> Pilih("$v%", Tema.skala == v) { Tema.ubahSkala(v) } } }
+        Btn(t("set_semula"), sekunder = true) { Tema.pilih("aurora"); Tema.ubahFon("biasa"); Tema.ubahSkala(100) }
         Sub(t("bahasa"))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Bhs.nama.forEach { (k, n) -> Pilih(n, Bhs.kod == k) { Bhs.pilih(k) } } }
     }
