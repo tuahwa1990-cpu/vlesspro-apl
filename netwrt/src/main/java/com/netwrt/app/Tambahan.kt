@@ -106,7 +106,7 @@ fun WifiApn() {
             val sec = o.optString("sec")
             var v by remember(sec, o.optString("apn")) { mutableStateOf(o.optString("apn")) }
             Medan(v, { v = it }, "APN (" + sec + ")")
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf("internet", "unifi", "celcom3g", "diginet", "my3g").forEach { p -> Cip(p, Tema.pal.ac2) { v = p } }
             }
             Btn(t("simpan")) { if (!kunciLagi { a, b -> msg = a; mj = b }) scope.launch { semuaOk({ a, b -> msg = a; mj = b }, Api.skrip("xtra.sh", "apn_set", sec, v), t("disimpan")) } }
