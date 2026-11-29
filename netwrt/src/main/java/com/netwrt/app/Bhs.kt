@@ -351,7 +351,11 @@ object Bhs {
         "n_kuota_b" to listOf("Penggunaan data sudah {p}% daripada had.", "Data usage has reached {p}% of the limit.", "流量已用到上限的 {p}%。", "தரவு பயன்பாடு வரம்பின் {p}% ஆகிவிட்டது."),
         "n_uji" to listOf("Notifikasi ujian", "Test notification", "测试通知", "சோதனை அறிவிப்பு"),
         "n_uji_b" to listOf("NetWrt boleh menghantar amaran pada telefon ini.", "NetWrt can send alerts to this phone.", "NetWrt 可向此手机发送提醒。", "NetWrt இந்த தொலைபேசிக்கு எச்சரிக்கைகளை அனுப்ப முடியும்."),
-        "persediaan_selesai" to listOf("Persediaan sudah selesai.", "Setup is complete.", "设置已完成。", "அமைப்பு முடிந்தது.")
+        "persediaan_selesai" to listOf("Persediaan sudah selesai.", "Setup is complete.", "设置已完成。", "அமைப்பு முடிந்தது."),
+        "firmware_sah" to listOf("Firmware sah", "Valid firmware", "固件有效", "சரியான ஃபெர்ம்வேர்"),
+        "tiada_firmware" to listOf("Tiada firmware sah", "No valid firmware", "无有效固件", "சரியான ஃபெர்ம்வேர் இல்லை"),
+        "keutamaan" to listOf("Keutamaan", "Priority", "优先级", "முன்னுரிமை"),
+        "cuba_kali" to listOf("Cuba boot", "Boot tries", "启动尝试", "பூட் முயற்சிகள்")
     )
     fun ambil(k: String): String {
         val v = J[k] ?: return k

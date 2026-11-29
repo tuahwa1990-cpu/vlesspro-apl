@@ -250,7 +250,11 @@ private fun Slot() {
         val x = j
         if (x == null) Sub(t("memuatkan")) else {
             Baris(t("slot_semasa"), x.optString("semasa").uppercase()); Baris(t("slot_seterusnya"), x.optString("seterusnya").uppercase())
-            listOf("a", "b").forEach { s -> val o = x.o(s); Baris("Slot " + s.uppercase(), t("slot_imej") + " " + (if (o.optString("imej") == "true") t("ada") else t("tiada")) + "  ·  prio " + o.optString("prio")) }
+            listOf("a", "b").forEach { s ->
+                val o = x.o(s); val sz = o.optDouble("imej", 0.0); val sah = sz > 20000000
+                Baris("Slot " + s.uppercase() + if (s == x.optString("semasa")) " ✓" else "", if (sah) t("firmware_sah") + " " + Math.round(sz / 1048576) + " MB" else t("tiada_firmware"), if (sah) Tema.ok else Tema.buruk)
+                Sub(t("keutamaan") + " " + (o.optString("prio").toIntOrNull(16) ?: 0) + "  ·  " + t("cuba_kali") + " " + (o.optString("cuba").toIntOrNull(16) ?: 0))
+            }
         }
         job?.let { if (sibuk) Teks(it.optString("tahap") + " " + it.optString("peratus"), 13, Tema.amaran) }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
