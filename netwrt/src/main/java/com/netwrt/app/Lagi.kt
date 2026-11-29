@@ -24,13 +24,13 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.net.URL
 
-const val VER_APL = "1.0"
+const val VER_APL = "1.1"
 
 @Composable
 fun Lagi() {
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 12.dp)) {
         Hero { Teks("✨ " + t("lagi"), 24, Tema.pal.teks, true) }
-        Persediaan(); VlessKad(); DataKuota(); AlatPintar(); Notifikasi(); Sandar(); SandarFail(); Slot(); KemaskiniPenuh(); Lesen(); TemaBahasa(); Tindakan(); Pemasang(); Tentang()
+        Persediaan(); VlessKad(); DataKuota(); AlatPintar(); Notifikasi(); NotifTelefon(); Keselamatan(); Sandar(); SandarFail(); Slot(); KemaskiniPenuh(); Lesen(); TemaBahasa(); Tindakan(); Pemasang(); Tentang()
     }
 }
 
@@ -259,6 +259,7 @@ private fun Tindakan() {
     Kad(t("tindakan"), ikon = "⚙️") {
         Btn(t("mula_semula_wan"), sekunder = true, mod = Modifier.fillMaxWidth()) { if (!Sesi.buka()) { msg = t("terkunci"); mj = 3 } else tanya = "wan" }
         Btn(t("reboot_modem"), sekunder = true, mod = Modifier.fillMaxWidth()) { if (!Sesi.buka()) { msg = t("terkunci"); mj = 3 } else tanya = "reboot" }
+        Btn(t("tukar_modem"), mod = Modifier.fillMaxWidth()) { Ssh.tutup(); Sesi.masuk = false }
         Mesej(msg, mj)
     }
     val q = tanya

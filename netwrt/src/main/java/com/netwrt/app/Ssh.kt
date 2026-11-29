@@ -17,12 +17,9 @@ object Ssh {
     var pass = ""
     private var sess: Session? = null
 
-    @Synchronized
-    private fun sedia(): Session {
-        val s = sess
-        if (s != null && s.isConnected) return s
-        val n = JSch().getSession("root", host, 22)
-        n.setPassword(pass)
+    private fun buat(h: String, kata: String): Session {
+        val n = JSch().getSession("root", h, 22)
+        n.setPassword(kata)
         n.setConfig("StrictHostKeyChecking", "no")
         n.setConfig("PreferredAuthentications", "password,keyboard-interactive")
         n.setConfig("server_host_key", "ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,rsa-sha2-512,rsa-sha2-256,ssh-rsa,ssh-dss")
@@ -39,8 +36,33 @@ object Ssh {
             if ((e.message ?: "").contains("Auth fail", true) || (e.message ?: "").contains("auth cancel", true)) throw SalahKata()
             throw e
         }
+        return n
+    }
+
+    @Synchronized
+    private fun sedia(): Session {
+        val s = sess
+        if (s != null && s.isConnected) return s
+        val n = buat(host, pass)
         sess = n
         return n
+    }
+
+    /** Satu arahan pada sesi berasingan (untuk kerja latar belakang). */
+    fun satu(h: String, kata: String, cmd: String, saat: Int = 40): String {
+        val s = buat(h, kata)
+        try {
+            val ch = s.openChannel("exec") as ChannelExec
+            ch.setCommand(cmd)
+            ch.setInputStream(ByteArrayInputStream(ByteArray(0)))
+            val out = ByteArrayOutputStream()
+            ch.setOutputStream(out); ch.setErrStream(out)
+            ch.connect(10000)
+            val tamat = System.currentTimeMillis() + saat * 1000L
+            while (!ch.isClosed && System.currentTimeMillis() < tamat) Thread.sleep(80)
+            ch.disconnect()
+            return out.toString("UTF-8").trim()
+        } finally { try { s.disconnect() } catch (_: Exception) {} }
     }
 
     @Synchronized
