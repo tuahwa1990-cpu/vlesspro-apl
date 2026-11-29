@@ -30,7 +30,7 @@ const val VER_APL = "1.0"
 fun Lagi() {
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 12.dp)) {
         Kad { Teks(t("lagi"), 22, Tema.pal.teks, true) }
-        DataKuota(); AlatPintar(); Notifikasi(); Sandar(); Slot(); Kemaskini(); Lesen(); TemaBahasa(); Tindakan(); Pemasang(); Tentang()
+        Persediaan(); VlessKad(); DataKuota(); AlatPintar(); Notifikasi(); Sandar(); SandarFail(); Slot(); KemaskiniPenuh(); Lesen(); TemaBahasa(); Tindakan(); Pemasang(); Tentang()
     }
 }
 
@@ -213,29 +213,6 @@ private fun Slot() {
 }
 
 @Composable
-private fun Kemaskini() {
-    var info by remember { mutableStateOf<JSONObject?>(null) }
-    var msg by remember { mutableStateOf("") }; var mj by remember { mutableStateOf(0) }
-    var sibuk by remember { mutableStateOf(false) }
-    var tanya by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
-    Kad(t("kemaskini_panel")) {
-        val x = info
-        Baris(t("versi_semasa"), x?.optString("semasa") ?: Sesi.versi.ifBlank { "-" })
-        if (x != null) { Baris(t("versi_terkini"), x.optString("terkini")); if (x.optBoolean("baru")) Teks(t("ada_baru"), 14, Tema.ok, true); val n = x.optString("nota"); if (n.isNotBlank()) Sub(n.split(" | ").joinToString("\n") { it.split("::").drop(1).joinToString(": ") }) }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Btn(t("semak"), aktif = !sibuk, sekunder = true) { scope.launch { sibuk = true; msg = t("menyemak"); mj = 3; val r = Api.skrip("update.sh", "check", saat = 60); sibuk = false; if (r.optBoolean("ok")) { info = r; msg = if (r.optBoolean("baru")) "" else t("terkini_sudah"); mj = 1 } else { msg = r.ralat(); mj = 2 } } }
-            Btn(t("kemaskini"), aktif = !sibuk && info?.optBoolean("baru") == true) { if (!Sesi.buka()) { msg = t("terkunci"); mj = 3 } else tanya = true }
-        }
-        Mesej(msg, mj)
-    }
-    if (tanya) Sahkan(t("kemaskini"), t("kemaskini_tanya"), {
-        tanya = false
-        scope.launch { sibuk = true; msg = t("mengemaskini"); mj = 3; val r = Api.skrip("update.sh", "apply", saat = 120); sibuk = false; if (r.optBoolean("ok")) { msg = t("dikemaskini_ke") + " " + r.optString("versi"); mj = 1; Sesi.versi = r.optString("versi") } else { msg = r.ralat(); mj = 2 } }
-    }, { tanya = false })
-}
-
-@Composable
 private fun Lesen() {
     var st by remember { mutableStateOf<JSONObject?>(null) }
     var id by remember { mutableStateOf("") }
@@ -264,6 +241,11 @@ private fun TemaBahasa() {
     Kad(t("tema_bahasa")) {
         Sub(t("tema"))
         Tema.senarai.chunked(3).forEach { r -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { r.forEach { p -> Pilih(p.nama, Tema.id == p.id) { Tema.pilih(p.id) } } } }
+        Sub(t("gaya_tulisan"))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("biasa" to "Aa", "serif" to "Serif", "mono" to "Mono", "cursive" to "Script").forEach { (k, n) -> Pilih(n, Tema.fon == k) { Tema.setFon(k) } } }
+        Sub(t("saiz_tulisan") + " " + Tema.skala + "%")
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf(85, 100, 115, 130).forEach { v -> Pilih("$v%", Tema.skala == v) { Tema.setSkala(v) } } }
+        Btn(t("set_semula"), sekunder = true) { Tema.pilih("aurora"); Tema.setFon("biasa"); Tema.setSkala(100) }
         Sub(t("bahasa"))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Bhs.nama.forEach { (k, n) -> Pilih(n, Bhs.kod == k) { Bhs.pilih(k) } } }
     }
@@ -312,29 +294,5 @@ private fun Pemasang() {
             sibuk = false
         }
     }, { tanya = false })
-}
-
-@Composable
-private fun Tentang() {
-    val ctx = LocalContext.current
-    val kodSemasa = remember { try { ctx.packageManager.getPackageInfo(ctx.packageName, 0).longVersionCode } catch (_: Exception) { 0L } }
-    var msg by remember { mutableStateOf("") }; var mj by remember { mutableStateOf(0) }
-    val scope = rememberCoroutineScope()
-    Kad(t("tentang")) {
-        Baris(t("versi_apl"), VER_APL + " (" + kodSemasa + ")")
-        Baris(t("model"), "Arcadyan AW1000 Ultra")
-        Btn(t("semak_apl"), sekunder = true) {
-            scope.launch {
-                msg = t("menyemak"); mj = 3
-                try {
-                    val txt = withContext(Dispatchers.IO) { URL("https://github.com/tuahwa1990-cpu/vlesspro-apl/releases/download/netwrt-terkini/versi-netwrt.json").readText() }
-                    val j = JSONObject(txt); val v = j.optString("name")
-                    msg = if (j.optLong("code") > kodSemasa) t("apl_baru") + " " + v + "  github.com/tuahwa1990-cpu/vlesspro-apl/releases/tag/netwrt-terkini" else t("apl_terkini")
-                    mj = 1
-                } catch (e: Exception) { msg = t("tiada_sambungan"); mj = 2 }
-            }
-        }
-        Mesej(msg, mj)
-    }
 }
 

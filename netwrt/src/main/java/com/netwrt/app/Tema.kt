@@ -19,6 +19,16 @@ object Tema {
     var id by mutableStateOf(Store.str("tema", "aurora"))
     val pal: Pal get() = senarai.firstOrNull { it.id == id } ?: senarai[0]
     fun pilih(p: String) { id = p; Store.put("tema", p) }
+    var skala by mutableStateOf(Store.str("skala", "100").toIntOrNull() ?: 100)
+    var fon by mutableStateOf(Store.str("fon", "biasa"))
+    fun setSkala(v: Int) { skala = v; Store.put("skala", v.toString()) }
+    fun setFon(v: String) { fon = v; Store.put("fon", v) }
+    val fam: androidx.compose.ui.text.font.FontFamily get() = when (fon) {
+        "serif" -> androidx.compose.ui.text.font.FontFamily.Serif
+        "mono" -> androidx.compose.ui.text.font.FontFamily.Monospace
+        "cursive" -> androidx.compose.ui.text.font.FontFamily.Cursive
+        else -> androidx.compose.ui.text.font.FontFamily.Default
+    }
     val ok = Color(0xFF34D399)
     val amaran = Color(0xFFFBBF24)
     val buruk = Color(0xFFF87171)

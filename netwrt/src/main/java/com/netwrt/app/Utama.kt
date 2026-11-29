@@ -16,12 +16,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import androidx.compose.foundation.layout.RowScope
 import org.json.JSONObject
 
 private val OP = mapOf("50212" to "Maxis", "50213" to "Celcom", "50219" to "Celcom", "50216" to "DiGi", "50218" to "U Mobile")
@@ -46,6 +49,7 @@ private fun sah(v: Int?) = v != null && v != -255 && v != 0 && v > -200
 fun Utama() {
     var d by remember { mutableStateOf<JSONObject?>(null) }
     var ralat by remember { mutableStateOf("") }
+    val sc = rememberCoroutineScope()
     val dl = remember { mutableStateListOf<Float>() }
     val ul = remember { mutableStateListOf<Float>() }
     var lastT by remember { mutableStateOf(0L) }
@@ -183,6 +187,16 @@ fun Utama() {
             }
         }
 
+        Kad(t("sel_berhampiran")) {
+            if (!Sesi.buka()) Kunci() else {
+                val nb = (cell.a("sa_info").objs().ifEmpty { cell.a("lte_info").objs() })
+                if (nb.isEmpty()) Sub(t("tiada_data"))
+                nb.forEachIndexed { i, c ->
+                    Baris("PCI " + c.opt("pci") + (if (i == 0) " (" + t("bersambung") + ")" else ""), "ARFCN " + (c.opt("nr_arfcn") ?: c.opt("earfcn")) + "  RSRP " + c.opt("rsrp") + "  SINR " + c.opt("sinr"))
+                }
+            }
+        }
+
         Kad("Carrier Aggregation") {
             if (!Sesi.buka()) Kunci() else {
                 val pcc = ca.a("nr_pcc_info").objs(); val scc = ca.a("nr_scc_info").objs()
@@ -198,6 +212,16 @@ fun Utama() {
                 if (cl.isEmpty()) Sub(t("tiada_peranti"))
                 cl.forEach { Baris(it.optString("name").let { n -> if (n == "*") t("tanpa_nama") else n }, it.optString("ip")) }
             }
+        }
+        Kad {
+            var tanya by remember { mutableStateOf("") }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Btn(t("mula_semula_wan"), sekunder = true, mod = Modifier.weight(1f)) { tanya = "wan" }
+                Btn(t("reboot_modem"), sekunder = true, mod = Modifier.weight(1f)) { tanya = "reboot" }
+            }
+            if (tanya.isNotEmpty()) Sahkan(t(if (tanya == "wan") "mula_semula_wan" else "reboot_modem"), t(if (tanya == "wan") "wan_tanya" else "reboot_tanya"), {
+                val q = tanya; tanya = ""; if (Sesi.buka()) sc.launch { Api.skrip("apl.sh", "act", q) }
+            }, { tanya = "" })
         }
         if (ralat.isNotBlank()) Kad { Mesej(ralat, 2) }
     }

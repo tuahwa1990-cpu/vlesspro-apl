@@ -1,0 +1,282 @@
+package com.netwrt.app
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.FileProvider
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.io.File
+import java.net.URL
+import java.security.MessageDigest
+
+private fun tm(set: (String, Int) -> Unit, j: JSONObject, ok: String) { if (j.optBoolean("ok")) set(ok, 1) else set(j.ralat(), 2) }
+
+// ---------------- VLESS Pro ----------------
+@Composable
+fun VlessKad() {
+    var d by remember { mutableStateOf<JSONObject?>(null) }
+    var msg by remember { mutableStateOf("") }; var mj by remember { mutableStateOf(0) }
+    val scope = rememberCoroutineScope()
+    suspend fun muat() { val r = Api.skrip("apl.sh", "vless_status"); if (r.optBoolean("ok")) d = r else { msg = r.ralat(); mj = 2 } }
+    LaunchedEffect(Unit) { while (true) { muat(); delay(6000) } }
+    fun act(a: String, tunggu: Long) { scope.launch { msg = t("memproses"); mj = 3; val r = Api.skrip("apl.sh", "vless_act", a); delay(tunggu); muat(); tm({ x, y -> msg = x; mj = y }, r, t("arahan_dihantar")) } }
+    Kad("VLESS Pro") {
+        val x = d
+        if (x == null) Sub(t("memuatkan")) else if (!x.optBoolean("pasang")) { Sub(t("vless_belum")); Btn(t("mula")) { act("start", 6000) } } else {
+            Baris(t("servis_ui"), if (x.optBoolean("ui")) t("berjalan") else t("berhenti"), if (x.optBoolean("ui")) Tema.ok else Tema.buruk)
+            val v = x.optString("vless") == "berjalan"
+            Baris("VPN VLESS", if (v) t("berjalan") else t("berhenti"), if (v) Tema.ok else Tema.pal.sub)
+            Baris(t("mod"), x.optString("mod").ifBlank { "-" })
+            val ls = x.optString("lesen")
+            Baris(t("lesen_vless"), if (ls == "active") t("aktif") else t("belum_aktif"), if (ls == "active") Tema.ok else Tema.amaran)
+            Baris(t("id_peranti"), x.optString("id").ifBlank { "-" })
+            Suis(t("auto_boot"), x.optBoolean("auto")) { v2 -> act(if (v2) "enable" else "disable", 1500) }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Btn(t("mula")) { act("start", 6000) }
+                Btn(t("mula_semula"), sekunder = true) { act("restart", 7000) }
+                Btn(t("henti"), sekunder = true) { act("stop", 2500) }
+            }
+            Btn(t("buka_vless"), aktif = x.optBoolean("ui"), mod = Modifier.fillMaxWidth()) { Sesi.vlessUrl = "http://" + Ssh.host + ":" + x.optInt("port", 8990) + "/" }
+        }
+        Mesej(msg, mj)
+    }
+}
+
+@Composable
+fun VlessWeb() {
+    BackHandler { Sesi.vlessUrl = "" }
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            Teks("VLESS Pro", 16, Tema.pal.teks, true)
+            Btn(t("tutup"), sekunder = true) { Sesi.vlessUrl = "" }
+        }
+        AndroidView(modifier = Modifier.fillMaxSize(), factory = { c ->
+            WebView(c).apply {
+                settings.javaScriptEnabled = true; settings.domStorageEnabled = true
+                webViewClient = WebViewClient()
+                loadUrl(Sesi.vlessUrl)
+            }
+        })
+    }
+}
+
+// ---------------- Persediaan Pantas ----------------
+@Composable
+fun Persediaan() {
+    var j by remember { mutableStateOf<JSONObject?>(null) }
+    var p1 by remember { mutableStateOf("") }; var p2 by remember { mutableStateOf("") }
+    var msg by remember { mutableStateOf("") }; var mj by remember { mutableStateOf(0) }
+    val scope = rememberCoroutineScope()
+    suspend fun muat() { val r = Api.skrip("apl.sh", "wiz_status"); if (r.optBoolean("ok")) j = r }
+    LaunchedEffect(Unit) { muat() }
+    val x = j
+    if (x != null && x.optBoolean("selesai")) return
+    Kad(t("persediaan")) {
+        Sub(t("persediaan_info"))
+        Baris("1. " + t("kata_panel"), if (x?.optBoolean("kata_laluan") == true) "✓" else "-", if (x?.optBoolean("kata_laluan") == true) Tema.ok else Tema.amaran)
+        Medan(p1, { p1 = it }, t("kata_baharu"), kata = true); Medan(p2, { p2 = it }, t("ulang_kata"), kata = true)
+        Btn(t("tetapkan_kata")) {
+            if (p1 != p2) { msg = t("kata_tak_sama"); mj = 2 } else if (p1.length < 6 || p1.length > 64) { msg = t("kata_panjang"); mj = 2 }
+            else scope.launch {
+                val r = Api.skrip("apl.sh", "wiz_pass", p1)
+                if (r.optBoolean("ok")) { Ssh.tutup(); Ssh.pass = p1; if (Store.str("kata").isNotEmpty()) Store.put("kata", p1); p1 = ""; p2 = ""; msg = t("kata_ditetapkan"); mj = 1; muat() } else { msg = r.ralat(); mj = 2 }
+            }
+        }
+        Baris("2. " + t("sandar_auto_pendek"), if (x?.optBoolean("sandaran") == true) "✓" else "-", if (x?.optBoolean("sandaran") == true) Tema.ok else Tema.amaran)
+        Suis(t("pulih_selepas_reset"), x?.optBoolean("sandaran") == true) { v -> scope.launch { Api.skrip("backup.sh", "autoset", if (v) "1" else "0"); muat() } }
+        Baris("3. " + t("lesen"), x?.optString("lesen")?.ifBlank { "-" } ?: "-")
+        Sub(t("persediaan_lain"))
+        Btn(t("tanda_selesai"), sekunder = true) { scope.launch { val r = Api.skrip("apl.sh", "wiz_done"); tm({ a, b -> msg = a; mj = b }, r, t("disimpan")); muat() } }
+        Mesej(msg, mj)
+    }
+}
+
+// ---------------- Sandar & pulih fail ----------------
+@Composable
+fun SandarFail() {
+    val ctx = LocalContext.current
+    var msg by remember { mutableStateOf("") }; var mj by remember { mutableStateOf(0) }
+    var sibuk by remember { mutableStateOf(false) }
+    var tanya by remember { mutableStateOf<Uri?>(null) }
+    val scope = rememberCoroutineScope()
+    val simpanFail = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/gzip")) { uri ->
+        if (uri != null) scope.launch {
+            sibuk = true; msg = t("mencipta_sandaran"); mj = 3
+            try {
+                val bytes = withContext(Dispatchers.IO) {
+                    val r = Api.skrip("apl.sh", "bak_make", saat = 90)
+                    if (!r.optBoolean("ok")) throw Exception(r.ralat())
+                    val b = Ssh.runBytes("cat /tmp/netwrt-sandaran.tgz; rm -f /tmp/netwrt-sandaran.tgz", null, 120)
+                    if (b.size < 20) throw Exception(t("sandaran_kosong"))
+                    ctx.contentResolver.openOutputStream(uri)?.use { it.write(b) }
+                    b.size
+                }
+                msg = t("sandaran_disimpan") + " (" + saizB(bytes.toDouble()) + ")"; mj = 1
+            } catch (e: Exception) { msg = e.message ?: "Gagal"; mj = 2 }
+            sibuk = false
+        }
+    }
+    val pilihFail = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) tanya = uri }
+    Kad(t("sandaran_fail")) {
+        Sub(t("sandaran_fail_info"))
+        Btn(t("muat_turun_sandaran"), aktif = !sibuk) { simpanFail.launch("NetWrt-sandaran-AW1000-Ultra.tgz") }
+        Btn(t("pulih_daripada_fail"), aktif = !sibuk, sekunder = true) { pilihFail.launch(arrayOf("*/*")) }
+        Mesej(msg, mj)
+    }
+    val u = tanya
+    if (u != null) Sahkan(t("pulih_daripada_fail"), t("pulih_fail_tanya"), {
+        tanya = null
+        scope.launch {
+            sibuk = true; msg = t("memulihkan"); mj = 3
+            try {
+                val b = withContext(Dispatchers.IO) { ctx.contentResolver.openInputStream(u)?.use { it.readBytes() } ?: ByteArray(0) }
+                if (b.isEmpty() || b.size > 30_000_000) throw Exception(t("fail_tidak_sah"))
+                withContext(Dispatchers.IO) { Ssh.run("cat > /tmp/netwrt-up.tgz", b, 120) }
+                val r = Api.skrip("apl.sh", "bak_restore", saat = 90)
+                if (r.optBoolean("ok")) { msg = t("pulih_siap"); mj = 1 } else { msg = r.ralat(); mj = 2 }
+            } catch (e: Exception) { msg = e.message ?: "Gagal"; mj = 2 }
+            sibuk = false
+        }
+    }, { tanya = null })
+}
+
+// ---------------- Kemas kini panel penuh ----------------
+@Composable
+fun KemaskiniPenuh() {
+    var info by remember { mutableStateOf<JSONObject?>(null) }
+    var semasa by remember { mutableStateOf(Sesi.versi) }
+    var boleh by remember { mutableStateOf(false) }
+    var msg by remember { mutableStateOf("") }; var mj by remember { mutableStateOf(0) }
+    var sibuk by remember { mutableStateOf(false) }
+    var job by remember { mutableStateOf(false) }
+    var reboot by remember { mutableStateOf(false) }
+    var tanya by remember { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
+    suspend fun status() { val r = Api.skrip("update.sh", "status"); if (r.optBoolean("ok")) { semasa = r.optString("semasa", semasa); boleh = r.optBoolean("sandaran") } }
+    LaunchedEffect(Unit) { status() }
+    LaunchedEffect(job) {
+        while (job) {
+            delay(3000)
+            val r = Api.skrip("slot.sh", "job")
+            msg = r.optString("tahap").ifBlank { t("memproses") }; mj = 3
+            if (r.optBoolean("selesai")) {
+                job = false; sibuk = false
+                if (r.optBoolean("ok")) { msg = t("imej_siap"); mj = 1; reboot = true } else { msg = r.optString("ralat", "Gagal"); mj = 2 }
+            }
+        }
+    }
+    Kad(t("kemaskini_panel")) {
+        val x = info
+        Baris(t("versi_semasa"), semasa.ifBlank { "-" })
+        if (x != null) {
+            Baris(t("versi_terkini"), x.optString("terkini"))
+            val n = x.optString("nota")
+            if (n.isNotBlank()) {
+                Teks(t("apa_baharu"), 14, Tema.pal.teks, true)
+                n.split(" | ").forEach { s -> val p = s.split("::"); if (p.size >= 3) { Teks(p[1], 13, Tema.pal.ac, true); Sub(p[2]) } else if (p.size == 2) { Teks(p[0], 13, Tema.pal.ac, true); Sub(p[1]) } else Sub(s) }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Btn(t("semak"), aktif = !sibuk, sekunder = true) {
+                scope.launch {
+                    sibuk = true; msg = t("menyemak"); mj = 3
+                    val r = Api.skrip("update.sh", "check", saat = 60); sibuk = false
+                    if (r.optBoolean("ok")) { info = r; semasa = r.optString("semasa", semasa); msg = if (r.optBoolean("baru")) (if (r.optString("jenis") == "imej") t("imej_tersedia") else t("ada_baru")) else t("terkini_sudah"); mj = if (r.optBoolean("baru")) 3 else 1 } else { msg = r.ralat(); mj = 2 }
+                }
+            }
+            Btn(t("kemaskini"), aktif = !sibuk && info?.optBoolean("baru") == true) { if (!Sesi.buka()) { msg = t("terkunci"); mj = 3 } else tanya = "apply" }
+            if (boleh) Btn(t("pulih_lama"), aktif = !sibuk, sekunder = true) { tanya = "rollback" }
+        }
+        if (reboot) Btn(t("mula_semula_sekarang"), mod = Modifier.fillMaxWidth()) { tanya = "reboot" }
+        Mesej(msg, mj)
+    }
+    if (tanya.isNotEmpty()) Sahkan(t(if (tanya == "rollback") "pulih_lama" else if (tanya == "reboot") "reboot_modem" else "kemaskini"), t(if (tanya == "rollback") "pulih_lama_tanya" else if (tanya == "reboot") "reboot_tanya" else if (info?.optString("jenis") == "imej") "imej_tanya" else "kemaskini_tanya"), {
+        val q = tanya; tanya = ""
+        scope.launch {
+            if (q == "reboot") { Api.skrip("apl.sh", "act", "reboot"); msg = t("modem_dimulakan"); mj = 3; reboot = false; return@launch }
+            sibuk = true; msg = t(if (q == "apply") "mengemaskini" else "memulihkan"); mj = 3
+            val r = Api.skrip("update.sh", q, saat = 180)
+            if (!r.optBoolean("ok")) { msg = r.ralat(); mj = 2; sibuk = false }
+            else if (r.optBoolean("job")) { msg = t("imej_ditulis"); job = true }
+            else { sibuk = false; Sesi.versi = r.optString("versi"); semasa = r.optString("versi"); msg = t("dikemaskini_ke") + " " + r.optString("versi"); mj = 1; info = null; status() }
+        }
+    }, { tanya = "" })
+}
+
+// ---------------- Tentang + kemas kini apl ----------------
+fun pasangApk(ctx: Context, url: String, sha: String) {
+    val dir = File(ctx.cacheDir, "apk").apply { mkdirs() }
+    val f = File(dir, "NetWrt.apk")
+    URL(url).openStream().use { i -> f.outputStream().use { o -> i.copyTo(o) } }
+    if (sha.isNotBlank()) {
+        val h = MessageDigest.getInstance("SHA-256").digest(f.readBytes()).joinToString("") { "%02x".format(it) }
+        if (!h.equals(sha, true)) { f.delete(); throw Exception("SHA-256 tidak sepadan") }
+    }
+    val u = FileProvider.getUriForFile(ctx, ctx.packageName + ".fp", f)
+    val i = Intent(Intent.ACTION_VIEW).setDataAndType(u, "application/vnd.android.package-archive").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+    ctx.startActivity(i)
+}
+
+@Composable
+fun Tentang() {
+    val ctx = LocalContext.current
+    val kod = remember { try { ctx.packageManager.getPackageInfo(ctx.packageName, 0).longVersionCode } catch (_: Exception) { 0L } }
+    var msg by remember { mutableStateOf("") }; var mj by remember { mutableStateOf(0) }
+    var baru by remember { mutableStateOf<JSONObject?>(null) }
+    var sibuk by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val base = "https://github.com/tuahwa1990-cpu/vlesspro-apl/releases/download/netwrt-terkini/"
+    suspend fun semak(senyap: Boolean) {
+        try {
+            val txt = withContext(Dispatchers.IO) { URL(base + "versi-netwrt.json").readText() }
+            val j = JSONObject(txt)
+            if (j.optLong("code") > kod) { baru = j; msg = t("apl_baru") + " " + j.optString("name"); mj = 3 } else if (!senyap) { msg = t("apl_terkini"); mj = 1 }
+        } catch (e: Exception) { if (!senyap) { msg = t("tiada_sambungan"); mj = 2 } }
+    }
+    LaunchedEffect(Unit) { semak(true) }
+    Kad(t("tentang")) {
+        Baris(t("versi_apl"), VER_APL + " (" + kod + ")")
+        Baris(t("model"), "Arcadyan AW1000 Ultra")
+        Btn(t("semak_apl"), sekunder = true, aktif = !sibuk) { scope.launch { msg = t("menyemak"); mj = 3; semak(false) } }
+        val b = baru
+        if (b != null) Btn(t("muat_pasang_apl"), aktif = !sibuk) {
+            scope.launch {
+                sibuk = true; msg = t("memuat_turun"); mj = 3
+                try {
+                    if (android.os.Build.VERSION.SDK_INT >= 26 && !ctx.packageManager.canRequestPackageInstalls()) {
+                        ctx.startActivity(Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + ctx.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        msg = t("benarkan_pasang"); mj = 3
+                    } else { withContext(Dispatchers.IO) { pasangApk(ctx, base + "NetWrt-Apl-AW1000-Ultra.apk", b.optString("sha256")) }; msg = t("pasang_dibuka"); mj = 1 }
+                } catch (e: Exception) { msg = e.message ?: "Gagal"; mj = 2 }
+                sibuk = false
+            }
+        }
+        Mesej(msg, mj)
+    }
+}

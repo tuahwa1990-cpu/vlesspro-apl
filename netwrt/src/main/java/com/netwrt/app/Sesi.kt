@@ -13,6 +13,7 @@ object Sesi {
     var masuk by mutableStateOf(false)
     var lesen by mutableStateOf("")
     var versi by mutableStateOf("")
+    var vlessUrl by mutableStateOf("")
     fun buka() = lesen == "licensed" || lesen == "trial"
 }
 

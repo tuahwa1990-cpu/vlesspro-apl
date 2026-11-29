@@ -42,7 +42,7 @@ private fun Akar() {
     val cs = if (p.cerah) lightColorScheme(primary = p.ac, background = p.bg, surface = p.kad) else darkColorScheme(primary = p.ac, background = p.bg, surface = p.kad)
     MaterialTheme(colorScheme = cs) {
         Box(Modifier.fillMaxSize().background(p.bg).statusBarsPadding().navigationBarsPadding()) {
-            if (Sesi.masuk) Rangka() else LogMasuk()
+            if (Sesi.masuk && Sesi.vlessUrl.isNotEmpty()) VlessWeb() else if (Sesi.masuk) Rangka() else LogMasuk()
         }
     }
 }

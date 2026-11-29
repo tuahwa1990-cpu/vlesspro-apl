@@ -50,19 +50,21 @@ object Ssh {
     }
 
     /** Jalankan arahan (blok). Kembali output gabungan stdout+stderr. */
-    fun run(cmd: String, input: ByteArray? = null, saat: Int = 40): String {
+    fun run(cmd: String, input: ByteArray? = null, saat: Int = 40): String = runBytes(cmd, input, saat, true).toString(Charsets.UTF_8).trim()
+
+    fun runBytes(cmd: String, input: ByteArray? = null, saat: Int = 40, gabungRalat: Boolean = false): ByteArray {
         val s = sedia()
         val ch = s.openChannel("exec") as ChannelExec
         ch.setCommand(cmd)
         ch.setInputStream(ByteArrayInputStream(input ?: ByteArray(0)))
         val out = ByteArrayOutputStream()
         ch.setOutputStream(out)
-        ch.setErrStream(out)
+        if (gabungRalat) ch.setErrStream(out) else ch.setErrStream(ByteArrayOutputStream())
         ch.connect(10000)
         val tamat = System.currentTimeMillis() + saat * 1000L
         while (!ch.isClosed && System.currentTimeMillis() < tamat) Thread.sleep(80)
         ch.disconnect()
-        return out.toString("UTF-8").trim()
+        return out.toByteArray()
     }
 }
 

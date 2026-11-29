@@ -48,7 +48,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 
 @Composable
 fun Teks(t: String, saiz: Int = 14, warna: Color = Tema.pal.teks, tebal: Boolean = false, mod: Modifier = Modifier, tengah: Boolean = false) {
-    Text(t, fontSize = saiz.sp, color = warna, fontWeight = if (tebal) FontWeight.SemiBold else FontWeight.Normal, modifier = mod,
+    Text(t, fontSize = (saiz * Tema.skala / 100f).sp, fontFamily = Tema.fam, color = warna, fontWeight = if (tebal) FontWeight.SemiBold else FontWeight.Normal, modifier = mod,
         textAlign = if (tengah) TextAlign.Center else TextAlign.Start)
 }
 
