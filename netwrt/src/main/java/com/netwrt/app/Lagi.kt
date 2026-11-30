@@ -38,7 +38,7 @@ val MENU = listOf(
 )
 
 /** Menu mengikut model: AW1000 biasa tiada slot A/B tetapi ada Konfigurasi Modem. */
-fun menuKini(): List<Pair<String, String>> = MENU.filter { !(Sesi.biasa && it.first == "slot_ab") } + (if (Sesi.biasa) listOf("konfigurasi_modem" to "🧩") else emptyList())
+fun menuKini(): List<Pair<String, String>> = MENU.filter { !(Sesi.biasa && it.first == "slot_ab") } + (if (Sesi.biasa) listOf("konfigurasi_modem" to "🧩") else listOf("telefon" to "☎️"))
 
 fun namaMenu(id: String) = if (id == "vless") "VLESS Pro" else t(id)
 
@@ -87,6 +87,7 @@ fun Lagi(bahagian: String, pilih: (String) -> Unit) {
                 "sandar_pulih" -> { Sandar(); SandarFail() }
                 "slot_ab" -> Slot()
                 "konfigurasi_modem" -> KonfigModem()
+                "telefon" -> Telefon()
                 "kemaskini_panel" -> KemaskiniPenuh()
                 "lesen" -> Lesen()
                 "tema_bahasa" -> { TemaBahasa(); Keselamatan() }
