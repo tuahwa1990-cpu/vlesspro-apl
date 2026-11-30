@@ -37,11 +37,14 @@ val MENU = listOf(
     "slot_ab" to "🔀", "kemaskini_panel" to "🔄", "lesen" to "🔑", "tema_bahasa" to "🎨", "tindakan" to "⚙️", "tentang" to "ℹ️"
 )
 
+/** Menu mengikut model: AW1000 biasa tiada slot A/B tetapi ada Konfigurasi Modem. */
+fun menuKini(): List<Pair<String, String>> = MENU.filter { !(Sesi.biasa && it.first == "slot_ab") } + (if (Sesi.biasa) listOf("konfigurasi_modem" to "🧩") else emptyList())
+
 fun namaMenu(id: String) = if (id == "vless") "VLESS Pro" else t(id)
 
 @Composable
 fun MenuGrid(pilih: (String) -> Unit, semasa: String) {
-    MENU.chunked(3).forEach { r ->
+    menuKini().chunked(3).forEach { r ->
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             r.forEach { (id, e) ->
                 val w = Tema.warnaIkon(e)
@@ -71,7 +74,7 @@ fun Lagi(bahagian: String, pilih: (String) -> Unit) {
         } else {
             Hero {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                    Teks((MENU.firstOrNull { it.first == bahagian }?.second ?: "") + " " + namaMenu(bahagian), 22, Tema.pal.teks, true, Modifier.weight(1f))
+                    Teks((menuKini().firstOrNull { it.first == bahagian }?.second ?: "") + " " + namaMenu(bahagian), 22, Tema.pal.teks, true, Modifier.weight(1f))
                     Btn("‹ " + t("tab_lagi"), sekunder = true) { pilih("") }
                 }
             }
@@ -83,6 +86,7 @@ fun Lagi(bahagian: String, pilih: (String) -> Unit) {
                 "notifikasi" -> { Notifikasi(); NotifTelefon() }
                 "sandar_pulih" -> { Sandar(); SandarFail() }
                 "slot_ab" -> Slot()
+                "konfigurasi_modem" -> KonfigModem()
                 "kemaskini_panel" -> KemaskiniPenuh()
                 "lesen" -> Lesen()
                 "tema_bahasa" -> { TemaBahasa(); Keselamatan() }

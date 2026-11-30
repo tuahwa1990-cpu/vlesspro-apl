@@ -15,6 +15,8 @@ object Sesi {
     var masuk by mutableStateOf(false)
     var lesen by mutableStateOf("")
     var versi by mutableStateOf("")
+    /** true jika modem ialah AW1000 biasa (bukan Ultra). */
+    var biasa by mutableStateOf(false)
     var vlessUrl by mutableStateOf("")
     fun buka() = lesen == "licensed" || lesen == "trial"
 }

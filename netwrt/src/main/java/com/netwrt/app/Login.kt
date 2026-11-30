@@ -57,6 +57,7 @@ fun LogMasuk() {
         else {
             if (simpan) { Modem.simpan(n.ifBlank { i }, i, k); senarai = Modem.senarai() }
             Store.put("ip_terakhir", i)
+            Sesi.biasa = r.contains("AW1000", true) && !r.contains("Ultra", true)
             if (!r.contains("NETWRT_ADA")) { pasang = true; msg = t("belum_dipasang"); mj = 3 } else Sesi.masuk = true
         }
     }
@@ -106,7 +107,7 @@ fun LogMasuk() {
                 scope.launch {
                     sibuk = true; msg = t("memuat_naik"); mj = 3
                     try {
-                        val b = withContext(Dispatchers.IO) { val st = Ssh.run("ubus call system board", null, 20); if (!st.contains("AW1000_Ultra")) throw Exception(t("bukan_ultra")); ctx.assets.open("pasang-0.3.tgz").readBytes() }
+                        val b = withContext(Dispatchers.IO) { val st = Ssh.run("ubus call system board", null, 20); val ultra = st.contains("AW1000_Ultra"); val biasa = st.contains("AW1000", true) && !st.contains("Ultra", true); if (!ultra && !biasa) throw Exception(t("bukan_ultra")); Sesi.biasa = biasa; ctx.assets.open(if (biasa) "pasang-aw1000.tgz" else "pasang-0.3.tgz").readBytes() }
                         withContext(Dispatchers.IO) { Ssh.run("tar xzf - -C /", b, 90); Ssh.run("sh /usr/libexec/netwrt/post-install.sh", null, 120); Ssh.run("/usr/libexec/netwrt/update.sh check; /usr/libexec/netwrt/update.sh apply", null, 150) }
                         msg = t("pasang_siap"); mj = 1; pasang = false; Sesi.masuk = true
                     } catch (e: Exception) { msg = e.message ?: "Gagal"; mj = 2 }

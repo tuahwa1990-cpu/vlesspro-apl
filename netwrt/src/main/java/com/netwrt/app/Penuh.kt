@@ -245,7 +245,7 @@ fun Tentang() {
     LaunchedEffect(Unit) { semak(true) }
     Kad(t("tentang"), ikon = "ℹ️") {
         Baris(t("versi_apl"), VER_APL + " (" + kod + ")")
-        Baris(t("model"), "Arcadyan AW1000 Ultra")
+        Baris(t("model"), if (Sesi.biasa) "Arcadyan AW1000" else "Arcadyan AW1000 Ultra")
         Btn(t("semak_apl"), sekunder = true, aktif = !sibuk) { scope.launch { msg = t("menyemak"); mj = 3; semak(false) } }
         val b = baru
         if (b != null) Btn(t("muat_pasang_apl"), aktif = !sibuk) {
