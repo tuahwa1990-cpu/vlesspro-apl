@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -35,7 +36,16 @@ fun LogMasuk() {
     var msg by remember { mutableStateOf("") }; var mj by remember { mutableStateOf(0) }
     var sibuk by remember { mutableStateOf(false) }
     var pasang by remember { mutableStateOf(false) }
+    var jumpa by remember { mutableStateOf(listOf<String>()) }
+    var mencari by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    suspend fun cari(auto: Boolean) {
+        mencari = true; if (!auto) { msg = t("mencari_modem"); mj = 3 }
+        val l = cariModem(ctx); jumpa = l; mencari = false
+        if (l.isNotEmpty()) { if (auto && gatewayIp(ctx) !in l || !auto) ip = l.first(); if (!auto) { msg = t("modem_dijumpai") + " " + l.joinToString(", "); mj = 1 } }
+        else if (!auto) { msg = t("modem_tak_dijumpai"); mj = 2 }
+    }
+    LaunchedEffect(Unit) { cari(true) }
 
     suspend fun cuba(n: String, i: String, k: String, simpan: Boolean) {
         sibuk = true; msg = t("menyambung"); mj = 3
@@ -77,6 +87,8 @@ fun LogMasuk() {
         Kad(t("tambah_modem"), ikon = "➕") {
             Medan(nama, { nama = it }, t("nama_modem"))
             Medan(ip, { ip = it.trim() }, t("alamat_modem"))
+            if (jumpa.size > 1) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) { jumpa.forEach { j -> Cip(j, Tema.pal.ac) { ip = j } } }
+            Btn(if (mencari) t("mencari_modem") else t("cari_modem"), aktif = !mencari && !sibuk, sekunder = true) { scope.launch { cari(false) } }
             Medan(kata, { kata = it }, t("kata_root"), kata = true)
             Suis(t("ingat"), ingat) { ingat = it }
             Btn(if (sibuk) t("menyambung") else t("masuk"), aktif = !sibuk, mod = Modifier.fillMaxWidth()) {

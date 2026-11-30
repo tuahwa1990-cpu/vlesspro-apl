@@ -1,6 +1,8 @@
 package com.netwrt.app
 
 import android.content.Context
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.async
 import android.net.ConnectivityManager
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,4 +47,20 @@ fun masaHidup(s: Long): String {
 fun tarikh(epoch: Long): String {
     val c = java.util.Calendar.getInstance(); c.timeInMillis = epoch * 1000
     return "%02d/%02d %02d:%02d".format(c.get(java.util.Calendar.DAY_OF_MONTH), c.get(java.util.Calendar.MONTH) + 1, c.get(java.util.Calendar.HOUR_OF_DAY), c.get(java.util.Calendar.MINUTE))
+}
+
+/** Cari modem (port SSH terbuka): get laluan dan alamat lazim dahulu; jika tiada, imbas subnet /24 telefon. */
+suspend fun cariModem(c: Context): List<String> = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+    fun buka(ip: String): Boolean = try { java.net.Socket().use { it.connect(java.net.InetSocketAddress(ip, 22), 700); true } } catch (_: Exception) { false }
+    suspend fun semak(l: List<String>): List<String> = kotlinx.coroutines.coroutineScope { l.map { ip -> async { if (buka(ip)) ip else null } }.awaitAll().filterNotNull() }
+    val gw = gatewayIp(c)
+    val lazim = listOfNotNull(gw) + listOf("192.168.1.1", "192.168.0.1", "192.168.2.1", "192.168.8.1", "192.168.100.1", "10.0.0.1")
+    val a = semak(lazim.distinct())
+    if (a.isNotEmpty()) return@withContext a
+    val sendiri = try {
+        val cm = c.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        cm.getLinkProperties(cm.activeNetwork)?.linkAddresses?.map { it.address.hostAddress ?: "" }?.firstOrNull { Regex("\\d+\\.\\d+\\.\\d+\\.\\d+").matches(it) }
+    } catch (_: Exception) { null }
+    val pre = sendiri?.substringBeforeLast('.') ?: return@withContext emptyList()
+    semak((1..254).map { "$pre.$it" }.filter { it != sendiri })
 }
