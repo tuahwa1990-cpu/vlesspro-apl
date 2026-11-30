@@ -174,7 +174,7 @@ fun KemaskiniPenuh() {
             }
         }
     }
-    Kad(t("kemaskini_panel"), ikon = "🔄") {
+    Kad(t("kemaskini_tajuk_panel"), ikon = "🔄") {
         val x = info
         Baris(t("versi_semasa"), semasa.ifBlank { "-" })
         if (x != null) {

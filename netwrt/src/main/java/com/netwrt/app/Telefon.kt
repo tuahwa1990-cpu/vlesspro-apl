@@ -2,6 +2,11 @@ package com.netwrt.app
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -78,16 +83,25 @@ fun Telefon() {
         }
         Teks(nombor.ifEmpty { " " }, 22, Tema.pal.teks, true)
         listOf("123", "456", "789", "*0#").forEach { r ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                r.forEach { c -> Pilih(c.toString(), false) { if (nombor.length < 20) nombor += c } }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                r.forEach { c ->
+                    val bt = androidx.compose.foundation.shape.RoundedCornerShape(18.dp)
+                    androidx.compose.foundation.layout.Box(
+                        Modifier.weight(1f).height(66.dp).clip(bt)
+                            .background(Tema.pal.teks.copy(alpha = 0.09f), bt)
+                            .border(1.dp, Tema.pal.teks.copy(alpha = 0.16f), bt)
+                            .clickable { if (nombor.length < 20) nombor += c },
+                        contentAlignment = androidx.compose.ui.Alignment.Center
+                    ) { Teks(c.toString(), 28, Tema.pal.teks, true) }
+                }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Btn(t("tel_dail")) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Btn(t("tel_dail"), mod = Modifier.weight(1f)) {
                 if (nombor.length < 3) { mm = t("tel_masuk_nombor"); mmj = 2 } else hantar("phone.sh", "dial", nombor, ok = t("tel_mendail") + " " + nombor)
             }
-            Btn(t("tel_putuskan"), sekunder = true) { hantar("phone.sh", "hangup", ok = t("tel_diputuskan")) }
-            Btn(t("tel_padam"), sekunder = true) { nombor = nombor.dropLast(1) }
+            Btn(t("tel_putuskan"), sekunder = true, mod = Modifier.weight(1f)) { hantar("phone.sh", "hangup", ok = t("tel_diputuskan")) }
+            Btn(t("tel_padam"), sekunder = true, mod = Modifier.weight(1f)) { nombor = nombor.dropLast(1) }
         }
         Mesej(mm, mmj)
         Sub(t("tel_info"))

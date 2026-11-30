@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -50,11 +51,12 @@ fun MenuGrid(pilih: (String) -> Unit, semasa: String) {
                 val w = Tema.warnaIkon(e)
                 val b = androidx.compose.foundation.shape.RoundedCornerShape(18.dp)
                 Column(
-                    Modifier.weight(1f).clip(b)
+                    Modifier.weight(1f).height(96.dp).clip(b)
                         .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(w.copy(alpha = if (id == semasa) 0.5f else 0.28f), w.copy(alpha = 0.08f))), b)
                         .border(1.dp, w.copy(alpha = if (id == semasa) 0.9f else 0.4f), b)
-                        .clickable { pilih(id) }.padding(vertical = 12.dp, horizontal = 4.dp),
-                    horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
+                        .clickable { pilih(id) }.padding(vertical = 6.dp, horizontal = 4.dp),
+                    horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
                 ) {
                     androidx.compose.material3.Text(e, fontSize = 22.sp)
                     Teks(namaMenu(id), 11, Tema.pal.teks, id == semasa, tengah = true)
