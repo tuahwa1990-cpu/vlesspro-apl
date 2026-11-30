@@ -296,7 +296,12 @@ private fun Lesen() {
     Kad(t("lesen"), ikon = "🔑") {
         val s = st?.optString("state") ?: ""
         Baris(t("status"), when (s) { "licensed" -> t("berlesen"); "trial" -> t("percubaan"); "expired" -> t("tamat"); "revoked" -> t("dibatalkan"); "" -> "-"; else -> t("tidak_sah") }, if (s == "licensed" || s == "trial") Tema.ok else Tema.buruk)
-        if (id.isNotBlank()) Baris(t("id_peranti"), id)
+        if (id.isNotBlank()) {
+            Sub(t("id_peranti"))
+            val bhg = id.split("/")
+            Teks((if (bhg.size > 1) "NetWrt  " else "") + bhg[0], 16, Tema.pal.teks, true)
+            if (bhg.size > 1) Teks("VLESS Pro  " + bhg[1], 16, Tema.pal.teks, true)
+        }
         Medan(kunci, { kunci = it.trim() }, t("kunci_lesen"))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Btn(t("aktifkan_lesen")) { if (kunci.isBlank()) { msg = t("masuk_kunci"); mj = 2 } else scope.launch { val r = Api.skrip("licence.sh", "activate", kunci, saat = 40); tutupMsg({ a, b -> msg = a; mj = b }, r, t("lesen_aktif")); muat() } }
