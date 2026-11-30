@@ -228,6 +228,8 @@ object Bhs {
         "cari_modem" to listOf("Cari modem automatik", "Find modem automatically", "自动查找调制解调器", "மோடத்தை தானாக தேடு"),
         "mencari_modem" to listOf("Mencari modem...", "Looking for the modem...", "正在查找调制解调器...", "மோடத்தைத் தேடுகிறது..."),
         "modem_dijumpai" to listOf("Modem dijumpai:", "Modem found:", "已找到调制解调器：", "மோடம் கிடைத்தது:"),
+        "cuba_demo" to listOf("Cuba demo (tanpa modem)", "Try demo (no modem)", "试用演示（无需调制解调器）", "டெமோவை முயற்சிக்கவும் (மோடம் இல்லாமல்)"),
+        "demo_info" to listOf("Lihat semua ciri dengan data contoh, tanpa perlu modem.", "See every feature with sample data, no modem needed.", "使用示例数据查看所有功能，无需调制解调器。", "மோடம் இல்லாமல் மாதிரி தரவுடன் அனைத்து அம்சங்களையும் பாருங்கள்."),
         "modem_tak_dijumpai" to listOf("Modem tidak dijumpai. Pastikan telefon disambung ke Wi-Fi modem, atau masukkan IP sendiri.", "Modem not found. Make sure the phone is on the modem Wi-Fi, or enter the IP yourself.", "未找到调制解调器。请连接调制解调器 Wi-Fi，或手动输入 IP。", "மோடம் கிடைக்கவில்லை. தொலைபேசி மோடம் Wi-Fi இல் இருப்பதை உறுதி செய்யவும் அல்லது IP ஐ உள்ளிடவும்."),
         "tindakan" to listOf("Tindakan", "Actions", "操作", "செயல்கள்"),
         "token_bot" to listOf("Token bot Telegram", "Telegram bot token", "Telegram 机器人令牌", "Telegram பாட் டோக்கன்"),

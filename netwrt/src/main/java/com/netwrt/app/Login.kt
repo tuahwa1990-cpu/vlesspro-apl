@@ -96,6 +96,10 @@ fun LogMasuk() {
             }
         }
         if (msg.isNotBlank()) Kad { Mesej(msg, mj) }
+        Kad(t("cuba_demo"), ikon = "🎬") {
+            Sub(t("demo_info"))
+            Btn(t("cuba_demo"), sekunder = true, mod = Modifier.fillMaxWidth()) { Demo.mulaDemo() }
+        }
         if (pasang) Kad(t("pasang_semula"), ikon = "🛠️") {
             Sub(t("pasang_info2"))
             Btn(t("pasang_sekarang"), mod = Modifier.fillMaxWidth()) {

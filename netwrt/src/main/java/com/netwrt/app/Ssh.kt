@@ -50,6 +50,7 @@ object Ssh {
 
     /** Satu arahan pada sesi berasingan (untuk kerja latar belakang). */
     fun satu(h: String, kata: String, cmd: String, saat: Int = 40): String {
+        if (Demo.on) return Demo.jawab(cmd)
         val s = buat(h, kata)
         try {
             val ch = s.openChannel("exec") as ChannelExec
@@ -72,7 +73,7 @@ object Ssh {
     }
 
     /** Jalankan arahan (blok). Kembali output gabungan stdout+stderr. */
-    fun run(cmd: String, input: ByteArray? = null, saat: Int = 40): String = runBytes(cmd, input, saat, true).toString(Charsets.UTF_8).trim()
+    fun run(cmd: String, input: ByteArray? = null, saat: Int = 40): String = if (Demo.on) Demo.jawab(cmd) else runBytes(cmd, input, saat, true).toString(Charsets.UTF_8).trim()
 
     fun runBytes(cmd: String, input: ByteArray? = null, saat: Int = 40, gabungRalat: Boolean = false): ByteArray {
         val s = sedia()
