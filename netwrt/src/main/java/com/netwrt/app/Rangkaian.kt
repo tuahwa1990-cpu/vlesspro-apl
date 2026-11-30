@@ -1,6 +1,13 @@
 package com.netwrt.app
 
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.shape.CircleShape
+import org.json.JSONObject
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -310,30 +317,110 @@ private fun SaluranWifi() {
     }, { tanyaBut = false })
 }
 
+private fun gradQ(r: Int?): Triple<String, Color, Float> {
+    if (r == null || r >= 0 || r < -140) return Triple("q_tiada", Tema.pal.sub, 0f)
+    val p = ((r + 125f) / 55f).coerceIn(0f, 1f)
+    return when {
+        r >= -80 -> Triple("q_cemerlang", Tema.ok, p)
+        r >= -90 -> Triple("q_baik", Tema.ok, p)
+        r >= -100 -> Triple("q_sederhana", Tema.amaran, p)
+        r >= -110 -> Triple("q_lemah", Tema.amaran, p)
+        else -> Triple("q_sangat_lemah", Tema.buruk, p)
+    }
+}
+
 @Composable
 private fun KualitiIsyarat() {
     var sig by remember { mutableStateOf(listOf<List<Double>>()) }
-    var band by remember { mutableStateOf("") }
     var putus by remember { mutableStateOf(listOf<List<Double>>()) }
     var pulih by remember { mutableStateOf(false) }
+    var julat by remember { mutableStateOf(24) }
     var msg by remember { mutableStateOf("") }
     var mj by remember { mutableStateOf(0) }
+    val rl = remember { mutableStateListOf<Float>() }
+    val sl = remember { mutableStateListOf<Float>() }
+    var rsrp by remember { mutableStateOf<Int?>(null) }
+    var sinr by remember { mutableStateOf<Int?>(null) }
+    var rsrq by remember { mutableStateOf<Int?>(null) }
+    var rssi by remember { mutableStateOf<Int?>(null) }
+    var pci by remember { mutableStateOf("-") }
+    var bandKini by remember { mutableStateOf("-") }
+    var rat by remember { mutableStateOf("-") }
+    var hidup by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    LaunchedEffect(Unit) {
+    suspend fun sejarah() {
         val j = Api.skrip("pantau.sh", "get")
         if (j.optBoolean("ok")) {
             pulih = j.optBoolean("pulih")
-            val s = j.a("sig"); sig = (0 until s.length()).mapNotNull { s.optJSONArray(it)?.let { a -> listOf(a.optDouble(0), a.optDouble(1), a.optDouble(2)) } }
-            band = s.optJSONArray(s.length() - 1)?.optString(3) ?: ""
+            val s = j.a("sig"); sig = (0 until s.length()).mapNotNull { s.optJSONArray(it)?.let { a -> listOf(a.optDouble(0), a.optDouble(1), a.optDouble(2)) } }.filter { it[1] < 0 && it[1] > -140 }
             val o = j.a("putus"); putus = (0 until o.length()).mapNotNull { o.optJSONArray(it)?.nums() }.reversed()
         }
     }
+    LaunchedEffect(Unit) { while (true) { sejarah(); delay(60000) } }
+    LaunchedEffect(Unit) {
+        while (true) {
+            val r = Api.skrip("apl.sh", "status", saat = 20)
+            if (r.has("cell") || r.has("sig")) {
+                val cell = r.o("cell"); val sg0 = r.o("sig"); val bd = r.o("band")
+                val sa = cell.a("sa_info").objs().firstOrNull() ?: cell.a("lte_info").objs().firstOrNull()
+                val sg = sg0.a("nr_info").objs().firstOrNull() ?: sg0.a("lte_info").objs().firstOrNull() ?: JSONObject()
+                val a = if (sa != null) sa.ni("rsrp") else sg.ni("rsrp")
+                val b = if (sa != null) sa.ni("sinr") else sg.ni("snr")
+                rsrp = a; sinr = b
+                rsrq = if (sa != null) sa.ni("rsrq") else sg.ni("rsrq"); rssi = if (sa != null) sa.ni("rssi") else sg.ni("rssi")
+                pci = sa?.opt("pci")?.toString() ?: "-"; rat = cell.optString("serving_rat").ifBlank { "-" }
+                val pc = r.o("ca").a("nr_pcc_info").objs().firstOrNull()
+                bandKini = if (pc != null) "n" + pc.opt("nr_pcc_band") else if (bd.has("lte_band")) "B" + bd.optString("lte_band") else "-"
+                hidup = true
+                if (a != null && a < 0 && a > -140) { rl.add(a.toFloat()); if (b != null && b > -30 && b < 50) sl.add(b.toFloat()) else sl.add(if (sl.isEmpty()) 0f else sl.last()) }
+                while (rl.size > 90) { rl.removeAt(0); sl.removeAt(0) }
+            }
+            delay(3000)
+        }
+    }
+    val denyut = androidx.compose.animation.core.rememberInfiniteTransition(label = "d").animateFloat(0.25f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(900), androidx.compose.animation.core.RepeatMode.Reverse), label = "d")
+    val kq = gradQ(rsrp)
     Kad(t("kualiti_isyarat"), ikon = "📈") {
         Sub(t("isyarat_info"))
-        if (sig.size > 1) {
-            Garis(listOf(sig.map { it[1].toFloat() }), listOf(Color(0xFF38BDF8)), 110, min = -130f, max = -60f)
-            val l = sig.last(); val avg = sig.map { it[1] }.average()
-            Sub(t("terkini") + " " + l[1].toInt() + " dBm, SINR " + l[2].toInt() + ", band $band  |  " + t("purata") + " " + Math.round(avg) + " dBm  |  " + tarikh(sig.first()[0].toLong()) + " " + t("hingga") + " " + tarikh(l[0].toLong()))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.size(10.dp).clip(CircleShape).background((if (hidup) Tema.ok else Tema.pal.sub).copy(alpha = if (hidup) denyut.value else 0.5f)))
+            Teks(t("sig_hidup"), 14, Tema.pal.teks, true)
+            Sub(t("sig_hidup_info"))
+        }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Gelang(kq.third, rsrp?.toString() ?: "-", "dBm", kq.second, 118)
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
+                Teks(t(kq.first), 18, kq.second, true)
+                Sub(rat + "  |  " + bandKini)
+                Sub("SINR " + (sinr?.toString() ?: "-") + " dB")
+                val tip = if (kq.first == "q_lemah" || kq.first == "q_sangat_lemah") "sig_tip_lemah" else if ((sinr ?: 99) < 3 && rsrp != null) "sig_tip_hingar" else if (rsrp == null) "sig_tip_tiada" else "sig_tip_baik"
+                Sub(t(tip))
+            }
+        }
+        Kv(listOf("RSRP" to (rsrp?.let { "$it dBm" } ?: "-"), "SINR" to (sinr?.let { "$it dB" } ?: "-"), "RSRQ" to (rsrq?.takeIf { it < 0 && it > -40 }?.let { "$it dB" } ?: "-"), "RSSI" to (rssi?.takeIf { it < 0 && it > -140 }?.let { "$it dBm" } ?: "-"), "PCI" to pci, "Band" to bandKini))
+        if (rl.size > 1) {
+            Sub("RSRP (dBm)")
+            Garis(listOf(rl.toList()), listOf(kq.second), 90, min = (rl.minOrNull() ?: -130f).coerceAtMost(-100f) - 4f, max = (rl.maxOrNull() ?: -60f).coerceAtLeast(-85f) + 4f)
+            Sub("SINR (dB)")
+            Garis(listOf(sl.toList()), listOf(Color(0xFF34D399)), 70, min = (sl.minOrNull() ?: 0f).coerceAtMost(0f) - 2f, max = (sl.maxOrNull() ?: 30f).coerceAtLeast(25f) + 2f)
+            Sub(t("sig_min") + " " + Math.round(rl.minOrNull() ?: 0f) + "  |  " + t("sig_maks") + " " + Math.round(rl.maxOrNull() ?: 0f) + " dBm  |  " + rl.size * 3 + " s")
+        }
+        Teks(t("sig_sejarah"), 14, Tema.pal.teks, true)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(1 to "sig_1j", 6 to "sig_6j", 24 to "sig_24j").forEach { (h, k) -> Pilih(t(k), julat == h) { julat = h } }
+        }
+        val tamat = sig.lastOrNull()?.get(0) ?: 0.0
+        val tp = sig.filter { it[0] >= tamat - julat * 3600 }
+        if (tp.size > 1) {
+            Garis(listOf(tp.map { it[1].toFloat() }), listOf(Color(0xFF38BDF8)), 110, min = (tp.minOf { it[1] }.toFloat() - 4f).coerceAtMost(-100f), max = (tp.maxOf { it[1] }.toFloat() + 4f).coerceAtLeast(-85f))
+            Garis(listOf(tp.map { it[2].toFloat() }), listOf(Color(0xFF34D399)), 60, min = (tp.minOf { it[2] }.toFloat() - 2f).coerceAtMost(0f), max = (tp.maxOf { it[2] }.toFloat() + 2f).coerceAtLeast(25f))
+            val l = tp.last(); val avg = tp.map { it[1] }.average()
+            val baik = 100.0 * tp.count { it[1] >= -100 && it[2] >= 5 } / tp.size
+            Baris(t("terkini"), l[1].toInt().toString() + " dBm, SINR " + l[2].toInt())
+            Baris(t("purata"), Math.round(avg).toString() + " dBm, SINR " + Math.round(tp.map { it[2] }.average()))
+            Baris(t("sig_min") + " / " + t("sig_maks"), Math.round(tp.minOf { it[1] }).toString() + " / " + Math.round(tp.maxOf { it[1] }) + " dBm")
+            Baris(t("sig_baik"), Math.round(baik).toString() + "%", if (baik >= 70) Tema.ok else if (baik >= 40) Tema.amaran else Tema.buruk)
+            Sub(tarikh(tp.first()[0].toLong()) + " " + t("hingga") + " " + tarikh(l[0].toLong()))
         } else Sub(t("data_dikumpul"))
         Suis(t("pulih_15"), pulih) { v ->
             if (!Sesi.buka()) { msg = t("terkunci"); mj = 3 } else {
@@ -343,7 +430,7 @@ private fun KualitiIsyarat() {
         }
         Teks(t("putus_talian"), 14, Tema.pal.teks, true)
         Sub(t("putus_info"))
-        if (putus.isEmpty()) Sub(t("tiada_putus"))
+        if (putus.isEmpty()) Sub(t("tiada_putus")) else Baris(t("sig_jumlah_putus"), putus.size.toString() + "  (" + Math.round(putus.sumOf { it[1] } / 60) + " " + t("min") + ")", Tema.amaran)
         putus.take(10).forEach { Baris(tarikh(it[0].toLong()), Math.round(it[1] / 60).toString() + " " + t("min")) }
         Mesej(msg, mj)
     }
