@@ -393,7 +393,7 @@ private fun Pemasang() {
                     Ssh.run("sh /usr/libexec/netwrt/post-install.sh", null, 120)
                 }
                 msg = t("pasang_siap"); mj = 1
-            } catch (e: SalahKata) { msg = t("kata_salah"); mj = 2 } catch (e: Exception) { msg = e.message ?: "Gagal"; mj = 2 }
+            } catch (e: SalahKata) { msg = t("kata_salah"); mj = 2 } catch (e: Exception) { msg = e.message ?: t("gagal"); mj = 2 }
             sibuk = false
         }
     }, { tanya = false })

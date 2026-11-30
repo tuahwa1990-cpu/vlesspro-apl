@@ -100,12 +100,12 @@ object Api {
         try {
             val o = Ssh.run(cmd, null, saat)
             val i = o.indexOf('{')
-            if (i < 0) JSONObject().put("ok", false).put("ralat", o.take(200).ifBlank { "Tiada jawapan" })
+            if (i < 0) JSONObject().put("ok", false).put("ralat", o.take(200).ifBlank { t("tiada_jawapan") })
             else JSONObject(o.substring(i, o.lastIndexOf('}') + 1))
         } catch (e: SalahKata) {
-            JSONObject().put("ok", false).put("ralat", "Kata laluan salah").put("auth", true)
+            JSONObject().put("ok", false).put("ralat", t("kata_salah")).put("auth", true)
         } catch (e: Exception) {
-            JSONObject().put("ok", false).put("ralat", e.message ?: "Tiada sambungan")
+            JSONObject().put("ok", false).put("ralat", e.message ?: t("tiada_sambungan"))
         }
     }
 
@@ -115,4 +115,4 @@ object Api {
     fun q(s: String) = "'" + s.replace("'", "'\\''") + "'"
 }
 
-fun JSONObject.ralat(): String = optString("ralat", optString("err", "Gagal"))
+fun JSONObject.ralat(): String = optString("ralat", optString("err", t("gagal")))

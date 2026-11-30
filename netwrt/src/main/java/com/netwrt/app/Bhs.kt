@@ -562,6 +562,7 @@ object Bhs {
         "kl_tidur" to listOf("Disekat dalam mod Tidur", "Blocked in Sleep mode", "睡眠模式下阻止", "Blocked in Sleep mode"),
         "kl_kekal" to listOf("Kekal sambung dalam mod Keluar", "Stay connected in Away mode", "外出模式下保持连接", "Stay connected in Away mode"),
         "kl_utama" to listOf("Utama dalam mod Gaming", "Priority in Gaming mode", "游戏模式下优先", "Priority in Gaming mode"),
+        "tiada_jawapan" to listOf("Tiada jawapan.", "No response.", "无响应。", "பதில் இல்லை."),
         "tukar_modem" to listOf("Tukar modem", "Switch modem", "切换调制解调器", "மோடமை மாற்று"),
         "keselamatan" to listOf("Keselamatan", "Security", "安全", "பாதுகாப்பு"),
         "bio_info" to listOf("Minta cap jari sebelum menyambung ke modem tersimpan. Kata laluan disimpan dengan penyulitan pada telefon.", "Ask for your fingerprint before connecting to a saved modem. Passwords are stored encrypted on the phone.", "连接已保存的调制解调器前需验证指纹。密码已加密保存在手机上。", "சேமித்த மோடமுடன் இணைக்கும் முன் கைரேகை கேட்கும். கடவுச்சொற்கள் தொலைபேசியில் குறியாக்கத்துடன் சேமிக்கப்படும்."),

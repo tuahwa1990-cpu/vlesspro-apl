@@ -116,7 +116,7 @@ fun LogMasuk() {
                         val b = withContext(Dispatchers.IO) { val st = Ssh.run("ubus call system board", null, 20); val ultra = st.contains("AW1000_Ultra"); val biasa = st.contains("AW1000", true) && !st.contains("Ultra", true); if (!ultra && !biasa) throw Exception(t("bukan_ultra")); Sesi.biasa = biasa; ctx.assets.open(if (biasa) "pasang-aw1000.tgz" else "pasang-0.3.tgz").readBytes() }
                         withContext(Dispatchers.IO) { Ssh.run("tar xzf - -C /", b, 90); Ssh.run("sh /usr/libexec/netwrt/post-install.sh", null, 120); Ssh.run("/usr/libexec/netwrt/update.sh check; /usr/libexec/netwrt/update.sh apply", null, 150) }
                         msg = t("pasang_siap"); mj = 1; pasang = false; Sesi.masuk = true
-                    } catch (e: Exception) { msg = e.message ?: "Gagal"; mj = 2 }
+                    } catch (e: Exception) { msg = e.message ?: t("gagal"); mj = 2 }
                     sibuk = false
                 }
             }

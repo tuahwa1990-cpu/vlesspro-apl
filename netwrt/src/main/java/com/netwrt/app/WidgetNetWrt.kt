@@ -29,11 +29,11 @@ class WidgetNetWrt : AppWidgetProvider() {
             try {
                 Store.init(ctx)
                 val m = Modem.senarai().firstOrNull()
-                if (m == null) { rv.setTextViewText(R.id.wg_isyarat, "—"); rv.setTextViewText(R.id.wg_butir, "Tambah modem dalam apl") }
+                if (m == null) { rv.setTextViewText(R.id.wg_isyarat, "—"); rv.setTextViewText(R.id.wg_butir, if (Bhs.kod == "ms") "Tambah modem dalam apl" else "Add a modem in the app") }
                 else {
                     rv.setTextViewText(R.id.wg_tajuk, "NetWrt · " + m.nama.ifBlank { m.ip })
                     val st = jsonDari(Ssh.satu(m.ip, m.kata, Api.LX + "apl.sh status", 25))
-                    if (st == null) { rv.setTextViewText(R.id.wg_isyarat, "Tiada sambungan"); rv.setTextViewText(R.id.wg_butir, "Pastikan Wi-Fi modem") }
+                    if (st == null) { rv.setTextViewText(R.id.wg_isyarat, (if (Bhs.kod == "ms") "Tiada sambungan" else "No connection")); rv.setTextViewText(R.id.wg_butir, if (Bhs.kod == "ms") "Pastikan Wi-Fi modem" else "Connect to the modem Wi-Fi") }
                     else {
                         val cell = st.optJSONObject("cell") ?: JSONObject()
                         val r = cell.optJSONArray("sa_info")?.optJSONObject(0)?.optInt("rsrp", 0) ?: cell.optJSONArray("lte_info")?.optJSONObject(0)?.optInt("rsrp", 0) ?: 0
@@ -47,7 +47,7 @@ class WidgetNetWrt : AppWidgetProvider() {
                         }
                     }
                 }
-            } catch (_: Exception) { rv.setTextViewText(R.id.wg_isyarat, "Tiada sambungan") }
+            } catch (_: Exception) { rv.setTextViewText(R.id.wg_isyarat, (if (Bhs.kod == "ms") "Tiada sambungan" else "No connection")) }
             val pi = PendingIntent.getBroadcast(ctx, 0, Intent(ctx, WidgetNetWrt::class.java).setAction("com.netwrt.app.WIDGET_SEGAR"), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             rv.setOnClickPendingIntent(R.id.wg_akar, pi)
             for (id in ids) mgr.updateAppWidget(id, rv)

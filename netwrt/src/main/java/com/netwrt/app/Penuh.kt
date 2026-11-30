@@ -121,7 +121,7 @@ fun SandarFail() {
                     b.size
                 }
                 msg = t("sandaran_disimpan") + " (" + saizB(bytes.toDouble()) + ")"; mj = 1
-            } catch (e: Exception) { msg = e.message ?: "Gagal"; mj = 2 }
+            } catch (e: Exception) { msg = e.message ?: t("gagal"); mj = 2 }
             sibuk = false
         }
     }
@@ -143,7 +143,7 @@ fun SandarFail() {
                 withContext(Dispatchers.IO) { Ssh.run("cat > /tmp/netwrt-up.tgz", b, 120) }
                 val r = Api.skrip("apl.sh", "bak_restore", saat = 90)
                 if (r.optBoolean("ok")) { msg = t("pulih_siap"); mj = 1 } else { msg = r.ralat(); mj = 2 }
-            } catch (e: Exception) { msg = e.message ?: "Gagal"; mj = 2 }
+            } catch (e: Exception) { msg = e.message ?: t("gagal"); mj = 2 }
             sibuk = false
         }
     }, { tanya = null })
@@ -170,7 +170,7 @@ fun KemaskiniPenuh() {
             msg = r.optString("tahap").ifBlank { t("memproses") }; mj = 3
             if (r.optBoolean("selesai")) {
                 job = false; sibuk = false
-                if (r.optBoolean("ok")) { msg = t("imej_siap"); mj = 1; reboot = true } else { msg = r.optString("ralat", "Gagal"); mj = 2 }
+                if (r.optBoolean("ok")) { msg = t("imej_siap"); mj = 1; reboot = true } else { msg = r.optString("ralat", t("gagal")); mj = 2 }
             }
         }
     }
@@ -196,7 +196,7 @@ fun KemaskiniPenuh() {
         val n = info?.optString("nota").orEmpty()
         if (n.isNotBlank()) {
             Teks(t("apa_baharu"), 14, Tema.pal.teks, true)
-            n.split(" | ").forEach { s -> val p = s.split("::"); if (p.size >= 3) { Teks(p[1], 13, Tema.pal.ac, true); Sub(p[2]) } else if (p.size == 2) { Teks(p[0], 13, Tema.pal.ac, true); Sub(p[1]) } else Sub(s) }
+            n.split(" | ").forEach { s -> val p = s.split("::"); val e = Bhs.kod != "ms" && p.size >= 5; if (p.size >= 3) { Teks(if (e) p[3] else p[1], 13, Tema.pal.ac, true); Sub(if (e) p[4] else p[2]) } else if (p.size == 2) { Teks(p[0], 13, Tema.pal.ac, true); Sub(p[1]) } else Sub(s) }
         }
     }
     if (tanya.isNotEmpty()) Sahkan(t(if (tanya == "rollback") "pulih_lama" else if (tanya == "reboot") "reboot_modem" else "kemaskini"), t(if (tanya == "rollback") "pulih_lama_tanya" else if (tanya == "reboot") "reboot_tanya" else if (info?.optString("jenis") == "imej") "imej_tanya" else "kemaskini_tanya"), {
@@ -271,14 +271,14 @@ fun KemaskiniApl() {
                         ctx.startActivity(Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + ctx.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                         msg = t("benarkan_pasang"); mj = 3
                     } else { withContext(Dispatchers.IO) { pasangApk(ctx, base + "NetWrt-Apl-AW1000-Ultra.apk", b.optString("sha256")) }; msg = t("pasang_dibuka"); mj = 1 }
-                } catch (e: Exception) { msg = e.message ?: "Gagal"; mj = 2 }
+                } catch (e: Exception) { msg = e.message ?: t("gagal"); mj = 2 }
                 sibuk = false
             }
         }
         Mesej(msg, mj)
         if (nota.isNotBlank()) {
             Teks(t("apa_baharu"), 14, Tema.pal.teks, true)
-            nota.split(" | ").forEach { s -> val p = s.split("::"); if (p.size >= 3) { Teks(p[1], 13, Tema.pal.ac, true); Sub(p[2]) } else Sub(s) }
+            nota.split(" | ").forEach { s -> val p = s.split("::"); val e = Bhs.kod != "ms" && p.size >= 5; if (p.size >= 3) { Teks(if (e) p[3] else p[1], 13, Tema.pal.ac, true); Sub(if (e) p[4] else p[2]) } else Sub(s) }
         }
     }
 }
