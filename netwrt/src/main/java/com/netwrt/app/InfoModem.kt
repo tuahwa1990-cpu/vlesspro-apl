@@ -30,7 +30,7 @@ private suspend fun jalan(cmd: String, saat: Int = 40): String = withContext(Dis
 }
 private suspend fun at(c: String, saat: Int = 30) = jalan("$MS --at_cmd " + Api.q(c), saat)
 private fun atOk(s: String): Boolean { val x = s.replace("\r", "\n"); return Regex("(^|\\n)\\s*OK\\s*(\\n|$)").containsMatchIn(x) && !Regex("(^|\\n)\\s*(\\+CME ERROR|\\+CMS ERROR|ERROR)").containsMatchIn(x) }
-private fun jsonDari(o: String): JSONObject? { val i = o.indexOf('{'); val k = o.lastIndexOf('}'); return if (i >= 0 && k > i) try { JSONObject(o.substring(i, k + 1)) } catch (_: Exception) { null } else null }
+private fun imJson(o: String): JSONObject? { val i = o.indexOf('{'); val k = o.lastIndexOf('}'); return if (i >= 0 && k > i) try { JSONObject(o.substring(i, k + 1)) } catch (_: Exception) { null } else null }
 
 @Composable
 fun InfoModem() {
@@ -64,7 +64,7 @@ private fun TabButiran() {
     LaunchedEffect(Unit) {
         while (true) {
             val o = jalan(G3 + "3ginfo.sh json", 30)
-            val x = jsonDari(o)
+            val x = imJson(o)
             if (x != null) { j = x; err = "" } else err = o.take(160).ifBlank { t("im_tiada") }
             delay(6000)
         }
@@ -111,7 +111,7 @@ private fun TabSel() {
             scope.launch {
                 sibuk = true; mm = t("im_mengimbas"); mj = 3
                 val o = jalan("$MS --cell_info >/dev/null 2>&1; cat /tmp/modem_cell_info.json 2>/dev/null || cat /tmp/cell_info 2>/dev/null", 90)
-                val x = jsonDari(o); sibuk = false
+                val x = imJson(o); sibuk = false
                 if (x == null) { mm = o.take(160).ifBlank { t("im_tiada") }; mj = 2 } else { data = x; mm = t("im_siap_imbas"); mj = 1 }
             }
         }
@@ -443,7 +443,7 @@ private fun TabBand() {
     var sibuk by remember { mutableStateOf(false) }
     fun senarai(s: String) = s.split("/").map { it.filter { c -> c.isDigit() } }.filter { it.isNotBlank() && it != "0" }
     suspend fun muat() {
-        val o = jalan("$MS --get_bandlock", 40); val j = jsonDari(o)
+        val o = jalan("$MS --get_bandlock", 40); val j = imJson(o)
         if (j == null) { mm = o.take(160).ifBlank { t("im_tiada") }; mj = 2 } else {
             val k = mapOf("3" to "umts", "4" to "lte", "5" to "nr")
             kump.forEach { (r, _) -> val s = senarai(j.optString("support_" + k[r] + "_band")); sokong[r] = s; val c = senarai(j.optString("current_" + k[r] + "_band")); pilih[r] = if (c.isEmpty()) s else c }
