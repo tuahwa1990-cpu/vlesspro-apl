@@ -55,12 +55,13 @@ fun Teks(t: String, saiz: Int = 14, warna: Color = Tema.pal.teks, tebal: Boolean
 fun Sub(t: String, mod: Modifier = Modifier) = Teks(t, 12, Tema.pal.sub, false, mod)
 
 @Composable
-fun Kad(judul: String? = null, mod: Modifier = Modifier, ikon: String? = null, isi: @Composable ColumnScope.() -> Unit) {
+fun Kad(judul: String? = null, mod: Modifier = Modifier, ikon: String? = null, klik: (() -> Unit)? = null, isi: @Composable ColumnScope.() -> Unit) {
     val p = Tema.pal
     val w = if (ikon != null) Tema.warnaIkon(ikon) else p.ac
     val b = RoundedCornerShape(24.dp)
     Box(
         mod.fillMaxWidth().padding(horizontal = 14.dp, vertical = 7.dp).clip(b)
+            .then(if (klik != null) Modifier.clickable { klik() } else Modifier)
             .background(Brush.linearGradient(listOf(p.kad, w.copy(alpha = 0.14f).compositeOver(p.kad))), b)
             .border(1.dp, Brush.linearGradient(listOf(w.copy(alpha = 0.6f), p.teks.copy(alpha = 0.05f))), b)
     ) {
@@ -88,10 +89,10 @@ fun Hero(mod: Modifier = Modifier, isi: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-fun Jubin(ikon: String, nilai: String, label: String, w: Color, mod: Modifier = Modifier) {
+fun Jubin(ikon: String, nilai: String, label: String, w: Color, mod: Modifier = Modifier, klik: (() -> Unit)? = null) {
     val b = RoundedCornerShape(18.dp)
     Column(
-        mod.clip(b).background(Brush.verticalGradient(listOf(w.copy(alpha = 0.30f), w.copy(alpha = 0.08f))), b).border(1.dp, w.copy(alpha = 0.4f), b).padding(vertical = 10.dp, horizontal = 4.dp),
+        mod.clip(b).then(if (klik != null) Modifier.clickable { klik() } else Modifier).background(Brush.verticalGradient(listOf(w.copy(alpha = 0.30f), w.copy(alpha = 0.08f))), b).border(1.dp, w.copy(alpha = 0.4f), b).padding(vertical = 10.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(ikon, fontSize = 18.sp)

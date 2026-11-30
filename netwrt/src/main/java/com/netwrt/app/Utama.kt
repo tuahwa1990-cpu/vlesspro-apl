@@ -61,6 +61,7 @@ fun Utama() {
     var cpu by remember { mutableStateOf(-1f) }
     var baseRx by remember { mutableStateOf(-1.0) }
     var baseTx by remember { mutableStateOf(0.0) }
+    var papan by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
         while (true) {
@@ -110,29 +111,30 @@ fun Utama() {
             Teks(t("tajuk_utama"), 26, Tema.pal.teks, true)
             Sub(s.optString("model") + "  ·  NetWrt " + x.optString("ver"))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Cip(if (w.optBoolean("up")) t("online") else t("offline"), if (w.optBoolean("up")) Tema.ok else Tema.buruk)
-                Cip(if (plmn.isNotEmpty()) (OP[plmn] ?: "PLMN $plmn") else t("operator") + " -", if (plmn.isNotEmpty()) Tema.ok else Tema.pal.sub)
+                Cip(if (w.optBoolean("up")) t("online") else t("offline"), if (w.optBoolean("up")) Tema.ok else Tema.buruk) { papan = "online" }
+                Cip(if (plmn.isNotEmpty()) (OP[plmn] ?: "PLMN $plmn") else t("operator") + " -", if (plmn.isNotEmpty()) Tema.ok else Tema.pal.sub) { papan = "isyarat" }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Cip(if (pg == null) t("ping_gagal") else "Ping %.0f ms".format(pg), if (pg == null) Tema.buruk else if (pg < 80) Tema.ok else Tema.amaran)
+                Cip(if (pg == null) t("ping_gagal") else "Ping %.0f ms".format(pg), if (pg == null) Tema.buruk else if (pg < 80) Tema.ok else Tema.amaran) { papan = "ping" }
                 val st = lic.optString("state")
                 val h = lic.optLong("left") / 3600
                 when (st) {
-                    "licensed" -> Cip(if (lic.optString("exp", "0") != "0") t("berlesen_hingga") + " " + lic.optString("exp") else t("berlesen_hidup"), Tema.ok)
-                    "trial" -> Cip(t("percubaan") + " " + (h / 24) + " " + t("hari") + " " + (h % 24) + " " + t("jam"), Tema.amaran)
-                    else -> Cip(t("asas"), Tema.buruk)
+                    "licensed" -> Cip(if (lic.optString("exp", "0") != "0") t("berlesen_hingga") + " " + lic.optString("exp") else t("berlesen_hidup"), Tema.ok) { papan = "lesen" }
+                    "trial" -> Cip(t("percubaan") + " " + (h / 24) + " " + t("hari") + " " + (h % 24) + " " + t("jam"), Tema.amaran) { papan = "lesen" }
+                    else -> Cip(t("asas"), Tema.buruk) { papan = "lesen" }
                 }
             }
         }
 
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val up = s.optLong("up"); val tp0 = s.optDouble("temp")
-            Jubin("🏓", if (pg == null) "-" else "%.0f ms".format(pg), "Ping", Color(0xFF34D399), Modifier.weight(1f))
-            Jubin("🌡️", if (tp0 > 0) "%.0f°C".format(tp0) else "-", t("suhu"), Color(0xFFFB923C), Modifier.weight(1f))
-            Jubin("👥", x.a("clients").length().toString(), t("peranti"), Color(0xFF38BDF8), Modifier.weight(1f))
-            Jubin("⏱️", if (up >= 86400) "${up / 86400} " + t("hari") else "${up / 3600} " + t("jam"), t("masa_hidup"), Color(0xFFA78BFA), Modifier.weight(1f))
+            Jubin("🏓", if (pg == null) "-" else "%.0f ms".format(pg), "Ping", Color(0xFF34D399), Modifier.weight(1f)) { papan = "ping" }
+            Jubin("🌡️", if (tp0 > 0) "%.0f°C".format(tp0) else "-", t("suhu"), Color(0xFFFB923C), Modifier.weight(1f)) { papan = "suhu" }
+            Jubin("👥", x.a("clients").length().toString(), t("peranti"), Color(0xFF38BDF8), Modifier.weight(1f)) { papan = "peranti" }
+            Jubin("⏱️", if (up >= 86400) "${up / 86400} " + t("hari") else "${up / 3600} " + t("jam"), t("masa_hidup"), Color(0xFFA78BFA), Modifier.weight(1f)) { papan = "hidup" }
         }
-        Kad(t("isyarat"), ikon = "📶") {
+        Sub(t("u_hint"), Modifier.padding(horizontal = 18.dp))
+        Kad(t("isyarat"), ikon = "📶", klik = { papan = "isyarat" }) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Gelang(q.pct, if (rsrp != null && rsrp < 0) rsrp.toString() else "-", "RSRP dBm", q.warna)
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -153,7 +155,7 @@ fun Utama() {
             ))
         }
 
-        Kad(t("trafik"), ikon = "🚀") {
+        Kad(t("trafik"), ikon = "🚀", klik = { papan = "trafik" }) {
             val ld = dl.lastOrNull(); val lu = ul.lastOrNull()
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) { Teks("%.1f".format(ld ?: 0f), 28, Color(0xFF38D6FF), true); Sub("Mbps " + t("turun")) }
@@ -164,7 +166,7 @@ fun Utama() {
             Baris("IP WAN", w.optString("ip").ifBlank { "-" })
         }
 
-        Kad(t("sistem"), ikon = "🖥️") {
+        Kad(t("sistem"), ikon = "🖥️", klik = { papan = "sistem" }) {
             val mu = if (s.optDouble("mem_total") > 0) (100 * (1 - s.optDouble("mem_avail") / s.optDouble("mem_total"))).toFloat() else 0f
             val tp = s.optDouble("temp").toFloat()
             Baris("CPU", if (cpu >= 0) "%.0f%%".format(cpu) else "-"); Bar(maxOf(cpu, 0f) / 100f, cpu > 85)
@@ -174,7 +176,7 @@ fun Utama() {
             Baris(t("beban_sambungan"), s.optString("load") + " / " + s.optInt("conn"))
         }
 
-        Kad(t("antena"), ikon = "📡") {
+        Kad(t("antena"), ikon = "📡", klik = { papan = "antena" }) {
             if (!Sesi.buka()) Kunci() else {
                 val cc = sg.a("nr_cc_info").objs().firstOrNull()
                 if (cc == null) Sub(t("tiada_antena")) else {
@@ -194,7 +196,7 @@ fun Utama() {
             }
         }
 
-        Kad(t("sel_berhampiran"), ikon = "🗼") {
+        Kad(t("sel_berhampiran"), ikon = "🗼", klik = { papan = "sel" }) {
             if (!Sesi.buka()) Kunci() else {
                 val nb = (cell.a("sa_info").objs().ifEmpty { cell.a("lte_info").objs() })
                 if (nb.isEmpty()) Sub(t("tiada_data"))
@@ -204,7 +206,7 @@ fun Utama() {
             }
         }
 
-        Kad("Carrier Aggregation", ikon = "🔗") {
+        Kad("Carrier Aggregation", ikon = "🔗", klik = { papan = "ca" }) {
             if (!Sesi.buka()) Kunci() else {
                 val pcc = ca.a("nr_pcc_info").objs(); val scc = ca.a("nr_scc_info").objs()
                 if (pcc.isEmpty() && scc.isEmpty()) Sub(t("tiada_ca"))
@@ -213,7 +215,7 @@ fun Utama() {
             }
         }
 
-        Kad(t("peranti_sambung") + " (" + x.a("clients").length() + ")", ikon = "📱") {
+        Kad(t("peranti_sambung") + " (" + x.a("clients").length() + ")", ikon = "📱", klik = { papan = "peranti" }) {
             if (!Sesi.buka()) Kunci() else {
                 val cl = x.a("clients").objs()
                 if (cl.isEmpty()) Sub(t("tiada_peranti"))
@@ -229,6 +231,79 @@ fun Utama() {
             if (tanya.isNotEmpty()) Sahkan(t(if (tanya == "wan") "mula_semula_wan" else "reboot_modem"), t(if (tanya == "wan") "wan_tanya" else "reboot_tanya"), {
                 val q = tanya; tanya = ""; if (Sesi.buka()) sc.launch { Api.skrip("apl.sh", "act", q) }
             }, { tanya = "" })
+        }
+
+        if (papan.isNotEmpty()) {
+            val up = s.optLong("up"); val tp = s.optDouble("temp"); val now = x.optLong("t")
+            val mu = if (s.optDouble("mem_total") > 0) (100 * (1 - s.optDouble("mem_avail") / s.optDouble("mem_total"))) else 0.0
+            val cc = sg.a("nr_cc_info").objs().firstOrNull()
+            val pcc = ca.a("nr_pcc_info").objs(); val scc = ca.a("nr_scc_info").objs()
+            val nb = (cell.a("sa_info").objs().ifEmpty { cell.a("lte_info").objs() })
+            val tajuk: String; val nota: String; val baris = ArrayList<Pair<String, String>>()
+            when (papan) {
+                "ping" -> { tajuk = "🏓 Ping"; nota = t("u_ping_n")
+                    baris.add("Ping" to (if (pg == null) t("ping_gagal") else "%.0f ms".format(pg)))
+                    if (pg != null) baris.add(t("u_keadaan") to t(if (pg < 50) "u_cemerlang" else if (pg < 80) "u_baik" else "u_perlahan"))
+                    baris.add("WAN" to w.optString("dev").ifBlank { "-" }); baris.add("IP WAN" to w.optString("ip").ifBlank { "-" }) }
+                "online" -> { tajuk = "🌐 " + (if (w.optBoolean("up")) t("online") else t("offline")); nota = t("u_online_n")
+                    baris.add(t("u_keadaan") to (if (w.optBoolean("up")) t("online") else t("offline"))); baris.add("WAN" to w.optString("dev").ifBlank { "-" }); baris.add("IP WAN" to w.optString("ip").ifBlank { "-" })
+                    baris.add("Ping" to (if (pg == null) "-" else "%.0f ms".format(pg))) }
+                "suhu" -> { tajuk = "🌡️ " + t("suhu"); nota = t("u_suhu_n")
+                    baris.add(t("suhu") to (if (tp > 0) "%.0f °C".format(tp) else "-"))
+                    if (tp > 0) baris.add(t("u_keadaan") to t(if (tp < 70) "u_normal" else if (tp < 85) "u_hangat" else "u_panas"))
+                    baris.add("CPU" to (if (cpu >= 0) "%.0f%%".format(cpu) else "-")); baris.add("RAM" to "%.0f%%".format(mu)) }
+                "peranti" -> { tajuk = "👥 " + t("peranti_sambung"); nota = t("u_peranti_n") }
+                "hidup" -> { tajuk = "⏱️ " + t("masa_hidup"); nota = t("u_hidup_n")
+                    baris.add(t("masa_hidup") to masaHidup(up)); if (now > up) baris.add(t("u_dihidupkan") to tarikh(now - up))
+                    baris.add(t("beban_sambungan") to (s.optString("load") + " / " + s.optInt("conn"))); baris.add("NetWrt" to x.optString("ver")) }
+                "isyarat" -> { tajuk = "📶 " + t("isyarat"); nota = t("u_isyarat_n")
+                    baris.add("RSRP" to (rsrp?.toString() ?: "-")); baris.add("SINR" to (sinr?.toString() ?: "-"))
+                    baris.add("RSRQ" to ((if (sa != null) sa.ni("rsrq") else sg.ni("rsrq"))?.toString() ?: "-")); baris.add("RSSI" to ((if (sa != null) sa.ni("rssi") else sg.ni("rssi"))?.toString() ?: "-"))
+                    baris.add(t("u_keadaan") to t(q.kunci)); baris.add("RAT" to cell.optString("serving_rat").ifBlank { "-" }); baris.add("PLMN" to (if (plmn.isNotEmpty()) (OP[plmn] ?: plmn) else "-"))
+                    baris.add("PCI" to (sa?.opt("pci")?.toString() ?: "-")); baris.add("ARFCN" to (sa?.opt("nr_arfcn")?.toString() ?: "-")); baris.add("TAC" to (sa?.opt("tac")?.toString() ?: "-")) }
+                "trafik" -> { tajuk = "🚀 " + t("trafik"); nota = t("u_trafik_n")
+                    baris.add(t("turun") + " (" + t("u_semasa") + ")" to "%.1f Mbps".format(dl.lastOrNull() ?: 0f)); baris.add(t("naik") + " (" + t("u_semasa") + ")" to "%.1f Mbps".format(ul.lastOrNull() ?: 0f))
+                    baris.add(t("turun") + " (" + t("u_puncak") + ")" to "%.1f Mbps".format(dl.maxOrNull() ?: 0f)); baris.add(t("naik") + " (" + t("u_puncak") + ")" to "%.1f Mbps".format(ul.maxOrNull() ?: 0f))
+                    baris.add(t("jumlah") to (t("turun") + " " + saizB(w.optDouble("rx") - maxOf(baseRx, 0.0)) + " | " + t("naik") + " " + saizB(w.optDouble("tx") - baseTx)))
+                    baris.add("WAN" to w.optString("dev").ifBlank { "-" }); baris.add("IP WAN" to w.optString("ip").ifBlank { "-" }) }
+                "sistem" -> { tajuk = "🖥️ " + t("sistem"); nota = t("u_sistem_n")
+                    baris.add("CPU" to (if (cpu >= 0) "%.0f%%".format(cpu) else "-"))
+                    baris.add("RAM" to "%.0f%%  (%s / %s)".format(mu, saizB((s.optDouble("mem_total") - s.optDouble("mem_avail")) * 1024), saizB(s.optDouble("mem_total") * 1024)))
+                    baris.add(t("suhu") to (if (tp > 0) "%.0f °C".format(tp) else "-")); baris.add(t("masa_hidup") to masaHidup(up))
+                    baris.add(t("beban_sambungan") to (s.optString("load") + " / " + s.optInt("conn"))); baris.add("Model" to s.optString("model")) }
+                "antena" -> { tajuk = "📡 " + t("antena"); nota = t("u_antena_n")
+                    for (i in 0..3) { var v = cc?.ni("ssb_rsrp_rx$i"); if (!sah(v) || (v ?: 0) >= 0) v = cc?.ni("rssi_rx$i"); baris.add("RX$i" to (if (sah(v) && (v ?: 0) < 0) "$v dBm" else "-")) } }
+                "sel" -> { tajuk = "🗼 " + t("sel_berhampiran"); nota = t("u_sel_n")
+                    nb.forEachIndexed { i, c -> baris.add("PCI " + c.opt("pci") + (if (i == 0) " (" + t("bersambung") + ")" else "") to ("ARFCN " + (c.opt("nr_arfcn") ?: c.opt("earfcn")) + "  RSRP " + c.opt("rsrp") + "  SINR " + c.opt("sinr"))) } }
+                "ca" -> { tajuk = "🔗 Carrier Aggregation"; nota = t("u_ca_n")
+                    pcc.forEach { baris.add("PCC  n" + it.opt("nr_pcc_band") to ("PCI " + it.opt("nr_pcc_pci") + "  ARFCN " + it.opt("nr_pcc_arfcn"))) }
+                    scc.forEachIndexed { i, it -> baris.add("SCC" + (i + 1) + "  n" + it.opt("nr_scc_band") to ("PCI " + it.opt("nr_scc_pci") + "  ARFCN " + it.opt("nr_scc_arfcn"))) } }
+                "lesen" -> { tajuk = "🔑 " + t("lesen"); nota = t("u_lesen_n")
+                    baris.add(t("u_keadaan") to lic.optString("state").ifBlank { "-" }); if (lic.optString("exp", "0") != "0") baris.add("Exp" to lic.optString("exp"))
+                    if (lic.optLong("left") > 0) baris.add(t("masa_hidup") to masaHidup(lic.optLong("left"))) }
+                else -> { tajuk = ""; nota = "" }
+            }
+            val kunciPerlu = (papan == "peranti" || papan == "antena" || papan == "sel" || papan == "ca") && !Sesi.buka()
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { papan = "" },
+                containerColor = Tema.pal.kad,
+                title = { Teks(tajuk, 17, Tema.pal.teks, true) },
+                text = {
+                    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Sub(nota)
+                        if (kunciPerlu) Kunci() else {
+                            baris.forEach { (a, b) -> Baris(a, b) }
+                            if (papan == "peranti") {
+                                val cl = x.a("clients").objs()
+                                if (cl.isEmpty()) Sub(t("tiada_peranti"))
+                                cl.forEach { Baris(it.optString("name").let { n -> if (n == "*") t("tanpa_nama") else n }, it.optString("ip")); Sub(it.optString("mac")) }
+                            }
+                            if (baris.isEmpty() && papan != "peranti") Sub(t("tiada_data"))
+                        }
+                    }
+                },
+                confirmButton = { androidx.compose.material3.TextButton(onClick = { papan = "" }) { Teks(t("tutup"), 14, Tema.pal.ac, true) } }
+            )
         }
         if (ralat.isNotBlank()) Kad { Mesej(ralat, 2) }
     }
