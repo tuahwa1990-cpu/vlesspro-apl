@@ -36,6 +36,26 @@ object Kripto {
         return Base64.encodeToString(c.iv + c.doFinal(s.toByteArray(Charsets.UTF_8)), Base64.NO_WRAP)
     }
 
+    /** Salinan kedua dengan kunci dalam ruang peribadi apl: kekal walaupun Keystore Android gagal selepas kemaskini apl. */
+    private fun kunciLembut(): SecretKey {
+        var b64 = Store.str("kunci_lembut")
+        if (b64.isEmpty()) { val r = ByteArray(32); java.security.SecureRandom().nextBytes(r); b64 = Base64.encodeToString(r, Base64.NO_WRAP); Store.put("kunci_lembut", b64) }
+        return javax.crypto.spec.SecretKeySpec(Base64.decode(b64, Base64.NO_WRAP), "AES")
+    }
+
+    fun sulitLembut(s: String): String = try {
+        val c = Cipher.getInstance("AES/GCM/NoPadding"); c.init(Cipher.ENCRYPT_MODE, kunciLembut())
+        Base64.encodeToString(c.iv + c.doFinal(s.toByteArray(Charsets.UTF_8)), Base64.NO_WRAP)
+    } catch (_: Exception) { "" }
+
+    fun bukaLembut(s: String): String = try {
+        if (s.isEmpty()) "" else {
+            val b = Base64.decode(s, Base64.NO_WRAP)
+            val c = Cipher.getInstance("AES/GCM/NoPadding"); c.init(Cipher.DECRYPT_MODE, kunciLembut(), GCMParameterSpec(128, b, 0, 12))
+            String(c.doFinal(b, 12, b.size - 12), Charsets.UTF_8)
+        }
+    } catch (_: Exception) { "" }
+
     fun buka(s: String): String = try {
         val b = Base64.decode(s, Base64.NO_WRAP)
         val c = Cipher.getInstance("AES/GCM/NoPadding"); c.init(Cipher.DECRYPT_MODE, kunci(), GCMParameterSpec(128, b, 0, 12))
@@ -49,12 +69,12 @@ class MdmInfo(val nama: String, val ip: String, val kata: String)
 object Modem {
     fun senarai(): List<MdmInfo> = try {
         val a = JSONArray(Store.str("modem", "[]"))
-        (0 until a.length()).mapNotNull { i -> a.optJSONObject(i)?.let { MdmInfo(it.optString("n"), it.optString("i"), Kripto.buka(it.optString("k"))) } }.filter { it.ip.isNotBlank() && it.kata.isNotEmpty() }
+        (0 until a.length()).mapNotNull { i -> a.optJSONObject(i)?.let { MdmInfo(it.optString("n"), it.optString("i"), Kripto.buka(it.optString("k")).ifEmpty { Kripto.bukaLembut(it.optString("k2")) }) } }.filter { it.ip.isNotBlank() }
     } catch (_: Exception) { listOf() }
 
     private fun tulis(l: List<MdmInfo>) {
         val a = JSONArray()
-        l.forEach { a.put(JSONObject().put("n", it.nama).put("i", it.ip).put("k", Kripto.sulit(it.kata))) }
+        l.forEach { a.put(JSONObject().put("n", it.nama).put("i", it.ip).put("k", try { Kripto.sulit(it.kata) } catch (_: Exception) { "" }).put("k2", Kripto.sulitLembut(it.kata))) }
         Store.put("modem", a.toString())
     }
 

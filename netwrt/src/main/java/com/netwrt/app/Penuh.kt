@@ -233,8 +233,12 @@ fun Tentang() {
     Kad(t("tentang"), ikon = "ℹ️") {
         Baris(t("versi_apl"), VER_APL + " (" + kod + ")")
         Baris(t("model"), if (Sesi.biasa) "Arcadyan AW1000" else "Arcadyan AW1000 Ultra")
+        Btn(t("log_keluar"), sekunder = true, mod = Modifier.fillMaxWidth()) { logKeluar() }
     }
 }
+
+/** Keluar dari modem semasa dan kembali ke skrin log masuk (tanpa auto-masuk semula). */
+fun logKeluar() { Ssh.tutup(); Demo.keluar(); Store.buang("ip_terakhir"); Sesi.lesen = ""; Sesi.versi = ""; Sesi.masuk = false }
 
 @Composable
 fun KemaskiniApl() {

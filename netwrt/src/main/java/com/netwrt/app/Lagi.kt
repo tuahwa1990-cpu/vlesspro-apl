@@ -342,7 +342,8 @@ private fun Tindakan() {
     Kad(t("tindakan"), ikon = "⚙️") {
         Btn(t("mula_semula_wan"), sekunder = true, mod = Modifier.fillMaxWidth()) { if (!Sesi.buka()) { msg = t("terkunci"); mj = 3 } else tanya = "wan" }
         Btn(t("reboot_modem"), sekunder = true, mod = Modifier.fillMaxWidth()) { if (!Sesi.buka()) { msg = t("terkunci"); mj = 3 } else tanya = "reboot" }
-        Btn(t("tukar_modem"), mod = Modifier.fillMaxWidth()) { Ssh.tutup(); Demo.keluar(); Sesi.masuk = false }
+        Btn(t("tukar_modem"), sekunder = true, mod = Modifier.fillMaxWidth()) { logKeluar() }
+        Btn(t("log_keluar"), mod = Modifier.fillMaxWidth()) { logKeluar() }
         Mesej(msg, mj)
     }
     val q = tanya

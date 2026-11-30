@@ -67,8 +67,9 @@ fun LogMasuk() {
     }
 
     fun sambung(m: MdmInfo) {
-        if (Store.bool("bio") && Bio.ada(ctx)) Bio.sahkan(ctx, t("bio_tajuk"), t("batal"), { scope.launch { cuba(m.nama, m.ip, m.kata, false) } }, { s -> if (s.isNotBlank()) { msg = s; mj = 2 } })
-        else scope.launch { cuba(m.nama, m.ip, m.kata, false) }
+        if (m.kata.isEmpty()) { nama = m.nama; ip = m.ip; namaAuto = false; msg = t("masuk_kata_semula"); mj = 3; return }
+        if (Store.bool("bio") && Bio.ada(ctx)) Bio.sahkan(ctx, t("bio_tajuk"), t("batal"), { scope.launch { cuba(m.nama, m.ip, m.kata, true) } }, { s -> if (s.isNotBlank()) { msg = s; mj = 2 } })
+        else scope.launch { cuba(m.nama, m.ip, m.kata, true) }
     }
 
     LaunchedEffect(Unit) {

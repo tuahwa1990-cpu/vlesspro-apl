@@ -484,6 +484,8 @@ object Bhs {
         "tambah_modem" to listOf("Tambah modem", "Add modem", "添加调制解调器", "மோடம் சேர்"),
         "nama_modem" to listOf("Nama modem (cth. Rumah)", "Modem name (e.g. Home)", "调制解调器名称（如：家）", "மோடம் பெயர் (எ.கா. வீடு)"),
         "sambung" to listOf("Sambung", "Connect", "连接", "இணை"),
+        "log_keluar" to listOf("Log keluar", "Log out", "退出登录", "வெளியேறு"),
+        "masuk_kata_semula" to listOf("Kata laluan tidak dapat dipulihkan. Masukkan sekali sahaja dan ia disimpan semula.", "The saved password could not be restored. Enter it once and it will be saved again.", "无法恢复已保存的密码。请输入一次，之后会重新保存。", "The saved password could not be restored. Enter it once and it will be saved again."),
         "tukar_modem" to listOf("Tukar modem", "Switch modem", "切换调制解调器", "மோடமை மாற்று"),
         "keselamatan" to listOf("Keselamatan", "Security", "安全", "பாதுகாப்பு"),
         "bio_info" to listOf("Minta cap jari sebelum menyambung ke modem tersimpan. Kata laluan disimpan dengan penyulitan pada telefon.", "Ask for your fingerprint before connecting to a saved modem. Passwords are stored encrypted on the phone.", "连接已保存的调制解调器前需验证指纹。密码已加密保存在手机上。", "சேமித்த மோடமுடன் இணைக்கும் முன் கைரேகை கேட்கும். கடவுச்சொற்கள் தொலைபேசியில் குறியாக்கத்துடன் சேமிக்கப்படும்."),
