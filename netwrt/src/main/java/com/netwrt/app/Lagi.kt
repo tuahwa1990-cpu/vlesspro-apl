@@ -34,7 +34,7 @@ const val VER_APL = "1.2"
 val MENU = listOf(
     "persediaan" to "✅", "vless" to "🛡️", "data_kuota" to "💾", "alat_pintar" to "🧰", "notifikasi" to "🔔", "sandar_pulih" to "💽",
     "wifi_apn" to "📶", "data_peranti" to "📊", "rangkaian_lanjut" to "🧭", "tetamu" to "🎫", "diagnosis" to "🩺", "cari_isyarat" to "📡", "log_terminal" to "📜", "laporan" to "📝",
-    "slot_ab" to "🔀", "kemaskini_panel" to "🔄", "lesen" to "🔑", "tema_bahasa" to "🎨", "tindakan" to "⚙️", "tentang" to "ℹ️"
+    "slot_ab" to "🔀", "kemaskini_panel" to "🔄", "lesen" to "🔑", "tema_bahasa" to "🎨", "tindakan" to "⚙️"
 )
 
 /** Menu mengikut model: AW1000 biasa tiada slot A/B tetapi ada Konfigurasi Modem. */
@@ -88,9 +88,9 @@ fun Lagi(bahagian: String, pilih: (String) -> Unit) {
                 "slot_ab" -> Slot()
                 "konfigurasi_modem" -> KonfigModem()
                 "telefon" -> Telefon()
-                "kemaskini_panel" -> KemaskiniPenuh()
+                "kemaskini_panel" -> { KemaskiniApl(); KemaskiniPenuh() }
                 "lesen" -> Lesen()
-                "tema_bahasa" -> { TemaBahasa(); Keselamatan() }
+                "tema_bahasa" -> { TemaBahasa(); Keselamatan(); Tentang() }
                 "tindakan" -> { Tindakan(); Pemasang() }
                 "wifi_apn" -> WifiApn()
                 "data_peranti" -> DataPeranti()
@@ -100,7 +100,6 @@ fun Lagi(bahagian: String, pilih: (String) -> Unit) {
                 "cari_isyarat" -> CariIsyarat()
                 "log_terminal" -> LogTerminal()
                 "laporan" -> Laporan()
-                "tentang" -> Tentang()
             }
         }
     }
