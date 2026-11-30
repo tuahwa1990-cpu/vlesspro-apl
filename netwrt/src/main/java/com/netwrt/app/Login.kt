@@ -29,8 +29,10 @@ import kotlinx.coroutines.withContext
 fun LogMasuk() {
     val ctx = LocalContext.current
     var senarai by remember { mutableStateOf(Modem.senarai()) }
-    var nama by remember { mutableStateOf("") }
     var ip by remember { mutableStateOf(gatewayIp(ctx) ?: "192.168.1.1") }
+    var nama by remember { mutableStateOf(Modem.namaUntuk(ip)) }
+    var namaAuto by remember { mutableStateOf(nama.isNotBlank()) }
+    var namaLama by remember { mutableStateOf(Modem.senaraiNama()) }
     var kata by remember { mutableStateOf("") }
     var ingat by remember { mutableStateOf(true) }
     var msg by remember { mutableStateOf("") }; var mj by remember { mutableStateOf(0) }
@@ -46,6 +48,7 @@ fun LogMasuk() {
         else if (!auto) { msg = t("modem_tak_dijumpai"); mj = 2 }
     }
     LaunchedEffect(Unit) { cari(true) }
+    LaunchedEffect(ip) { if (nama.isBlank() || namaAuto) { val x = Modem.namaUntuk(ip); if (x.isNotBlank()) { nama = x; namaAuto = true } } }
 
     suspend fun cuba(n: String, i: String, k: String, simpan: Boolean) {
         sibuk = true; msg = t("menyambung"); mj = 3
@@ -55,7 +58,8 @@ fun LogMasuk() {
         if (r == "AUTH") { msg = t("kata_salah"); mj = 2 }
         else if (r.startsWith("ERR:")) { msg = t("tiada_sambungan") + " " + r.drop(4); mj = 2 }
         else {
-            if (simpan) { Modem.simpan(n.ifBlank { i }, i, k); senarai = Modem.senarai() }
+            Modem.ingatNama(n, i); namaLama = Modem.senaraiNama()
+            if (simpan) { Modem.simpan(n.ifBlank { Modem.namaUntuk(i) }.ifBlank { i }, i, k); senarai = Modem.senarai() }
             Store.put("ip_terakhir", i)
             Sesi.biasa = r.contains("AW1000", true) && !r.contains("Ultra", true)
             if (!r.contains("NETWRT_ADA")) { pasang = true; msg = t("belum_dipasang"); mj = 3 } else Sesi.masuk = true
@@ -86,7 +90,8 @@ fun LogMasuk() {
             }
         }
         Kad(t("tambah_modem"), ikon = "➕") {
-            Medan(nama, { nama = it }, t("nama_modem"))
+            Medan(nama, { nama = it; namaAuto = false }, t("nama_modem"))
+            if (namaLama.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) { namaLama.forEach { j -> Cip(j, Tema.pal.ac2) { nama = j; namaAuto = false } } }
             Medan(ip, { ip = it.trim() }, t("alamat_modem"))
             if (jumpa.size > 1) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) { jumpa.forEach { j -> Cip(j, Tema.pal.ac) { ip = j } } }
             Btn(if (mencari) t("mencari_modem") else t("cari_modem"), aktif = !mencari && !sibuk, sekunder = true) { scope.launch { cari(false) } }

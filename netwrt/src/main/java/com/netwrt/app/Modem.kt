@@ -60,6 +60,21 @@ object Modem {
 
     fun simpan(nama: String, ip: String, kata: String) { tulis(senarai().filter { it.ip != ip } + MdmInfo(nama, ip, kata)) }
     fun buang(ip: String) { tulis(senarai().filter { it.ip != ip }) }
+
+    /** Nama modem yang pernah ditulis dan berjaya log masuk (kekal walaupun kata laluan tidak disimpan). */
+    fun senaraiNama(): List<String> = try {
+        val a = JSONArray(Store.str("nama_modem", "[]")); (0 until a.length()).map { a.optString(it) }.filter { it.isNotBlank() }
+    } catch (_: Exception) { listOf() }
+
+    fun namaUntuk(ip: String): String = try { JSONObject(Store.str("nama_ip", "{}")).optString(ip) } catch (_: Exception) { "" }
+
+    fun ingatNama(nama: String, ip: String) {
+        val n = nama.trim(); if (n.isBlank() || n == ip) return
+        val a = JSONArray(); a.put(n); senaraiNama().filter { it != n }.take(11).forEach { a.put(it) }
+        Store.put("nama_modem", a.toString())
+        val o = try { JSONObject(Store.str("nama_ip", "{}")) } catch (_: Exception) { JSONObject() }
+        Store.put("nama_ip", o.put(ip, n).toString())
+    }
 }
 
 @SuppressLint("NewApi")
