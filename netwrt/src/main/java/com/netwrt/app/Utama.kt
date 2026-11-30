@@ -106,6 +106,7 @@ fun Utama() {
         val q = kualiti(rsrp, sinr)
         val plmn = sa?.opt("plmn")?.toString() ?: ""
         val pg = w.optString("ping").toDoubleOrNull()
+        val kes = kiraKesihatan(w.optBoolean("up"), pg, rsrp, sinr, s.optDouble("temp").let { if (it.isNaN()) 0.0 else it }, cpu, if (s.optDouble("mem_total") > 0) 100 * (1 - s.optDouble("mem_avail") / s.optDouble("mem_total")) else 0.0)
 
         Hero {
             Teks(t("tajuk_utama"), 26, Tema.pal.teks, true)
@@ -132,6 +133,15 @@ fun Utama() {
             Jubin("🌡️", if (tp0 > 0) "%.0f°C".format(tp0) else "-", t("suhu"), Color(0xFFFB923C), Modifier.weight(1f)) { papan = "suhu" }
             Jubin("👥", x.a("clients").length().toString(), t("peranti"), Color(0xFF38BDF8), Modifier.weight(1f)) { papan = "peranti" }
             Jubin("⏱️", if (up >= 86400) "${up / 86400} " + t("hari") else "${up / 3600} " + t("jam"), t("masa_hidup"), Color(0xFFA78BFA), Modifier.weight(1f)) { papan = "hidup" }
+        }
+        Kad(tx("Kesihatan rangkaian", "Network health"), ikon = "💚", klik = { papan = "kesihatan" }) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Gelang(kes.skor / 100f, kes.skor.toString(), "/100", if (kes.skor >= 85) Tema.ok else if (kes.skor >= 60) Tema.amaran else Tema.buruk, 96)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Teks(labelKesihatan(kes.skor), 17, if (kes.skor >= 85) Tema.ok else if (kes.skor >= 60) Tema.amaran else Tema.buruk, true)
+                    if (kes.sebab.isEmpty()) Sub(tx("Semua baik. Tiada tindakan diperlukan.", "All good. No action needed.")) else kes.sebab.take(2).forEach { Sub("• " + it.second) }
+                }
+            }
         }
         Sub(t("u_hint"), Modifier.padding(horizontal = 18.dp))
         Kad(t("isyarat"), ikon = "📶", klik = { papan = "isyarat" }) {
@@ -278,6 +288,9 @@ fun Utama() {
                 "ca" -> { tajuk = "🔗 Carrier Aggregation"; nota = t("u_ca_n")
                     pcc.forEach { baris.add("PCC  n" + it.opt("nr_pcc_band") to ("PCI " + it.opt("nr_pcc_pci") + "  ARFCN " + it.opt("nr_pcc_arfcn"))) }
                     scc.forEachIndexed { i, it -> baris.add("SCC" + (i + 1) + "  n" + it.opt("nr_scc_band") to ("PCI " + it.opt("nr_scc_pci") + "  ARFCN " + it.opt("nr_scc_arfcn"))) } }
+                "kesihatan" -> { tajuk = "💚 " + tx("Kesihatan rangkaian", "Network health")
+                    nota = tx("Skor bermula 100 dan ditolak mengikut ping, isyarat, suhu dan beban modem.", "The score starts at 100 and loses points for ping, signal, temperature and modem load.") + (if (kes.sebab.isEmpty()) "\n\n" + tx("Semua baik. Tiada tindakan diperlukan.", "All good. No action needed.") else "\n\n" + kes.sebab.joinToString("\n\n") { "• (-" + it.first + ") " + it.second })
+                    baris.add(tx("Skor", "Score") to (kes.skor.toString() + "/100 (" + labelKesihatan(kes.skor) + ")")) }
                 "lesen" -> { tajuk = "🔑 " + t("lesen"); nota = t("u_lesen_n")
                     baris.add(t("u_keadaan") to lic.optString("state").ifBlank { "-" }); if (lic.optString("exp", "0") != "0") baris.add("Exp" to lic.optString("exp"))
                     if (lic.optLong("left") > 0) baris.add(t("masa_hidup") to masaHidup(lic.optLong("left"))) }

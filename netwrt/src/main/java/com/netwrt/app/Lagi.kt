@@ -35,13 +35,13 @@ const val VER_APL = "1.2"
 val MENU = listOf(
     "persediaan" to "✅", "vless" to "🛡️", "data_kuota" to "💾", "alat_pintar" to "🧰", "notifikasi" to "🔔", "sandar_pulih" to "💽",
     "wifi_apn" to "📶", "data_peranti" to "📊", "rangkaian_lanjut" to "🧭", "tetamu" to "🎫", "diagnosis" to "🩺", "cari_isyarat" to "📡", "log_terminal" to "📜", "laporan" to "📝",
-    "slot_ab" to "🔀", "kemaskini_panel" to "🔄", "lesen" to "🔑", "tema_bahasa" to "🎨", "tindakan" to "⚙️"
+    "akses_jauh" to "🌍", "baki_ussd" to "💳", "slot_ab" to "🔀", "kemaskini_panel" to "🔄", "lesen" to "🔑", "tema_bahasa" to "🎨", "tindakan" to "⚙️"
 )
 
 /** Menu mengikut model: AW1000 biasa tiada slot A/B tetapi ada Konfigurasi Modem. */
 fun menuKini(): List<Pair<String, String>> = MENU.filter { !(Sesi.biasa && it.first == "slot_ab") } + (if (Sesi.biasa) listOf("konfigurasi_modem" to "🧩") else listOf("info_modem" to "📟", "telefon" to "☎️"))
 
-fun namaMenu(id: String) = if (id == "vless") "VLESS Pro" else t(id)
+fun namaMenu(id: String) = if (id == "vless") "VLESS Pro" else if (id == "akses_jauh") tx("Akses jauh", "Remote access") else if (id == "baki_ussd") tx("Semak baki", "Check balance") else t(id)
 
 @Composable
 fun MenuGrid(pilih: (String) -> Unit, semasa: String) {
@@ -92,6 +92,8 @@ fun Lagi(bahagian: String, pilih: (String) -> Unit) {
                 "telefon" -> Telefon()
                 "info_modem" -> InfoModem()
                 "kemaskini_panel" -> { KemaskiniApl(); KemaskiniPenuh() }
+                "akses_jauh" -> AksesJauh()
+                "baki_ussd" -> BakiUssd()
                 "lesen" -> Lesen()
                 "tema_bahasa" -> { TemaBahasa(); Keselamatan(); Tentang() }
                 "tindakan" -> { Tindakan(); Pemasang() }
@@ -162,6 +164,7 @@ private fun AlatPintar() {
     var rb by remember { mutableStateOf(false) }; var rt by remember { mutableStateOf("04:00") }
     var qs by remember { mutableStateOf(false) }; var qd by remember { mutableStateOf("0") }; var qu by remember { mutableStateOf("0") }; var qi by remember { mutableStateOf("") }
     var qstate by remember { mutableStateOf("") }
+    var menala by remember { mutableStateOf(false) }
     var msg by remember { mutableStateOf("") }; var mj by remember { mutableStateOf(0) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) {
@@ -190,6 +193,21 @@ private fun AlatPintar() {
             Medan(qu, { qu = it.filter { c -> c.isDigit() } }, t("naik_kbps"), Modifier.weight(1f), nombor = true)
         }
         Medan(qi, { qi = it.trim() }, t("antara_muka_qos"))
+        Btn(if (menala) tx("Menala...", "Tuning...") else tx("Tala automatik (ujian kelajuan)", "Auto-tune (speed test)"), sekunder = true, aktif = !menala) {
+            if (!Sesi.buka()) { msg = t("terkunci"); mj = 3 } else scope.launch {
+                menala = true; msg = tx("Menjalankan ujian kelajuan, sila tunggu kira-kira 40 saat...", "Running speed test, please wait about 40 seconds..."); mj = 3
+                val m = Api.skrip("speed.sh", "start")
+                if (!m.optBoolean("ok")) { msg = m.ralat(); mj = 2; menala = false; return@launch }
+                var siap = false; var n = 0
+                while (n < 40 && !siap) { delay(3000); n++; val g = Api.skrip("speed.sh", "get"); if (g.optBoolean("ok") && !g.optBoolean("jalan") && g.optString("tahap") == "siap") { siap = true
+                    val h = g.a("hist"); val l = h.optJSONArray(h.length() - 1)
+                    if (l != null && l.optDouble(1) > 0 && l.optDouble(2) > 0) { qd = Math.round(l.optDouble(1) * 1000 * 0.9).toString(); qu = Math.round(l.optDouble(2) * 1000 * 0.9).toString(); qs = true; msg = tx("Dicadangkan 90% daripada kelajuan sebenar: turun " + qd + " kbps, naik " + qu + " kbps. Tekan Simpan untuk pakai.", "Suggested 90% of measured speed: down " + qd + " kbps, up " + qu + " kbps. Tap Save to apply."); mj = 1 }
+                    else { msg = tx("Ujian tidak mendapat bacaan. Cuba lagi.", "The test returned no reading. Try again."); mj = 2 } } }
+                if (!siap) { msg = tx("Ujian mengambil masa terlalu lama.", "The test took too long."); mj = 2 }
+                menala = false
+            }
+        }
+        Sub(tx("Had kelajuan sedikit di bawah kelajuan sebenar mengurangkan lag semasa muat turun besar (bufferbloat).", "Capping slightly below the real speed reduces lag during big downloads (bufferbloat)."))
         if (qstate.isNotBlank()) Baris(t("status_had"), if (qstate == "mati") t("mati") else qstate)
         Btn(t("simpan")) {
             if (!Sesi.buka()) { msg = t("terkunci"); mj = 3 } else scope.launch {
