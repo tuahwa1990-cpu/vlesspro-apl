@@ -27,12 +27,15 @@ fun Peranti() {
     var msg by remember { mutableStateOf("") }
     var mj by remember { mutableStateOf(0) }
     var pilih by remember { mutableStateOf<JSONObject?>(null) }
+    var layari by remember { mutableStateOf<JSONObject?>(null) }
     val scope = rememberCoroutineScope()
     suspend fun muat() {
         val j = Api.skrip("dev.sh", "list")
         if (j.optBoolean("ok")) senarai = j.a("peranti").objs() else { msg = j.ralat(); mj = 2 }
     }
     LaunchedEffect(Unit) { muat() }
+    val lj = layari
+    if (lj != null) { Layari(lj) { layari = null }; return }
     val p = pilih
     if (p != null) { Sunting(p, { pilih = null }) { scope.launch { muat() } }; return }
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 12.dp)) {
@@ -52,7 +55,16 @@ fun Peranti() {
                 Sub(d.optString("mac") + "  ·  " + d.optString("ip"))
                 val mod = d.optInt("mod")
                 if (mod != 0) Teks(if (mod == 1) t("mod_sekat") else t("mod_jadual") + " " + d.optString("mula") + "–" + d.optString("tamat"), 13, Tema.amaran)
-                Btn(t("urus"), sekunder = true) { if (!Sesi.buka()) { msg = t("terkunci"); mj = 3 } else pilih = d }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Btn(t("urus"), sekunder = true) { if (!Sesi.buka()) { msg = t("terkunci"); mj = 3 } else pilih = d }
+                    Btn(t(if (mod == 1) "buka_sekat" else "sekat_pantas"), sekunder = mod != 1) {
+                        if (!Sesi.buka()) { msg = t("terkunci"); mj = 3 } else scope.launch {
+                            val r = Api.skrip("dev.sh", "set", d.optString("mac"), d.optString("nama").ifBlank { "-" }, (if (mod == 1) 0 else 1).toString(), d.optString("mula").ifBlank { "22:00" }, d.optString("tamat").ifBlank { "06:00" }, d.optString("hari").ifBlank { HARI.joinToString(" ") })
+                            if (r.optBoolean("ok")) muat() else { msg = r.ralat(); mj = 2 }
+                        }
+                    }
+                }
+                Btn(t("layari"), sekunder = true) { if (!Sesi.buka()) { msg = t("terkunci"); mj = 3 } else layari = d }
             }
         }
     }
@@ -107,4 +119,53 @@ private fun Sunting(d: JSONObject, tutup: () -> Unit, siap: () -> Unit) {
         tanya = false
         scope.launch { val r = Api.skrip("dev.sh", "forget", d.optString("mac")); if (r.optBoolean("ok")) { siap(); tutup() } else { msg = r.ralat(); mj = 2 } }
     }, { tanya = false })
+}
+
+@Composable
+private fun Layari(d: JSONObject, tutup: () -> Unit) {
+    var aktif by remember { mutableStateOf(false) }
+    var senarai by remember { mutableStateOf(listOf<JSONObject>()) }
+    var ip by remember { mutableStateOf("") }
+    var msg by remember { mutableStateOf("") }
+    var mj by remember { mutableStateOf(0) }
+    var sedia by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    suspend fun muat() {
+        val j = Api.skrip("dev.sh", "log", d.optString("mac"))
+        if (j.optBoolean("ok")) { aktif = j.optBoolean("aktif"); ip = j.optString("ip"); senarai = j.a("log").objs(); msg = "" } else { msg = j.ralat(); mj = 2 }
+        sedia = true
+    }
+    LaunchedEffect(Unit) { muat() }
+    androidx.activity.compose.BackHandler { tutup() }
+    val nama = d.optString("nama").ifBlank { d.optString("host").let { if (it == "*" || it.isBlank()) t("tanpa_nama") else it } }
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 12.dp)) {
+        Hero {
+            Teks("🌐 " + t("layari_tajuk"), 22, Tema.pal.teks, true)
+            Teks(nama, 15, Tema.pal.teks, true)
+            Sub(d.optString("mac") + "  ·  " + d.optString("ip"))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Btn(t("muat_semula"), sekunder = true) { scope.launch { muat() } }
+                Btn(t("tutup"), sekunder = true) { tutup() }
+            }
+            Mesej(msg, mj)
+        }
+        Kad(t("layari_rakam"), ikon = "🔎") {
+            Suis(t("layari_rakam"), aktif) { v ->
+                scope.launch {
+                    val r = Api.skrip("dev.sh", "dnslog", if (v) "on" else "off")
+                    if (r.optBoolean("ok")) { aktif = v; if (!v) senarai = emptyList() } else { msg = r.ralat(); mj = 2 }
+                }
+            }
+            Sub(t("layari_info"))
+        }
+        if (aktif) {
+            Kad(t("layari_senarai") + " (" + senarai.size + ")", ikon = "🕘") {
+                if (senarai.isEmpty() && sedia) Sub(t("layari_kosong"))
+                senarai.forEach { e -> Baris(e.optString("d"), e.optString("t") + "  ×" + e.optInt("n")) }
+                if (senarai.isNotEmpty()) Btn(t("padam_log"), sekunder = true) {
+                    scope.launch { Api.skrip("dev.sh", "clearlog"); muat() }
+                }
+            }
+        }
+    }
 }
