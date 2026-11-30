@@ -210,7 +210,19 @@ private fun SaluranWifi() {
     var tanya by remember { mutableStateOf<Pair<String, String>?>(null) }
     var tanyaBut by remember { mutableStateOf(false) }
     var kini by remember { mutableStateOf(mapOf<String, String>()) }
+    var autoOn by remember { mutableStateOf(false) }
+    var autoJam by remember { mutableStateOf("4") }
+    var autoTerakhir by remember { mutableStateOf("") }
+    var lama by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    LaunchedEffect(Unit) {
+        if (!Sesi.biasa) {
+            val n = Api.skrip("wifichan.sh", "now")
+            if (n.optBoolean("ok")) kini = mapOf("24" to n.optString("g24"), "5" to n.optString("g5")) else lama = true
+            val a = Api.skrip("wifichan.sh", "auto", "get")
+            if (a.optBoolean("ok")) { autoOn = a.optBoolean("aktif"); if (a.optString("jam").isNotBlank()) autoJam = a.optString("jam"); autoTerakhir = a.optString("terakhir") }
+        }
+    }
     suspend fun ambil() {
         val j = Api.skrip("wifichan.sh", "get")
         if (!j.optBoolean("ok")) return
@@ -220,6 +232,13 @@ private fun SaluranWifi() {
     LaunchedEffect(imbas) { while (imbas) { delay(2500); ambil() } }
     Kad(t("saluran_terbaik"), ikon = "🧭") {
         Sub(t("saluran_info"))
+        if (!Sesi.biasa) {
+            if (lama) Mesej(t("saluran_panel_lama"), 3) else {
+                Teks(t("saluran_digunakan"), 14, Tema.pal.teks, true)
+                Baris("2.4 GHz", kini["24"]?.ifBlank { "-" } ?: "-", Tema.pal.teks)
+                Baris("5 GHz", kini["5"]?.ifBlank { "-" } ?: "-", Tema.pal.teks)
+            }
+        }
         Btn(if (imbas) t("mengimbas") else t("imbas_sekarang"), aktif = !imbas) {
             imbas = true; msg = t("memulakan_imbasan"); mj = 3
             scope.launch { Api.skrip("wifichan.sh", "start") }
@@ -245,6 +264,30 @@ private fun SaluranWifi() {
                 androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     senarai.forEach { c -> Pilih(c, c == kini[kod]) { if (!Sesi.buka()) { msg = t("terkunci"); mj = 3 } else tanya = kod to c } }
                 }
+            }
+        }
+        if (!Sesi.biasa && !lama) {
+            Suis(t("saluran_auto"), autoOn) { v ->
+                if (!Sesi.buka()) { msg = t("terkunci"); mj = 3 } else scope.launch {
+                    val jam = autoJam.toIntOrNull()
+                    if (v && (jam == null || jam !in 0..23)) { msg = t("jam_0_23"); mj = 2 }
+                    else {
+                        val r = Api.skrip("wifichan.sh", "auto", if (v) "on" else "off", (jam ?: 4).toString())
+                        if (r.optBoolean("ok")) { autoOn = v; msg = t(if (v) "saluran_auto_hidup" else "saluran_auto_mati"); mj = 1 } else { msg = r.ralat(); mj = 2 }
+                    }
+                }
+            }
+            Sub(t("saluran_auto_info"))
+            if (autoOn) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Medan(autoJam, { autoJam = it.filter { c -> c.isDigit() }.take(2) }, t("pada_jam"), Modifier.weight(1f), nombor = true)
+                    Btn(t("simpan_jadual_band"), sekunder = true) {
+                        val jam = autoJam.toIntOrNull()
+                        if (jam == null || jam !in 0..23) { msg = t("jam_0_23"); mj = 2 }
+                        else scope.launch { val r = Api.skrip("wifichan.sh", "auto", "on", jam.toString()); if (r.optBoolean("ok")) { msg = t("saluran_auto_hidup"); mj = 1 } else { msg = r.ralat(); mj = 2 } }
+                    }
+                }
+                if (autoTerakhir.isNotBlank()) Sub(t("saluran_auto_terakhir") + " " + autoTerakhir)
             }
         }
         if (but) Btn(t("but_semula_modem"), sekunder = true) { tanyaBut = true }
