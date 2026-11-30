@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -208,11 +209,12 @@ private fun SaluranWifi() {
     var but by remember { mutableStateOf(false) }
     var tanya by remember { mutableStateOf<Pair<String, String>?>(null) }
     var tanyaBut by remember { mutableStateOf(false) }
+    var kini by remember { mutableStateOf(mapOf<String, String>()) }
     val scope = rememberCoroutineScope()
     suspend fun ambil() {
         val j = Api.skrip("wifichan.sh", "get")
         if (!j.optBoolean("ok")) return
-        if (j.optBoolean("selesai")) { imbas = false; msg = t("imbasan_selesai"); mj = 1; g24 = j.optJSONObject("g24"); g5 = j.optJSONObject("g5") }
+        if (j.optBoolean("selesai")) { imbas = false; msg = t("imbasan_selesai"); mj = 1; g24 = j.optJSONObject("g24"); g5 = j.optJSONObject("g5"); kini = mapOf("24" to (g24?.optString("semasa") ?: ""), "5" to (g5?.optString("semasa") ?: "")) }
         else if (j.optBoolean("jalan")) { msg = t("mengimbas"); mj = 3 }
     }
     LaunchedEffect(imbas) { while (imbas) { delay(2500); ambil() } }
@@ -236,6 +238,15 @@ private fun SaluranWifi() {
                 } else Teks(t("saluran_baik"), 13, Tema.ok)
             }
         }
+        if (!Sesi.biasa) {
+            Teks(t("saluran_manual"), 14, Tema.pal.teks, true)
+            listOf(Triple("24", "2.4 GHz", (1..13).map { it.toString() }), Triple("5", "5 GHz", listOf("36", "40", "44", "48", "149", "153", "157", "161", "165"))).forEach { (kod, nama, senarai) ->
+                Sub(nama)
+                androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    senarai.forEach { c -> Pilih(c, c == kini[kod]) { if (!Sesi.buka()) { msg = t("terkunci"); mj = 3 } else tanya = kod to c } }
+                }
+            }
+        }
         if (but) Btn(t("but_semula_modem"), sekunder = true) { tanyaBut = true }
         Mesej(msg, mj)
     }
@@ -246,7 +257,7 @@ private fun SaluranWifi() {
             msg = t("menukar_saluran"); mj = 3
             val r = Api.skrip("wifichan.sh", "apply", q.first, q.second, saat = 60)
             if (!r.optBoolean("ok")) { msg = r.ralat(); mj = 2 }
-            else if (r.optBoolean("hidup")) { msg = t("saluran_ditukar").replace("{c}", r.optString("saluran")); mj = 1 }
+            else if (r.optBoolean("hidup")) { msg = t("saluran_ditukar").replace("{c}", r.optString("saluran")); mj = 1; kini = kini + (q.first to r.optString("saluran")) }
             else { msg = t("tetapan_disimpan_but"); mj = 3; but = true }
         }
     }, { tanya = null })

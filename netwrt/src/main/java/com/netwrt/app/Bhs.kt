@@ -243,6 +243,7 @@ object Bhs {
         "salin_slot" to listOf("Salin ke slot lain", "Copy to other slot", "复制到另一槽位", "மற்ற ஸ்லாட்டுக்கு நகலெடு"),
         "saluran_baik" to listOf("Saluran semasa sudah baik.", "The current channel is fine.", "当前信道良好。", "தற்போதைய சேனல் நன்றாக உள்ளது."),
         "saluran_ditukar" to listOf("Saluran ditukar ke {c}.", "Channel changed to {c}.", "信道已更改为 {c}。", "சேனல் {c} ஆக மாற்றப்பட்டது."),
+        "saluran_manual" to listOf("Tukar saluran sendiri", "Choose a channel manually", "手动选择信道", "சேனலை நீங்களே தேர்வுசெய்"),
         "saluran_info" to listOf("Imbas rangkaian jiran dan cadangkan saluran Wi-Fi paling lapang.", "Scan neighbouring networks and suggest the least crowded Wi-Fi channel.", "扫描邻近网络并推荐最空闲的 Wi-Fi 信道。", "அண்டை வலையமைப்புகளை ஸ்கேன் செய்து குறைந்த நெரிசல் Wi-Fi சேனலைப் பரிந்துரை."),
         "saluran_semasa" to listOf("Saluran semasa", "Current channel", "当前信道", "தற்போதைய சேனல்"),
         "saluran_terbaik" to listOf("Saluran Wi-Fi Terbaik", "Best Wi-Fi Channel", "最佳 Wi-Fi 信道", "சிறந்த Wi-Fi சேனல்"),
