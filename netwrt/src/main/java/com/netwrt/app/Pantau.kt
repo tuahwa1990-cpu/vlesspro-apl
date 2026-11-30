@@ -135,8 +135,10 @@ fun NotifTelefon() {
             else { on = v; Store.putB("pn_on", v); Pantau.jadual(ctx); msg = if (v) t("notif_aktif") else ""; mj = 1 }
         }
         Teks(t("peristiwa"), 14, Tema.pal.teks, true)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("wan", "kuota", "peranti", "isyarat").forEach { e -> Pilih(t("ev_$e"), e in ev) { ev = if (e in ev) ev - e else ev + e; Store.put("pn_ev", ev.joinToString(" ")) } }
+        listOf("wan", "kuota", "peranti", "isyarat").chunked(2).forEach { r ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                r.forEach { e -> Pilih(t("ev_$e"), e in ev) { ev = if (e in ev) ev - e else ev + e; Store.put("pn_ev", ev.joinToString(" ")) } }
+            }
         }
         Sub(t("sela_semak"))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
