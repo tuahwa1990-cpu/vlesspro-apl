@@ -1,5 +1,6 @@
 package com.netwrt.app
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,6 +21,7 @@ import kotlinx.coroutines.launch
 import org.json.JSONObject
 
 private val HARI = listOf("mon", "tue", "wed", "thu", "fri", "sat", "sun")
+private val APLIKASI = listOf("tiktok" to "TikTok", "youtube" to "YouTube", "facebook" to "Facebook", "instagram" to "Instagram", "shopee" to "Shopee", "netflix" to "Netflix", "roblox" to "Roblox", "game" to "Games", "x" to "X")
 
 @Composable
 fun Peranti() {
@@ -28,8 +30,15 @@ fun Peranti() {
     var mj by remember { mutableStateOf(0) }
     var pilih by remember { mutableStateOf<JSONObject?>(null) }
     var layari by remember { mutableStateOf<JSONObject?>(null) }
+    var kw by remember { mutableStateOf<JSONObject?>(null) }
+    var kwLama by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    suspend fun muatKw() {
+        val j = Api.skrip("kawal.sh", "list")
+        if (j.optBoolean("ok")) { kw = j; kwLama = false } else if (Sesi.buka()) kwLama = true
+    }
     suspend fun muat() {
+        muatKw()
         val j = Api.skrip("dev.sh", "list")
         if (j.optBoolean("ok")) senarai = j.a("peranti").objs() else { msg = j.ralat(); mj = 2 }
     }
@@ -37,7 +46,8 @@ fun Peranti() {
     val lj = layari
     if (lj != null) { Layari(lj) { layari = null }; return }
     val p = pilih
-    if (p != null) { Sunting(p, { pilih = null }) { scope.launch { muat() } }; return }
+    val kwMap = kw?.a("peranti")?.objs()?.associateBy { it.optString("mac") } ?: emptyMap()
+    if (p != null) { Sunting(p, kwMap[p.optString("mac")], kwLama, { pilih = null }) { scope.launch { muat() } }; return }
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 12.dp)) {
         Hero {
             Teks("📱 " + t("peranti"), 24, Tema.pal.teks, true)
@@ -45,6 +55,7 @@ fun Peranti() {
             Btn(t("muat_semula"), sekunder = true) { scope.launch { muat() } }
             Mesej(msg, mj)
         }
+        ModPantas(kw, kwLama) { muatKw() }
         senarai.forEach { d ->
             Kad(mod = Modifier, ikon = if (d.optBoolean("online")) "🟢" else "⚪") {
                 val nama = d.optString("nama").ifBlank { d.optString("host").let { if (it == "*" || it.isBlank()) t("tanpa_nama") else it } }
@@ -54,6 +65,14 @@ fun Peranti() {
                 }
                 Sub(d.optString("mac") + "  ·  " + d.optString("ip"))
                 val mod = d.optInt("mod")
+                kwMap[d.optString("mac")]?.let { k ->
+                    val r = ArrayList<String>()
+                    if (k.optInt("had") > 0) r.add("⏱ " + k.optInt("guna") + "/" + k.optInt("had") + " " + t("min"))
+                    if (k.optInt("down") > 0 || k.optInt("up") > 0) r.add("⚡ " + k.optInt("down") / 1000 + "/" + k.optInt("up") / 1000 + " Mbps")
+                    if (k.optString("apps").isNotBlank()) r.add("🚫 " + k.optString("apps").replace(",", ", "))
+                    if (k.optInt("jejak") == 1) r.add("🔔")
+                    if (r.isNotEmpty()) Sub(r.joinToString("  "))
+                }
                 if (mod != 0) Teks(if (mod == 1) t("mod_sekat") else t("mod_jadual") + " " + d.optString("mula") + "–" + d.optString("tamat"), 13, Tema.amaran)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Btn(t("urus"), sekunder = true) { if (!Sesi.buka()) { msg = t("terkunci"); mj = 3 } else pilih = d }
@@ -71,12 +90,20 @@ fun Peranti() {
 }
 
 @Composable
-private fun Sunting(d: JSONObject, tutup: () -> Unit, siap: () -> Unit) {
+private fun Sunting(d: JSONObject, k: JSONObject?, kwLama: Boolean, tutup: () -> Unit, siap: () -> Unit) {
     var nama by remember { mutableStateOf(d.optString("nama")) }
     var mod by remember { mutableStateOf(d.optInt("mod")) }
     var mula by remember { mutableStateOf(d.optString("mula").ifBlank { "22:00" }) }
     var tamat by remember { mutableStateOf(d.optString("tamat").ifBlank { "06:00" }) }
     val pilihHari = remember { mutableStateOf(d.optString("hari").split(' ', ',').filter { it.isNotBlank() }.toSet().ifEmpty { HARI.toSet() }) }
+    var had by remember { mutableStateOf((k?.optInt("had") ?: 0).toString()) }
+    var jejak by remember { mutableStateOf((k?.optInt("jejak") ?: 0) == 1) }
+    var dn by remember { mutableStateOf(((k?.optInt("down") ?: 0) / 1000).toString()) }
+    var up by remember { mutableStateOf(((k?.optInt("up") ?: 0) / 1000).toString()) }
+    val apps = remember { mutableStateOf((k?.optString("apps") ?: "").split(',').filter { it.isNotBlank() }.toSet()) }
+    var tidur by remember { mutableStateOf((k?.optInt("tidur") ?: 0) == 1) }
+    var kekal by remember { mutableStateOf((k?.optInt("kekal") ?: 0) == 1) }
+    var utama by remember { mutableStateOf((k?.optInt("utama") ?: 0) == 1) }
     var msg by remember { mutableStateOf("") }
     var mj by remember { mutableStateOf(0) }
     var tanya by remember { mutableStateOf(false) }
@@ -99,6 +126,24 @@ private fun Sunting(d: JSONObject, tutup: () -> Unit, siap: () -> Unit) {
                     HARI.forEach { h -> Pilih(t("h_$h"), h in pilihHari.value) { pilihHari.value = if (h in pilihHari.value) pilihHari.value - h else pilihHari.value + h } }
                 }
             }
+            Teks(t("kl_tajuk"), 15, Tema.pal.teks, true)
+            if (kwLama) Mesej(t("kawal_lama"), 3) else {
+                Medan(had, { had = it.filter { c -> c.isDigit() }.take(4) }, t("kl_had_masa"), nombor = true)
+                if ((k?.optInt("had") ?: 0) > 0) Sub(t("kl_guna") + ": " + (k?.optInt("guna") ?: 0) + " " + t("min") + (if (k?.optBoolean("habis") == true) "  🔒" else ""))
+                Suis(t("kl_jejak"), jejak) { jejak = it }
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Medan(dn, { dn = it.filter { c -> c.isDigit() }.take(4) }, t("kl_down"), Modifier.weight(1f), nombor = true)
+                    Medan(up, { up = it.filter { c -> c.isDigit() }.take(4) }, t("kl_up"), Modifier.weight(1f), nombor = true)
+                }
+                Sub(t("kl_apps"))
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    APLIKASI.forEach { (id, nm) -> Pilih(nm, id in apps.value) { apps.value = if (id in apps.value) apps.value - id else apps.value + id } }
+                }
+                Sub(t("kl_apps_info"))
+                Suis(t("kl_tidur"), tidur) { tidur = it }
+                Suis(t("kl_kekal"), kekal) { kekal = it }
+                Suis(t("kl_utama"), utama) { utama = it }
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Btn(t("simpan")) {
                     val re = Regex("^([01][0-9]|2[0-3]):[0-5][0-9]$")
@@ -106,7 +151,13 @@ private fun Sunting(d: JSONObject, tutup: () -> Unit, siap: () -> Unit) {
                     else if (mod == 2 && pilihHari.value.isEmpty()) { msg = t("pilih_hari"); mj = 2 }
                     else scope.launch {
                         val r = Api.skrip("dev.sh", "set", d.optString("mac"), nama.ifBlank { "-" }, mod.toString(), mula, tamat, HARI.filter { it in pilihHari.value }.joinToString(" "))
-                        if (r.optBoolean("ok")) { siap(); tutup() } else { msg = r.ralat(); mj = 2 }
+                        if (r.optBoolean("ok")) {
+                            if (!kwLama) {
+                                val z = Api.skrip("kawal.sh", "set", d.optString("mac"), (had.toIntOrNull() ?: 0).toString(), if (jejak) "1" else "0", ((dn.toIntOrNull() ?: 0) * 1000).toString(), ((up.toIntOrNull() ?: 0) * 1000).toString(), apps.value.joinToString(","), if (tidur) "1" else "0", if (kekal) "1" else "0", if (utama) "1" else "0")
+                                if (!z.optBoolean("ok")) { msg = z.ralat(); mj = 2; return@launch }
+                            }
+                            siap(); tutup()
+                        } else { msg = r.ralat(); mj = 2 }
                     }
                 }
                 Btn(t("lupakan"), sekunder = true) { tanya = true }
@@ -117,7 +168,7 @@ private fun Sunting(d: JSONObject, tutup: () -> Unit, siap: () -> Unit) {
     }
     if (tanya) Sahkan(t("lupakan"), t("lupakan_tanya"), {
         tanya = false
-        scope.launch { val r = Api.skrip("dev.sh", "forget", d.optString("mac")); if (r.optBoolean("ok")) { siap(); tutup() } else { msg = r.ralat(); mj = 2 } }
+        scope.launch { val r = Api.skrip("dev.sh", "forget", d.optString("mac")); if (!kwLama) Api.skrip("kawal.sh", "set", d.optString("mac"), "0", "0", "0", "0", "", "0", "0", "0"); if (r.optBoolean("ok")) { siap(); tutup() } else { msg = r.ralat(); mj = 2 } }
     }, { tanya = false })
 }
 
@@ -167,5 +218,41 @@ private fun Layari(d: JSONObject, tutup: () -> Unit) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ModPantas(kw: JSONObject?, lama: Boolean, segar: suspend () -> Unit) {
+    val scope = rememberCoroutineScope()
+    var aktif by remember(kw) { mutableStateOf((kw?.optString("mod") ?: "").ifBlank { "bebas" }) }
+    var gam by remember(kw) { mutableStateOf(((kw?.optInt("gaming") ?: 5000) / 1000).toString()) }
+    var iklan by remember(kw) { mutableStateOf(kw?.optBoolean("iklan") == true) }
+    var msg by remember { mutableStateOf("") }
+    var mj by remember { mutableStateOf(0) }
+    suspend fun tetap(m: String) {
+        val g = (gam.toIntOrNull() ?: 5).coerceAtLeast(1) * 1000
+        val r = Api.skrip("kawal.sh", "mod", "set", m, g.toString())
+        if (r.optBoolean("ok")) { aktif = m; msg = t("disimpan"); mj = 1; segar() } else { msg = r.ralat(); mj = 2 }
+    }
+    Kad(t("mod_pantas"), ikon = "⚡") {
+        if (lama) { Mesej(t("kawal_lama"), 3); return@Kad }
+        Sub(t("mp_${aktif}_n"))
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("bebas" to "mod_bebas", "tidur" to "mp_tidur", "keluar" to "mp_keluar", "gaming" to "mp_gaming").forEach { (id, k) ->
+                Pilih(t(k), aktif == id) { if (!Sesi.buka()) { msg = t("terkunci"); mj = 3 } else scope.launch { tetap(id) } }
+            }
+        }
+        if (aktif == "gaming" || aktif == "bebas") {
+            Medan(gam, { gam = it.filter { c -> c.isDigit() }.take(3) }, t("mp_had_gaming"), nombor = true)
+            if (aktif == "gaming") Btn(t("simpan"), sekunder = true) { scope.launch { tetap("gaming") } }
+        }
+        Suis(t("iklan_dns"), iklan) { v ->
+            if (!Sesi.buka()) { msg = t("terkunci"); mj = 3 } else scope.launch {
+                val r = Api.skrip("kawal.sh", "iklan", if (v) "on" else "off")
+                if (r.optBoolean("ok")) { iklan = v; msg = t("disimpan"); mj = 1 } else { msg = r.ralat(); mj = 2 }
+            }
+        }
+        Sub(t("iklan_info"))
+        Mesej(msg, mj)
     }
 }

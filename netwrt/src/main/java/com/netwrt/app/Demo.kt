@@ -125,6 +125,7 @@ object Demo {
                 else -> ok()
             }
             "dev.sh" -> when (c) { "list" -> devList(); "log" -> "{\"ok\":true,\"aktif\":true,\"ip\":\"192.168.1.101\",\"log\":[{\"d\":\"www.youtube.com\",\"n\":42,\"t\":\"21:14:08\"},{\"d\":\"i.ytimg.com\",\"n\":18,\"t\":\"21:14:05\"},{\"d\":\"www.facebook.com\",\"n\":9,\"t\":\"21:02:51\"},{\"d\":\"shopee.com.my\",\"n\":6,\"t\":\"20:47:30\"},{\"d\":\"www.google.com\",\"n\":4,\"t\":\"20:31:12\"}]}"; "dnslog" -> "{\"ok\":true,\"aktif\":true}"; "set" -> { if (r.size >= 3) sekat[r[0]] = r[2].toIntOrNull() ?: 0; ok() }; else -> ok() }
+            "kawal.sh" -> if (c == "list") "{\"ok\":true,\"mod\":\"bebas\",\"gaming\":5000,\"iklan\":false,\"peranti\":[]}" else ok()
             "speed.sh" -> when (c) { "get" -> speedGet(); "start" -> { speedMula = System.currentTimeMillis(); ok() }; else -> ok() }
             "data.sh" -> if (c == "get") dataGet() else ok()
             "xtra.sh" -> xtra(c, r)
