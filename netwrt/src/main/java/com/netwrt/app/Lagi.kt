@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -34,7 +35,7 @@ const val VER_APL = "1.2"
 val MENU = listOf(
     "persediaan" to "✅", "vless" to "🛡️", "data_kuota" to "💾", "alat_pintar" to "🧰", "notifikasi" to "🔔", "sandar_pulih" to "💽",
     "wifi_apn" to "📶", "data_peranti" to "📊", "rangkaian_lanjut" to "🧭", "tetamu" to "🎫", "diagnosis" to "🩺", "cari_isyarat" to "📡", "log_terminal" to "📜", "laporan" to "📝",
-    "slot_ab" to "🔀", "kemaskini_panel" to "🔄", "lesen" to "🔑", "tema_bahasa" to "🎨", "tindakan" to "⚙️", "tentang" to "ℹ️"
+    "slot_ab" to "🔀", "kemaskini_panel" to "🔄", "lesen" to "🔑", "tema_bahasa" to "🎨", "tindakan" to "⚙️"
 )
 
 /** Menu mengikut model: AW1000 biasa tiada slot A/B tetapi ada Konfigurasi Modem. */
@@ -50,11 +51,12 @@ fun MenuGrid(pilih: (String) -> Unit, semasa: String) {
                 val w = Tema.warnaIkon(e)
                 val b = androidx.compose.foundation.shape.RoundedCornerShape(18.dp)
                 Column(
-                    Modifier.weight(1f).clip(b)
+                    Modifier.weight(1f).height(96.dp).clip(b)
                         .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(w.copy(alpha = if (id == semasa) 0.5f else 0.28f), w.copy(alpha = 0.08f))), b)
                         .border(1.dp, w.copy(alpha = if (id == semasa) 0.9f else 0.4f), b)
-                        .clickable { pilih(id) }.padding(vertical = 12.dp, horizontal = 4.dp),
-                    horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
+                        .clickable { pilih(id) }.padding(vertical = 6.dp, horizontal = 4.dp),
+                    horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
                 ) {
                     androidx.compose.material3.Text(e, fontSize = 22.sp)
                     Teks(namaMenu(id), 11, Tema.pal.teks, id == semasa, tengah = true)
@@ -88,9 +90,9 @@ fun Lagi(bahagian: String, pilih: (String) -> Unit) {
                 "slot_ab" -> Slot()
                 "konfigurasi_modem" -> KonfigModem()
                 "telefon" -> Telefon()
-                "kemaskini_panel" -> KemaskiniPenuh()
+                "kemaskini_panel" -> { KemaskiniApl(); KemaskiniPenuh() }
                 "lesen" -> Lesen()
-                "tema_bahasa" -> { TemaBahasa(); Keselamatan() }
+                "tema_bahasa" -> { TemaBahasa(); Keselamatan(); Tentang() }
                 "tindakan" -> { Tindakan(); Pemasang() }
                 "wifi_apn" -> WifiApn()
                 "data_peranti" -> DataPeranti()
@@ -100,7 +102,6 @@ fun Lagi(bahagian: String, pilih: (String) -> Unit) {
                 "cari_isyarat" -> CariIsyarat()
                 "log_terminal" -> LogTerminal()
                 "laporan" -> Laporan()
-                "tentang" -> Tentang()
             }
         }
     }

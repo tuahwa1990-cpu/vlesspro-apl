@@ -174,7 +174,7 @@ fun KemaskiniPenuh() {
             }
         }
     }
-    Kad(t("kemaskini_panel"), ikon = "🔄") {
+    Kad(t("kemaskini_tajuk_panel"), ikon = "🔄") {
         val x = info
         Baris(t("versi_semasa"), semasa.ifBlank { "-" })
         if (x != null) {
@@ -230,6 +230,16 @@ fun pasangApk(ctx: Context, url: String, sha: String) {
 fun Tentang() {
     val ctx = LocalContext.current
     val kod = remember { try { ctx.packageManager.getPackageInfo(ctx.packageName, 0).longVersionCode } catch (_: Exception) { 0L } }
+    Kad(t("tentang"), ikon = "ℹ️") {
+        Baris(t("versi_apl"), VER_APL + " (" + kod + ")")
+        Baris(t("model"), if (Sesi.biasa) "Arcadyan AW1000" else "Arcadyan AW1000 Ultra")
+    }
+}
+
+@Composable
+fun KemaskiniApl() {
+    val ctx = LocalContext.current
+    val kod = remember { try { ctx.packageManager.getPackageInfo(ctx.packageName, 0).longVersionCode } catch (_: Exception) { 0L } }
     var msg by remember { mutableStateOf("") }; var mj by remember { mutableStateOf(0) }
     var baru by remember { mutableStateOf<JSONObject?>(null) }
     var sibuk by remember { mutableStateOf(false) }
@@ -243,9 +253,8 @@ fun Tentang() {
         } catch (e: Exception) { if (!senyap) { msg = t("tiada_sambungan"); mj = 2 } }
     }
     LaunchedEffect(Unit) { semak(true) }
-    Kad(t("tentang"), ikon = "ℹ️") {
+    Kad(t("kemaskini_apl"), ikon = "📲") {
         Baris(t("versi_apl"), VER_APL + " (" + kod + ")")
-        Baris(t("model"), if (Sesi.biasa) "Arcadyan AW1000" else "Arcadyan AW1000 Ultra")
         Btn(t("semak_apl"), sekunder = true, aktif = !sibuk) { scope.launch { msg = t("menyemak"); mj = 3; semak(false) } }
         val b = baru
         if (b != null) Btn(t("muat_pasang_apl"), aktif = !sibuk) {
