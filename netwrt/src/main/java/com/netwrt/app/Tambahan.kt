@@ -266,6 +266,19 @@ fun Tetamu() {
         if (on) Mesej(tx("Wi-Fi tetamu AKTIF", "Guest Wi-Fi ACTIVE") + if (left > 0) " · " + tx("tamat dalam ", "ends in ") + (left / 60 + 1) + " min" else "", 1)
         Medan(ssid, { ssid = it }, "SSID"); Medan(kata, { kata = it }, tx("Kata laluan (min 8)", "Password (min 8)"))
         Medan(min, { min = it.filter { c -> c.isDigit() }.take(4) }, tx("Tamat selepas (minit, 0 = tiada)", "Expires after (minutes, 0 = never)"), nombor = true)
+        Teks(tx("Kod tetamu berjangka masa", "Timed guest code"), 14, Tema.pal.teks, true)
+        Sub(tx("Jana kata laluan rawak baharu dan hidupkan Wi-Fi tetamu untuk tempoh pilihan. Selepas tamat, Wi-Fi tetamu padam sendiri dan kod lama tidak sah.", "Generate a new random password and turn on guest Wi-Fi for a chosen period. When it ends, guest Wi-Fi turns off and the old code stops working."))
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(60 to "1 " + t("jam"), 180 to "3 " + t("jam"), 720 to "12 " + t("jam"), 1440 to "24 " + t("jam")).forEach { (m, n) ->
+                Btn(tx("Jana ", "Generate ") + n, sekunder = true) {
+                    if (!kunciLagi { a, b -> msg = a; mj = b }) scope.launch {
+                        val aksara = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; val kod = (1..8).map { aksara[java.security.SecureRandom().nextInt(aksara.length)] }.joinToString("")
+                        kata = kod; min = m.toString()
+                        semuaOk({ a, b -> msg = a; mj = b }, Api.skrip("xtra.sh", "guest_set", "1", ssid, kod, m.toString()), tx("Kod baharu: ", "New code: ") + kod); delay(1500); muat()
+                    }
+                }
+            }
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Btn(tx("Hidupkan", "Turn on")) { if (!kunciLagi { a, b -> msg = a; mj = b }) scope.launch { semuaOk({ a, b -> msg = a; mj = b }, Api.skrip("xtra.sh", "guest_set", "1", ssid, kata, min.ifBlank { "0" }), t("disimpan")); delay(1500); muat() } }
             Btn(tx("Matikan", "Turn off"), sekunder = true) { if (!kunciLagi { a, b -> msg = a; mj = b }) scope.launch { semuaOk({ a, b -> msg = a; mj = b }, Api.skrip("xtra.sh", "guest_set", "0"), t("disimpan")); delay(1500); muat() } }

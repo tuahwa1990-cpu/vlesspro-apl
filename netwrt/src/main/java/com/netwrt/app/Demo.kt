@@ -125,6 +125,8 @@ object Demo {
                 else -> ok()
             }
             "dev.sh" -> when (c) { "list" -> devList(); "log" -> "{\"ok\":true,\"aktif\":true,\"ip\":\"192.168.1.101\",\"log\":[{\"d\":\"www.youtube.com\",\"n\":42,\"t\":\"21:14:08\"},{\"d\":\"i.ytimg.com\",\"n\":18,\"t\":\"21:14:05\"},{\"d\":\"www.facebook.com\",\"n\":9,\"t\":\"21:02:51\"},{\"d\":\"shopee.com.my\",\"n\":6,\"t\":\"20:47:30\"},{\"d\":\"www.google.com\",\"n\":4,\"t\":\"20:31:12\"}]}"; "dnslog" -> "{\"ok\":true,\"aktif\":true}"; "set" -> { if (r.size >= 3) sekat[r[0]] = r[2].toIntOrNull() ?: 0; ok() }; else -> ok() }
+            "smstg.sh" -> "{\"ok\":true,\"aktif\":false,\"telegram\":true,\"terakhir\":\"\"}"
+            "bandjadual.sh" -> if (c == "bands") "{\"ok\":true,\"nr\":\"1/28/78\",\"lte\":\"1/3/7/28\"}" else if (c == "get") "{\"ok\":true,\"aktif\":false,\"baris\":[],\"semasa\":\"\"}" else ok()
             "ussd.sh" -> if (c == "send") "{\"ok\":true,\"teks\":\"Baki anda RM25.40. Data 12GB sah hingga 30/12.\"}" else "{\"ok\":true,\"kod\":\"*126#\"}"
             "akses.sh" -> "{\"ok\":true,\"jalan\":true,\"keadaan\":\"Running\",\"ip\":\"100.64.0.7\",\"url\":\"\",\"nama\":\"netwrt-demo\"}"
             "kawal.sh" -> if (c == "list") "{\"ok\":true,\"mod\":\"bebas\",\"gaming\":5000,\"iklan\":false,\"peranti\":[]}" else ok()

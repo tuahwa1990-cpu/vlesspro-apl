@@ -85,7 +85,7 @@ fun Lagi(bahagian: String, pilih: (String) -> Unit) {
                 "vless" -> VlessKad()
                 "data_kuota" -> DataKuota()
                 "alat_pintar" -> AlatPintar()
-                "notifikasi" -> { Notifikasi(); NotifTelefon() }
+                "notifikasi" -> { Notifikasi(); SmsTelegram(); NotifTelefon() }
                 "sandar_pulih" -> { Sandar(); SandarFail() }
                 "slot_ab" -> Slot()
                 "konfigurasi_modem" -> KonfigModem()

@@ -37,7 +37,7 @@ private fun masaSah(s: String) = Regex("^([01][0-9]|2[0-3]):[0-5][0-9]$").matche
 fun Rangkaian() {
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 12.dp)) {
         Hero { Teks("🌐 " + t("alat_rangkaian"), 24, Tema.pal.teks, true) }
-        Kelajuan(); JadualWifi(); BandTerbaik(); SaluranWifi(); KualitiIsyarat(); GrafTambahan()
+        Kelajuan(); JadualWifi(); BandTerbaik(); if (!Sesi.biasa) JadualBand(); SaluranWifi(); KualitiIsyarat(); GrafTambahan()
     }
 }
 
