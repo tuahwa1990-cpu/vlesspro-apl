@@ -179,11 +179,6 @@ fun KemaskiniPenuh() {
         Baris(t("versi_semasa"), semasa.ifBlank { "-" })
         if (x != null) {
             Baris(t("versi_terkini"), x.optString("terkini"))
-            val n = x.optString("nota")
-            if (n.isNotBlank()) {
-                Teks(t("apa_baharu"), 14, Tema.pal.teks, true)
-                n.split(" | ").forEach { s -> val p = s.split("::"); if (p.size >= 3) { Teks(p[1], 13, Tema.pal.ac, true); Sub(p[2]) } else if (p.size == 2) { Teks(p[0], 13, Tema.pal.ac, true); Sub(p[1]) } else Sub(s) }
-            }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Btn(t("semak"), aktif = !sibuk, sekunder = true) {
@@ -198,6 +193,11 @@ fun KemaskiniPenuh() {
         }
         if (reboot) Btn(t("mula_semula_sekarang"), mod = Modifier.fillMaxWidth()) { tanya = "reboot" }
         Mesej(msg, mj)
+        val n = info?.optString("nota").orEmpty()
+        if (n.isNotBlank()) {
+            Teks(t("apa_baharu"), 14, Tema.pal.teks, true)
+            n.split(" | ").forEach { s -> val p = s.split("::"); if (p.size >= 3) { Teks(p[1], 13, Tema.pal.ac, true); Sub(p[2]) } else if (p.size == 2) { Teks(p[0], 13, Tema.pal.ac, true); Sub(p[1]) } else Sub(s) }
+        }
     }
     if (tanya.isNotEmpty()) Sahkan(t(if (tanya == "rollback") "pulih_lama" else if (tanya == "reboot") "reboot_modem" else "kemaskini"), t(if (tanya == "rollback") "pulih_lama_tanya" else if (tanya == "reboot") "reboot_tanya" else if (info?.optString("jenis") == "imej") "imej_tanya" else "kemaskini_tanya"), {
         val q = tanya; tanya = ""
@@ -261,10 +261,6 @@ fun KemaskiniApl() {
     LaunchedEffect(Unit) { semak(true) }
     Kad(t("kemaskini_apl"), ikon = "📲") {
         Baris(t("versi_apl"), VER_APL + " (" + kod + ")")
-        if (nota.isNotBlank()) {
-            Teks(t("apa_baharu"), 14, Tema.pal.teks, true)
-            nota.split(" | ").forEach { s -> val p = s.split("::"); if (p.size >= 3) { Teks(p[1], 13, Tema.pal.ac, true); Sub(p[2]) } else Sub(s) }
-        }
         Btn(t("semak_apl"), sekunder = true, aktif = !sibuk) { scope.launch { msg = t("menyemak"); mj = 3; semak(false) } }
         val b = baru
         if (b != null) Btn(t("muat_pasang_apl"), aktif = !sibuk) {
@@ -280,5 +276,9 @@ fun KemaskiniApl() {
             }
         }
         Mesej(msg, mj)
+        if (nota.isNotBlank()) {
+            Teks(t("apa_baharu"), 14, Tema.pal.teks, true)
+            nota.split(" | ").forEach { s -> val p = s.split("::"); if (p.size >= 3) { Teks(p[1], 13, Tema.pal.ac, true); Sub(p[2]) } else Sub(s) }
+        }
     }
 }
