@@ -242,6 +242,7 @@ fun KemaskiniApl() {
     val kod = remember { try { ctx.packageManager.getPackageInfo(ctx.packageName, 0).longVersionCode } catch (_: Exception) { 0L } }
     var msg by remember { mutableStateOf("") }; var mj by remember { mutableStateOf(0) }
     var baru by remember { mutableStateOf<JSONObject?>(null) }
+    var nota by remember { mutableStateOf("") }
     var sibuk by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val base = "https://github.com/tuahwa1990-cpu/vlesspro-apl/releases/download/netwrt-terkini/"
@@ -249,12 +250,17 @@ fun KemaskiniApl() {
         try {
             val txt = withContext(Dispatchers.IO) { URL(base + "versi-netwrt.json").readText() }
             val j = JSONObject(txt)
+            nota = j.optString("nota")
             if (j.optLong("code") > kod) { baru = j; msg = t("apl_baru") + " " + j.optString("name"); mj = 3 } else if (!senyap) { msg = t("apl_terkini"); mj = 1 }
         } catch (e: Exception) { if (!senyap) { msg = t("tiada_sambungan"); mj = 2 } }
     }
     LaunchedEffect(Unit) { semak(true) }
     Kad(t("kemaskini_apl"), ikon = "📲") {
         Baris(t("versi_apl"), VER_APL + " (" + kod + ")")
+        if (nota.isNotBlank()) {
+            Teks(t("apa_baharu"), 14, Tema.pal.teks, true)
+            nota.split(" | ").forEach { s -> val p = s.split("::"); if (p.size >= 3) { Teks(p[1], 13, Tema.pal.ac, true); Sub(p[2]) } else Sub(s) }
+        }
         Btn(t("semak_apl"), sekunder = true, aktif = !sibuk) { scope.launch { msg = t("menyemak"); mj = 3; semak(false) } }
         val b = baru
         if (b != null) Btn(t("muat_pasang_apl"), aktif = !sibuk) {

@@ -38,8 +38,8 @@ jobs:
           NAMA="NetWrt-Apl-1.0.${{ github.run_number }}-AW1000-Ultra.apk"
           cp "$APK" "$NAMA"; cp "$APK" NetWrt-Apl-AW1000-Ultra.apk
           SHA=$(sha256sum "$NAMA" | cut -d' ' -f1); SZ=$(stat -c%s "$NAMA")
-          jq -nc --argjson code "${{ github.run_number }}" --arg name "1.0.${{ github.run_number }}" --arg sha "$SHA" --arg apk "$NAMA" --argjson size "$SZ" \
-            '{code:$code,name:$name,sha256:$sha,apk:$apk,size:$size}' > versi-netwrt.json
+          jq -nc --argjson code "${{ github.run_number }}" --arg name "1.0.${{ github.run_number }}" --arg sha "$SHA" --arg apk "$NAMA" --argjson size "$SZ" --arg nota "$(tr -d '\n' < netwrt/nota-apl.txt)" \
+            '{code:$code,name:$name,sha256:$sha,apk:$apk,size:$size,nota:$nota}' > versi-netwrt.json
           cat versi-netwrt.json
           gh release delete netwrt-terkini --cleanup-tag -y || true
           gh release create netwrt-terkini NetWrt-Apl-AW1000-Ultra.apk "$NAMA" versi-netwrt.json \
