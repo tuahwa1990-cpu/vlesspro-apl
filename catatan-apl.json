@@ -1,12 +1,23 @@
 {
-  "title": "Sekat Iklan: kaunter berfungsi pada AW1000 dan pembetulan senarai pendua",
+  "title": "Paparan warna-warni, nama profil jelas dan butang kuasa pelangi",
   "items": [
-    "Pemasang kini memasang VLESS Pro 1.2.10 untuk AW1000 dan AW1000 Ultra.",
-    "Baiki: kaunter Sekat Iklan (soalan DNS dan disekat) kini menunjukkan angka sebenar pada modem OpenWrt seperti AW1000. Sebelum ini ia kekal 0 walaupun iklan sedang disekat.",
-    "Baiki: senarai iklan tidak lagi didaftarkan berulang kali dalam dnsmasq setiap kali senarai dikemas kini. Pendua lama dibuang secara automatik.",
+    "Pemasang kini memasang VLESS Pro 1.2.11 untuk AW1000 dan AW1000 Ultra.",
+    "Baharu: kad profil berwarna-warni dan nama profil dipaparkan penuh tanpa terpotong (sehingga 2 baris dalam apl).",
+    "Baharu: butang sambung bergerak dengan warna pelangi bila VLESS Pro diaktifkan, dengan cincin warna berputar. Paparan panel web turut berwarna-warni.",
     "Penambahbaikan dalaman. Semua fungsi sama."
   ],
   "history": [
+    {
+      "version": "1.0.102",
+      "date": "2026-11-30",
+      "title": "Sekat Iklan: kaunter berfungsi pada AW1000 dan pembetulan senarai pendua",
+      "items": [
+        "Pemasang kini memasang VLESS Pro 1.2.10 untuk AW1000 dan AW1000 Ultra.",
+        "Baiki: kaunter Sekat Iklan (soalan DNS dan disekat) kini menunjukkan angka sebenar pada modem OpenWrt seperti AW1000. Sebelum ini ia kekal 0 walaupun iklan sedang disekat.",
+        "Baiki: senarai iklan tidak lagi didaftarkan berulang kali dalam dnsmasq setiap kali senarai dikemas kini. Pendua lama dibuang secara automatik.",
+        "Penambahbaikan dalaman. Semua fungsi sama."
+      ]
+    },
     {
       "version": "1.0.96 – 1.0.101",
       "date": "2026-11-27",

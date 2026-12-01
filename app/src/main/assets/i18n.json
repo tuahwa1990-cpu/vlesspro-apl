@@ -1530,7 +1530,11 @@
     "Sekat Iklan: kaunter berfungsi pada AW1000 dan pembetulan senarai pendua": "Ad Block: counter now works on AW1000 and duplicate list fix",
     "Pemasang kini memasang VLESS Pro 1.2.10 untuk AW1000 dan AW1000 Ultra.": "The installer now installs VLESS Pro 1.2.10 for AW1000 and AW1000 Ultra.",
     "Baiki: kaunter Sekat Iklan (soalan DNS dan disekat) kini menunjukkan angka sebenar pada modem OpenWrt seperti AW1000. Sebelum ini ia kekal 0 walaupun iklan sedang disekat.": "Fixed: the Ad Block counters (DNS queries and blocked) now show real numbers on OpenWrt modems such as AW1000. Before, they stayed at 0 even while ads were being blocked.",
-    "Baiki: senarai iklan tidak lagi didaftarkan berulang kali dalam dnsmasq setiap kali senarai dikemas kini. Pendua lama dibuang secara automatik.": "Fixed: the ad list is no longer registered in dnsmasq again and again each time the list is updated. Old duplicates are removed automatically."
+    "Baiki: senarai iklan tidak lagi didaftarkan berulang kali dalam dnsmasq setiap kali senarai dikemas kini. Pendua lama dibuang secara automatik.": "Fixed: the ad list is no longer registered in dnsmasq again and again each time the list is updated. Old duplicates are removed automatically.",
+    "Paparan warna-warni, nama profil jelas dan butang kuasa pelangi": "Colourful display, clear profile names and a rainbow power button",
+    "Pemasang kini memasang VLESS Pro 1.2.11 untuk AW1000 dan AW1000 Ultra.": "The installer now installs VLESS Pro 1.2.11 for AW1000 and AW1000 Ultra.",
+    "Baharu: kad profil berwarna-warni dan nama profil dipaparkan penuh tanpa terpotong (sehingga 2 baris dalam apl).": "New: colourful profile cards, and profile names are shown in full without being cut off (up to 2 lines in the app).",
+    "Baharu: butang sambung bergerak dengan warna pelangi bila VLESS Pro diaktifkan, dengan cincin warna berputar. Paparan panel web turut berwarna-warni.": "New: the connect button animates with rainbow colours when VLESS Pro is active, with a rotating colour ring. The web panel is colourful too."
   },
   "zh": {
     "Mod VPN": "VPN 模式",

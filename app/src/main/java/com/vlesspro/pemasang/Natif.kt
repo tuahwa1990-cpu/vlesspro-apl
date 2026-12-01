@@ -93,7 +93,10 @@ fun ButangKuasa(on: Boolean, sibuk: Boolean, siap: Boolean, teksSibuk: String, t
     val riak1 by tr.animateFloat(0f, 1f, infiniteRepeatable(tween(2400, easing = LinearEasing)), label = "r1")
     val nafas2 by tr.animateFloat(0.8f, 1f, infiniteRepeatable(tween(1100, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "n2")
     val teks = if (sibuk) teksSibuk else if (on) teksOn else teksOff
-    val gradAktif = Brush.radialGradient(listOf(Color(0xFF7DE7F7), Wr.ac, Wr.ac2))
+    val kep = androidx.compose.ui.platform.LocalDensity.current.density * 86f
+    val rad = Math.toRadians(putarLaju.toDouble()); val dx = (Math.cos(rad) * kep).toFloat(); val dy = (Math.sin(rad) * kep).toFloat()
+    val warnaAktif = listOf(Color(0xFFFF5D8F), Color(0xFFFFB020), Color(0xFF4ADE80), Color(0xFF38BDF8), Color(0xFFA78BFA), Color(0xFFFF5D8F))
+    val gradAktif = Brush.linearGradient(warnaAktif, start = Offset(kep - dx, kep - dy), end = Offset(kep + dx, kep + dy), tileMode = androidx.compose.ui.graphics.TileMode.Mirror)
     val gradTidakAktif = Brush.radialGradient(listOf(Color(0xFF4A5380), Color(0xFF232A4A)))
     val pelangi = listOf(Color(0xFFFF5370), Color(0xFFFFB454), Color(0xFFF5E663), Color(0xFF4ADE80), Color(0xFF38BDF8), Color(0xFFA78BFA), Color(0xFFFF5370))
     fun riak(fasa: Float) = (riak1 + fasa) % 1f
@@ -241,8 +244,11 @@ fun ButangKuasa(on: Boolean, sibuk: Boolean, siap: Boolean, teksSibuk: String, t
             Canvas(Modifier.size(250.dp)) {
                 val w = size.width
                 drawCircle(Wr.garis, w / 2 - 6f, style = Stroke(2f))
-                if (on || sibuk) drawArc(Brush.sweepGradient(listOf(Color.Transparent, Wr.ac, Wr.ac2, Color.Transparent)), putar, 200f, false,
-                    topLeft = Offset(6f, 6f), size = Size(w - 12f, w - 12f), style = Stroke(9f, cap = StrokeCap.Round))
+                if (on || sibuk) {
+                    drawCircle(Brush.sweepGradient(pelangi), w / 2 - 6f, style = Stroke(3f), alpha = 0.35f)
+                    rotate(putar) { drawArc(Brush.sweepGradient(listOf(Color.Transparent, Color(0xFFFF5D8F), Color(0xFFFFB020), Color(0xFF4ADE80), Color(0xFF38BDF8), Color(0xFFA78BFA), Color.Transparent)), 0f, 300f, false,
+                        topLeft = Offset(6f, 6f), size = Size(w - 12f, w - 12f), style = Stroke(11f, cap = StrokeCap.Round)) }
+                }
             }
             Box(Modifier.size(172.dp).clip(CircleShape)
                 .background(if (on) gradAktif else gradTidakAktif)

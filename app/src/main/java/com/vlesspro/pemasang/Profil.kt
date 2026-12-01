@@ -290,13 +290,14 @@ fun Profil(ke: (String) -> Unit) {
                 val neg = infoNegara.getOrNull(n.i) ?: Negara.LAIN
                 KadWr {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(44.dp).clip(CircleShape).background(if (n.pilih) Wr.grad else Brush.linearGradient(listOf(Wr.garis, Wr.garis))),
+                        val warnaNod = listOf(Color(0xFFFF5D8F), Color(0xFFFFB020), Color(0xFF4ADE80), Color(0xFF38BDF8), Color(0xFFA78BFA))[n.i % 5]
+                        Box(Modifier.size(44.dp).clip(CircleShape).background(if (n.pilih) Wr.grad else Brush.linearGradient(listOf(warnaNod, warnaNod.copy(alpha = 0.45f)))),
                             contentAlignment = Alignment.Center) {
-                            Text(if (n.pilih) "✓" else n.nama.take(1).uppercase(), color = if (n.pilih) Wr.on else Wr.tx, fontWeight = FontWeight.ExtraBold)
+                            Text(if (n.pilih) "✓" else n.nama.take(1).uppercase(), color = if (n.pilih) Wr.on else Color(0xFF0B1024), fontWeight = FontWeight.ExtraBold)
                         }
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text((if (n.id in fav) "⭐ " else "") + (if (neg != Negara.LAIN) neg.bendera + " " else "") + n.nama, color = Wr.tx, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1)
+                            Text((if (n.id in fav) "⭐ " else "") + (if (neg != Negara.LAIN) neg.bendera + " " else "") + n.nama, color = Wr.tx, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 2)
                             Text("${n.host}:${n.port} · ${n.net} · ${n.sec}", color = Wr.mu, fontSize = 12.sp, maxLines = 1)
                             if (tag.isNotEmpty() || pakai != null) {
                                 val d = if (pakai != null) "↓ " + fB(pakai.optDouble("rx")) + "  ↑ " + fB(pakai.optDouble("tx")) else ""
