@@ -146,7 +146,7 @@ private fun BandTerbaik() {
     val scope = rememberCoroutineScope()
     suspend fun ambil() {
         val j = Api.skrip("bestband.sh", "get")
-        if (!j.optBoolean("ok")) return
+        if (!j.optBoolean("ok")) { if (jalan) tahap = tahap.ifBlank { "mula" }; return }
         nr = nombor(j.optString("sokong_nr")); lte = nombor(j.optString("sokong_lte"))
         if (pilih.isEmpty()) { BAND_NR.filter { it in nr }.forEach { pilih.add("5:$it") }; BAND_LTE.filter { it in lte }.forEach { pilih.add("4:$it") } }
         val sn = j.optString("semasa_nr"); val sl = j.optString("semasa_lte")
@@ -251,7 +251,7 @@ private fun BandTerbaik() {
     }
     if (tanya) Sahkan(t("mula_uji_band"), t("band_amaran").replace("{n}", pilih.size.toString()), {
         tanya = false
-        scope.launch { val r = (if (panelLama) Api.skrip("bestband.sh", "start", pilih.joinToString(" ")) else Api.skrip("bestband.sh", "start", pilih.joinToString(" "), mod)); if (r.optBoolean("ok")) { msg = ""; ambil() } else { msg = r.ralat(); mj = 2 } }
+        scope.launch { val r = (if (panelLama) Api.skrip("bestband.sh", "start", pilih.joinToString(" ")) else Api.skrip("bestband.sh", "start", pilih.joinToString(" "), mod)); if (r.optBoolean("ok")) { msg = ""; hasil = emptyList(); tahap = "mula"; jalan = true; ambil() } else { msg = r.ralat(); mj = 2 } }
     }, { tanya = false })
     if (tanyaPulih) Sahkan(t("pulih_kunci"), t("pulih_kunci_tanya"), {
         tanyaPulih = false
