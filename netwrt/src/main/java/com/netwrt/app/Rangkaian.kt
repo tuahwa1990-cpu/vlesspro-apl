@@ -131,6 +131,14 @@ private fun BandTerbaik() {
     var hasil by remember { mutableStateOf(listOf<List<String>>()) }
     var autoOn by remember { mutableStateOf(false) }
     var autoJam by remember { mutableStateOf("4") }
+    var bestTok by remember { mutableStateOf("") }
+    var mod by remember { mutableStateOf("seimbang") }
+    var terakhir by remember { mutableStateOf("") }
+    var jagaOn by remember { mutableStateOf(false) }
+    var jagaMula by remember { mutableStateOf("2") }
+    var jagaTamat by remember { mutableStateOf("6") }
+    var jagaAkhir by remember { mutableStateOf("") }
+    var panelLama by remember { mutableStateOf(false) }
     var msg by remember { mutableStateOf("") }
     var mj by remember { mutableStateOf(0) }
     var tanya by remember { mutableStateOf(false) }
@@ -143,6 +151,7 @@ private fun BandTerbaik() {
         if (pilih.isEmpty()) { BAND_NR.filter { it in nr }.forEach { pilih.add("5:$it") }; BAND_LTE.filter { it in lte }.forEach { pilih.add("4:$it") } }
         val sn = j.optString("semasa_nr"); val sl = j.optString("semasa_lte")
         semasa = if (sn.isBlank() && sl.isBlank()) t("tiada_auto") else (if (sn.isNotBlank()) "NR $sn  " else "") + (if (sl.isNotBlank()) "LTE $sl" else "")
+        bestTok = j.optString("terbaik")
         val b = j.optString("terbaik"); if (b.isNotBlank()) semasa += "  |  " + t("terbaik") + ": " + (if (b.startsWith("5")) "n" else "B") + b.substringAfter(':')
         val was = jalan
         jalan = j.optBoolean("jalan"); tahap = j.optString("tahap")
@@ -152,7 +161,13 @@ private fun BandTerbaik() {
     LaunchedEffect(Unit) {
         ambil()
         val a = Api.skrip("bestband.sh", "autoget")
-        if (a.optBoolean("ok")) { autoOn = a.optBoolean("aktif"); if (a.optString("jam").isNotBlank()) autoJam = a.optString("jam") }
+        if (a.optBoolean("ok")) {
+            autoOn = a.optBoolean("aktif"); if (a.optString("jam").isNotBlank()) autoJam = a.optString("jam")
+            panelLama = !a.has("mod")
+            if (a.optString("mod").isNotBlank()) mod = a.optString("mod")
+            terakhir = a.optString("terakhir"); jagaOn = a.optBoolean("jaga"); jagaAkhir = a.optString("jaga_akhir")
+            if (a.optString("jaga_mula").isNotBlank()) jagaMula = a.optString("jaga_mula"); if (a.optString("jaga_tamat").isNotBlank()) jagaTamat = a.optString("jaga_tamat")
+        }
     }
     LaunchedEffect(jalan) { while (jalan) { delay(3000); ambil() } }
     Kad(t("band_terbaik"), ikon = "🎯") {
@@ -167,10 +182,25 @@ private fun BandTerbaik() {
             Mesej(if (tt[0] == "uji") t("menukar_kepada") + " " + tt.getOrElse(1) { "" } + " " + t("menunggu_sambungan") else if (tt[0] == "kelajuan") t("mengukur_kelajuan") + " " + tt.getOrElse(1) { "" } else t("sedang_berjalan"), 3)
         }
         hasil.forEach { r ->
-            val tg = r[0].split(':'); val nm = (if (tg[0] == "5") "n" else "B") + tg.getOrElse(1) { "" }
+            val tg = r[0].split(':'); val asal = r[0] == "0:0"
+            val nm = if (asal) tx("Tetapan asal", "Original setting") else (if (tg[0] == "5") "n" else "B") + tg.getOrElse(1) { "" }
             val dl = r.getOrElse(1) { "0" }.toDoubleOrNull() ?: 0.0
-            Baris(nm, if (dl > 0) "%s ↓  %s ↑  %s ms".format(r.getOrElse(1) { "-" }, r.getOrElse(2) { "-" }, r.getOrElse(3) { "-" }) else t("gagal"), if (dl > 0) Tema.pal.teks else Tema.buruk)
+            val terbaik = r[0] == bestTok
+            val butir = if (r.size >= 8) "↓ %s Mbps · ping %s ms · jitter %s · %s dBm · %s %s".format(r[1], r[2], r[4], r[3], tx("skor", "score"), r[7])
+                        else "↓ %s Mbps · ping %s ms · %s dBm".format(r.getOrElse(1) { "-" }, r.getOrElse(2) { "-" }, r.getOrElse(3) { "-" })
+            Baris((if (terbaik) "★ " else "") + nm, if (dl > 0) butir else t("gagal"), if (dl > 0) (if (terbaik) Tema.ok else Tema.pal.teks) else Tema.buruk)
         }
+        if (!panelLama) {
+            Teks(tx("Mod pemilihan band", "Band selection mode"), 14, Tema.pal.teks, true)
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("terpantas" to tx("Terpantas", "Fastest"), "stabil" to tx("Paling stabil", "Most stable"), "seimbang" to tx("Seimbang", "Balanced")).forEach { (id, n) -> Pilih(n, mod == id) { mod = id } }
+            }
+            Sub(when (mod) {
+                "terpantas" -> tx("Pilih band dengan kelajuan muat turun tertinggi.", "Picks the band with the highest download speed.")
+                "stabil" -> tx("Setiap band diukur 3 kali (kelajuan, ping, jitter, kehilangan paket). Dipilih yang paling konsisten, bukan sekadar puncak sekali.", "Each band is measured 3 times (speed, ping, jitter, packet loss). The most consistent wins, not just a single peak.")
+                else -> tx("Gabungan kelajuan (50%), kestabilan (35%) dan ping (15%). Disyorkan untuk kegunaan harian.", "A mix of speed (50%), stability (35%) and ping (15%). Recommended for daily use.")
+            })
+        } else Mesej(tx("Kemas kini Panel ke 1.11.0 untuk mod Terpantas, Stabil dan Seimbang serta jaga-jaga automatik.", "Update the Panel to 1.11.0 for Fastest, Stable and Balanced modes and automatic watch."), 3)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             if (!jalan) Btn(t("mula_uji_band")) {
                 if (!Sesi.buka()) { msg = t("terkunci"); mj = 3 }
@@ -188,17 +218,40 @@ private fun BandTerbaik() {
                 if (!Sesi.buka()) { msg = t("terkunci"); mj = 3 }
                 else if (jam == null || jam !in 0..23) { msg = t("jam_0_23"); mj = 2 }
                 else scope.launch {
-                    val r = Api.skrip("bestband.sh", "autoset", if (autoOn) "1" else "0", jam.toString(), pilih.joinToString(" "))
+                    val r = (if (panelLama) Api.skrip("bestband.sh", "autoset", if (autoOn) "1" else "0", jam.toString(), pilih.joinToString(" ")) else Api.skrip("bestband.sh", "autoset", if (autoOn) "1" else "0", jam.toString(), pilih.joinToString(" "), mod))
                     if (r.optBoolean("ok")) { msg = t("jadual_disimpan"); mj = 1 } else { msg = r.ralat(); mj = 2 }
                 }
             }
         }
         Sub(t("band_auto_info"))
+        if (terakhir.isNotBlank()) {
+            val p = terakhir.split("|")
+            if (p.size >= 6) Baris(tx("Keputusan terakhir", "Last result"), p[0] + " · " + (if (p[1] == "0:0") tx("kekal tetapan asal", "kept original setting") else (if (p[1].startsWith("5")) "n" else "B") + p[1].substringAfter(':') + " · " + p[2] + " Mbps · " + p[3] + " ms"))
+        }
+        if (!panelLama) {
+            Teks(tx("Jaga-jaga automatik", "Automatic watch"), 14, Tema.pal.teks, true)
+            Sub(tx("Setiap 5 minit modem memeriksa ping, kehilangan paket dan isyarat. Jika lemah 3 kali berturut-turut, ujian band dijalankan sendiri dan band terbaik dipilih. Dihadkan sekali sejam dan hanya dalam waktu di bawah.", "Every 5 minutes the modem checks ping, packet loss and signal. If weak 3 times in a row, a band test runs by itself and the best band is chosen. Limited to once an hour and only within the hours below."))
+            Suis(tx("Hidupkan jaga-jaga", "Enable watch"), jagaOn) { jagaOn = it }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Medan(jagaMula, { jagaMula = it.filter { c -> c.isDigit() }.take(2) }, tx("Dari jam", "From hour"), Modifier.weight(1f), nombor = true)
+                Medan(jagaTamat, { jagaTamat = it.filter { c -> c.isDigit() }.take(2) }, tx("Hingga jam", "Until hour"), Modifier.weight(1f), nombor = true)
+            }
+            Btn(tx("Simpan jaga-jaga", "Save watch"), sekunder = true) {
+                val m1 = jagaMula.toIntOrNull(); val m2 = jagaTamat.toIntOrNull()
+                if (!Sesi.buka()) { msg = t("terkunci"); mj = 3 }
+                else if (m1 == null || m2 == null || m1 !in 0..23 || m2 !in 0..23) { msg = t("jam_0_23"); mj = 2 }
+                else scope.launch {
+                    val r = Api.skrip("bestband.sh", "jagaset", if (jagaOn) "1" else "0", m1.toString(), m2.toString())
+                    if (r.optBoolean("ok")) { msg = t("disimpan"); mj = 1 } else { msg = r.ralat(); mj = 2 }
+                }
+            }
+            if (jagaAkhir.isNotBlank()) Sub(tx("Terakhir dicetuskan: ", "Last triggered: ") + jagaAkhir)
+        }
         Mesej(msg, mj)
     }
     if (tanya) Sahkan(t("mula_uji_band"), t("band_amaran").replace("{n}", pilih.size.toString()), {
         tanya = false
-        scope.launch { val r = Api.skrip("bestband.sh", "start", pilih.joinToString(" ")); if (r.optBoolean("ok")) { msg = ""; ambil() } else { msg = r.ralat(); mj = 2 } }
+        scope.launch { val r = (if (panelLama) Api.skrip("bestband.sh", "start", pilih.joinToString(" ")) else Api.skrip("bestband.sh", "start", pilih.joinToString(" "), mod)); if (r.optBoolean("ok")) { msg = ""; ambil() } else { msg = r.ralat(); mj = 2 } }
     }, { tanya = false })
     if (tanyaPulih) Sahkan(t("pulih_kunci"), t("pulih_kunci_tanya"), {
         tanyaPulih = false

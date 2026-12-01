@@ -140,7 +140,7 @@ object Demo {
             "notif.sh" -> if (c == "get") "{\"ok\":true,\"aktif\":false,\"token\":\"\",\"ada_token\":false,\"chat\":\"\",\"wan\":true,\"kuota\":true,\"kemaskini\":true,\"boot\":true,\"isyarat\":true,\"sandaran\":true,\"peranti\":true,\"harian\":false}" else ok()
             "wifi.sh" -> if (c == "get") "{\"ok\":true,\"aktif\":false,\"mati\":\"00:00\",\"hidup\":\"06:00\",\"padam\":false}" else ok()
             "pantau.sh" -> if (c == "get") "{\"ok\":true,\"pulih\":false,\"sig\":[],\"putus\":[]}" else ok()
-            "bestband.sh" -> when (c) { "get" -> "{\"ok\":true,\"jalan\":false,\"tahap\":\"\",\"sokong_nr\":\"n1 n3 n28 n40 n41 n78\",\"sokong_lte\":\"1 3 7 28 40\",\"semasa_nr\":\"78\",\"semasa_lte\":\"3\",\"terbaik\":\"78\",\"asal\":\"78\",\"hasil\":[]}"; "autoget" -> "{\"ok\":true,\"aktif\":false,\"jam\":\"04\",\"senarai\":\"\"}"; else -> ok() }
+            "bestband.sh" -> when (c) { "get" -> "{\"ok\":true,\"jalan\":false,\"tahap\":\"\",\"sokong_nr\":\"n1 n3 n28 n40 n41 n78\",\"sokong_lte\":\"1 3 7 28 40\",\"semasa_nr\":\"78\",\"semasa_lte\":\"3\",\"terbaik\":\"78\",\"asal\":\"78\",\"hasil\":[]}"; "autoget" -> "{\"ok\":true,\"aktif\":false,\"jam\":\"04\",\"senarai\":\"\",\"mod\":\"seimbang\",\"terakhir\":\"\",\"jaga\":false,\"jaga_mula\":\"2\",\"jaga_tamat\":\"6\",\"jaga_akhir\":\"\"}"; else -> ok() }
             "statplus.sh" -> if (c == "get") "{\"ok\":true,\"terpasang\":false,\"jalan\":false,\"selesai\":false,\"ralat\":\"\"}" else ok()
             else -> ok()
         }
