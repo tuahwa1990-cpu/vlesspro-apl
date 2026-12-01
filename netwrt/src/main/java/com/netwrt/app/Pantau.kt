@@ -47,7 +47,7 @@ object Pantau {
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         nm.createNotificationChannel(NotificationChannel(SALURAN, "NetWrt", NotificationManager.IMPORTANCE_HIGH))
         val pi = PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        val n = NotificationCompat.Builder(ctx, SALURAN).setSmallIcon(R.drawable.ic_launcher).setContentTitle(tajuk).setContentText(isi)
+        val n = NotificationCompat.Builder(ctx, SALURAN).setSmallIcon(R.drawable.ic_launcher_mono).setContentTitle(tajuk).setContentText(isi)
             .setStyle(NotificationCompat.BigTextStyle().bigText(isi)).setContentIntent(pi).setAutoCancel(true).setPriority(NotificationCompat.PRIORITY_HIGH).build()
         nm.notify(id, n)
     }
