@@ -1586,7 +1586,10 @@
     "Semuanya berfungsi.": "Everything works.",
     "VLESS berfungsi tetapi peranti ini tidak melaluinya. Semak mod VLESS atau tetapan peranti.": "VLESS works but this device is not using it. Check the VLESS mode or the device settings.",
     "Sambung peranti ke WiFi modem ini dan matikan VPN lain.": "Connect the device to this modem's WiFi and turn off other VPNs.",
-    "Kesimpulan": "Summary"
+    "Kesimpulan": "Summary",
+    "Baharu: Uji Sambungan beri kesimpulan dan cadangan tindakan": "New: Test Connection gives a conclusion and suggested actions",
+    "Dari mana internet saya? kini memberi kesimpulan yang jelas: internet melalui VLESS, melalui data SIM, VLESS tidak aktif, node bermasalah, atau SIM tiada internet.": "Where is my internet coming from? now gives a clear conclusion: internet through VLESS, through SIM data, VLESS inactive, a faulty node, or a SIM with no internet.",
+    "Setiap keputusan gagal kini disertakan cadangan tindakan, contohnya tekan Sambung, tukar profil atau semak pakej data SIM.": "Every failed result now comes with a suggested action, such as pressing Connect, changing the profile or checking the SIM data plan."
   },
   "zh": {
     "Mod VPN": "VPN 模式",
@@ -2393,7 +2396,10 @@
     "Semuanya berfungsi.": "一切正常。",
     "VLESS berfungsi tetapi peranti ini tidak melaluinya. Semak mod VLESS atau tetapan peranti.": "VLESS 正常，但本设备没有使用它。请检查 VLESS 模式或设备设置。",
     "Sambung peranti ke WiFi modem ini dan matikan VPN lain.": "请将设备连接到此调制解调器的 WiFi 并关闭其他 VPN。",
-    "Kesimpulan": "结论"
+    "Kesimpulan": "结论",
+    "Baharu: Uji Sambungan beri kesimpulan dan cadangan tindakan": "新功能：连接测试给出结论和建议操作",
+    "Dari mana internet saya? kini memberi kesimpulan yang jelas: internet melalui VLESS, melalui data SIM, VLESS tidak aktif, node bermasalah, atau SIM tiada internet.": "“我的网络来自哪里？”现在会给出清晰结论：经由 VLESS、经由 SIM 数据、VLESS 未启用、节点有问题，或 SIM 无网络。",
+    "Setiap keputusan gagal kini disertakan cadangan tindakan, contohnya tekan Sambung, tukar profil atau semak pakej data SIM.": "每个失败结果现在都附有建议操作，例如点击连接、更换配置或检查 SIM 流量套餐。"
   },
   "ta": {
     "Mod VPN": "VPN முறை",
@@ -2990,6 +2996,9 @@
     "Semuanya berfungsi.": "எல்லாம் வேலை செய்கிறது.",
     "VLESS berfungsi tetapi peranti ini tidak melaluinya. Semak mod VLESS atau tetapan peranti.": "VLESS வேலை செய்கிறது ஆனால் இந்தச் சாதனம் அதைப் பயன்படுத்தவில்லை. VLESS பயன்முறை அல்லது சாதன அமைப்புகளைச் சரிபார்க்கவும்.",
     "Sambung peranti ke WiFi modem ini dan matikan VPN lain.": "சாதனத்தை இந்த மோடமின் WiFi உடன் இணைத்து மற்ற VPN ஐ அணைக்கவும்.",
-    "Kesimpulan": "முடிவு"
+    "Kesimpulan": "முடிவு",
+    "Baharu: Uji Sambungan beri kesimpulan dan cadangan tindakan": "புதியது: இணைப்புச் சோதனை முடிவையும் பரிந்துரைகளையும் தருகிறது",
+    "Dari mana internet saya? kini memberi kesimpulan yang jelas: internet melalui VLESS, melalui data SIM, VLESS tidak aktif, node bermasalah, atau SIM tiada internet.": "“என் இணையம் எங்கிருந்து வருகிறது?” இப்போது தெளிவான முடிவைத் தருகிறது: VLESS வழியாக, சிம் தரவு வழியாக, VLESS செயலில் இல்லை, நோட் சிக்கல், அல்லது சிம்மில் இணையம் இல்லை.",
+    "Setiap keputusan gagal kini disertakan cadangan tindakan, contohnya tekan Sambung, tukar profil atau semak pakej data SIM.": "தோல்வியடைந்த ஒவ்வொரு முடிவிலும் இப்போது பரிந்துரை உண்டு, எ.கா. இணை அழுத்துதல், சுயவிவரத்தை மாற்றுதல், சிம் தரவுத் திட்டத்தைச் சரிபார்த்தல்."
   }
 }
