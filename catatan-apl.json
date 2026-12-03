@@ -1,11 +1,22 @@
 {
-  "title": "Pembetulan: nod VLESS dan nod SSH susah/gagal sambung (VPN Telefon)",
+  "title": "Baharu: Uji Sambungan melalui VLESS atau data SIM asal",
   "items": [
-    "Punca dijumpai: sambungan VPN Telefon ke nod (VLESS/VMess/Trojan/Shadowsocks) kadangkala cuba guna IPv6 walaupun rangkaian (data mudah alih/WiFi) tiada laluan IPv6 yang berfungsi — kini dipaksa guna IPv4 supaya sambungan ke nod sentiasa lebih stabil.",
-    "Sepadan dengan pembetulan yang sama pada modem VLESS Pro (B618-65D, AW1000, AW1000 Ultra) v1.2.13.",
+    "Baharu: pada skrin Utama ada tiga butang Uji Sambungan: Melalui VLESS, Data SIM asal dan Kedua-duanya. Ia menunjukkan kependaman, kehilangan paket, kelajuan muat turun dan IP awam.",
+    "Dengan ini anda boleh lihat sama ada masalah datang daripada node VLESS atau daripada SIM dan liputan anda. Butang yang sama ada pada panel web VLESS Pro 1.2.14.",
+    "Panel NetWrt: VLESS Pro kini boleh dibuka terus daripada menu NetWrt.",
     "Penambahbaikan dalaman. Semua fungsi lain sama."
   ],
   "history": [
+    {
+      "version": "1.0.104",
+      "date": "2026-12-03",
+      "title": "Pembetulan: nod VLESS dan nod SSH susah/gagal sambung (VPN Telefon)",
+      "items": [
+        "Punca dijumpai: sambungan VPN Telefon ke nod (VLESS/VMess/Trojan/Shadowsocks) kadangkala cuba guna IPv6 walaupun rangkaian (data mudah alih/WiFi) tiada laluan IPv6 yang berfungsi — kini dipaksa guna IPv4 supaya sambungan ke nod sentiasa lebih stabil.",
+        "Sepadan dengan pembetulan yang sama pada modem VLESS Pro (B618-65D, AW1000, AW1000 Ultra) v1.2.13.",
+        "Penambahbaikan dalaman. Semua fungsi lain sama."
+      ]
+    },
     {
       "version": "1.0.103",
       "date": "2026-12-01",

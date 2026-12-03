@@ -125,6 +125,29 @@ object Ujian {
     }
 }
 
+/** Ujian melalui VLESS dan/atau data SIM asal (dijalankan oleh modem). */
+fun ujiModem(vias: List<String>): List<Pair<Color, String>> {
+    val h = ArrayList<Pair<Color, String>>()
+    for (via in vias) {
+        val nama = Bhs.t(if (via == "vless") "Melalui VLESS" else "Data SIM asal")
+        val r = try { Modem.uji(via) } catch (e: Exception) { org.json.JSONObject() }
+        if (!r.optBoolean("ok")) {
+            val m = r.optString("msg").ifEmpty { "Tiada jawapan daripada modem" }
+            h += Wr.bad to "$nama: " + Bhs.t("Gagal") + ". " + Bhs.t(m)
+            continue
+        }
+        val ms = r.optInt("ms")
+        val (v, w) = if (ms < 150) "Sangat baik" to Wr.ok else if (ms < 400) "Sederhana sahaja" to Wr.wn else "Agak perlahan" to Wr.bad
+        h += w to "$nama: " + Bhs.t(v)
+        h += Wr.tx to Bhs.f("Kependaman: {0} ms ({1}-{2}), kehilangan {3}%", ms, r.optInt("min"), r.optInt("max"), r.optInt("loss"))
+        val k = r.optInt("kbps")
+        if (k > 0) h += Wr.tx to Bhs.f("Kelajuan muat turun: {0}", if (k >= 1024) "%.1f MB/s".format(k / 1024.0) else "$k KB/s")
+        val ip = r.optString("ip")
+        if (ip.isNotEmpty()) h += Wr.tx to Bhs.f("IP awam: {0} {1}", ip, listOf(r.optString("country"), r.optString("isp")).filter { it.isNotEmpty() }.joinToString(" · "))
+    }
+    return h
+}
+
 @Composable
 fun KadUjian() {
     val ctx = LocalContext.current
@@ -139,6 +162,16 @@ fun KadUjian() {
                 try { hasil = Ujian.jalan(ctx) } catch (e: Exception) { hasil = listOf(Wr.bad to (Bhs.t("Ralat") + ": ${e.message ?: e.javaClass.simpleName}")) }
                 jalan = false
             }.start()
+        }
+        Spacer(Modifier.height(6.dp))
+        listOf("Uji melalui VLESS" to listOf("vless"), "Uji melalui data SIM asal" to listOf("sim"), "Uji kedua-duanya" to listOf("vless", "sim")).forEach { (nama, vias) ->
+            Btn(Bhs.t(nama), utama = false, aktif = !jalan && St.status != null) {
+                jalan = true; hasil = emptyList()
+                Thread {
+                    try { hasil = ujiModem(vias) } catch (e: Exception) { hasil = listOf(Wr.bad to (Bhs.t("Ralat") + ": ${e.message ?: e.javaClass.simpleName}")) }
+                    jalan = false
+                }.start()
+            }
         }
         hasil.forEach { (w, t) ->
             Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.Top) {
