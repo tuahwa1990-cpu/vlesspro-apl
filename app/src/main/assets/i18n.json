@@ -1534,7 +1534,11 @@
     "Paparan warna-warni, nama profil jelas dan butang kuasa pelangi": "Colourful display, clear profile names and a rainbow power button",
     "Pemasang kini memasang VLESS Pro 1.2.11 untuk AW1000 dan AW1000 Ultra.": "The installer now installs VLESS Pro 1.2.11 for AW1000 and AW1000 Ultra.",
     "Baharu: kad profil berwarna-warni dan nama profil dipaparkan penuh tanpa terpotong (sehingga 2 baris dalam apl).": "New: colourful profile cards, and profile names are shown in full without being cut off (up to 2 lines in the app).",
-    "Baharu: butang sambung bergerak dengan warna pelangi bila VLESS Pro diaktifkan, dengan cincin warna berputar. Paparan panel web turut berwarna-warni.": "New: the connect button animates with rainbow colours when VLESS Pro is active, with a rotating colour ring. The web panel is colourful too."
+    "Baharu: butang sambung bergerak dengan warna pelangi bila VLESS Pro diaktifkan, dengan cincin warna berputar. Paparan panel web turut berwarna-warni.": "New: the connect button animates with rainbow colours when VLESS Pro is active, with a rotating colour ring. The web panel is colourful too.",
+    "Pembetulan: nod VLESS dan nod SSH susah/gagal sambung (VPN Telefon)": "Fix: VLESS and SSH nodes hard to connect (Phone VPN)",
+    "Punca dijumpai: sambungan VPN Telefon ke nod (VLESS/VMess/Trojan/Shadowsocks) kadangkala cuba guna IPv6 walaupun rangkaian (data mudah alih/WiFi) tiada laluan IPv6 yang berfungsi — kini dipaksa guna IPv4 supaya sambungan ke nod sentiasa lebih stabil.": "Root cause found: Phone VPN connections to nodes (VLESS/VMess/Trojan/Shadowsocks) sometimes tried to use IPv6 even when the network (mobile data/WiFi) had no working IPv6 route — now forced to use IPv4 so node connections are consistently more stable.",
+    "Sepadan dengan pembetulan yang sama pada modem VLESS Pro (B618-65D, AW1000, AW1000 Ultra) v1.2.13.": "Matches the same fix applied to the VLESS Pro modem (B618-65D, AW1000, AW1000 Ultra) v1.2.13.",
+    "Penambahbaikan dalaman. Semua fungsi lain sama.": "Internal improvements. All other functions unchanged."
   },
   "zh": {
     "Mod VPN": "VPN 模式",
