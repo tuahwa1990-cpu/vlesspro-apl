@@ -141,14 +141,17 @@ fun ipSaya(ctx: Context): String {
 fun ujiModem(ctx: Context, vias: List<String>, cepat: Boolean = false, sumber: Boolean = false): List<Pair<Color, String>> {
     val h = ArrayList<Pair<Color, String>>()
     val ips = HashMap<String, String>()
+    val res = HashMap<String, org.json.JSONObject>()
     for (via in vias) {
         val nama = Bhs.t(if (via == "vless") "Melalui VLESS" else "Data SIM asal")
         val r = try { Modem.uji(via, cepat) } catch (e: Exception) { org.json.JSONObject() }
+        res[via] = r
         if (r.optBoolean("ok")) ips[via] = r.optString("ip")
         if (cepat) continue
         if (!r.optBoolean("ok")) {
             val m = r.optString("msg").ifEmpty { "Tiada jawapan daripada modem" }
             h += Wr.bad to "$nama: " + Bhs.t("Gagal") + ". " + Bhs.t(m)
+            if (r.has("kod")) h += Wr.tx to Bhs.t(if (r.optString("kod") == "off") "Tekan Sambung pada skrin Utama, kemudian uji semula." else if (via == "vless") "Node atau profil mungkin rosak. Cuba tukar profil lain." else "Semak liputan atau pakej data SIM.")
             continue
         }
         val ms = r.optInt("ms")
@@ -160,18 +163,28 @@ fun ujiModem(ctx: Context, vias: List<String>, cepat: Boolean = false, sumber: B
         val ip = r.optString("ip")
         if (ip.isNotEmpty()) h += Wr.tx to Bhs.f("IP awam: {0} {1}", ip, listOf(r.optString("country"), r.optString("isp")).filter { it.isNotEmpty() }.joinToString(" · "))
     }
-    if (sumber) {
+    if (sumber && vias.size >= 2) {
         val v = ips["vless"].orEmpty()
         val m = ips["sim"].orEmpty()
-        val me = ipSaya(ctx)
-        h += if (me.isEmpty()) Wr.wn to Bhs.t("Tidak dapat menyemak IP peranti ini.")
-        else if (v.isNotEmpty() && v == m) Wr.wn to Bhs.t("IP VLESS dan SIM sama, tidak dapat dibezakan.")
-        else if (v.isNotEmpty() && me == v) Wr.ok to Bhs.t("Internet peranti ini melalui node VLESS.")
-        else if (m.isNotEmpty() && me == m) Wr.wn to Bhs.t("Internet peranti ini melalui data SIM asal, bukan VLESS.")
-        else Wr.bad to Bhs.t("IP peranti ini tidak sepadan dengan VLESS atau SIM modem. Mungkin guna WiFi atau VPN lain.")
-        h += Wr.tx to Bhs.f("IP melalui VLESS: {0}", v.ifEmpty { "-" })
-        h += Wr.tx to Bhs.f("IP melalui data SIM: {0}", m.ifEmpty { "-" })
-        h += Wr.tx to Bhs.f("IP peranti ini: {0}", me.ifEmpty { "-" })
+        val vOk = res["vless"]?.optBoolean("ok") == true
+        val mOk = res["sim"]?.optBoolean("ok") == true
+        val vOff = res["vless"]?.optString("kod") == "off"
+        val me = if (vOk && mOk) ipSaya(ctx) else ""
+        val k: Triple<Color, String, String> =
+            if (!vOk && !mOk) Triple(Wr.bad, "Tiada internet melalui VLESS dan SIM.", "Semak SIM, pakej data dan liputan isyarat.")
+            else if (!vOk && vOff) Triple(Wr.wn, "SIM berfungsi, VLESS tidak aktif.", "Tekan Sambung pada skrin Utama, kemudian uji semula.")
+            else if (!vOk) Triple(Wr.wn, "SIM berfungsi, tetapi VLESS aktif tanpa internet.", "Node atau profil mungkin rosak. Cuba tukar profil lain.")
+            else if (!mOk) Triple(Wr.wn, "VLESS berfungsi, tetapi data SIM tiada jawapan.", "Semak liputan atau pakej data SIM. Jika modem memang disekat keluar terus, ini normal.")
+            else if (me.isEmpty()) Triple(Wr.wn, "VLESS dan SIM berfungsi. Sumber internet peranti ini tidak dapat dipastikan.", "Peranti tidak dapat menyemak IP sendiri. Cuba lagi.")
+            else if (v.isNotEmpty() && v == m) Triple(Wr.wn, "IP VLESS dan SIM sama, tidak dapat dibezakan.", "Mungkin mod TUN. VLESS dan SIM kedua-duanya berfungsi.")
+            else if (me == v) Triple(Wr.ok, "Internet peranti ini melalui node VLESS.", "Semuanya berfungsi.")
+            else if (me == m) Triple(Wr.wn, "Internet peranti ini melalui data SIM asal, bukan VLESS.", "VLESS berfungsi tetapi peranti ini tidak melaluinya. Semak mod VLESS atau tetapan peranti.")
+            else Triple(Wr.wn, "IP peranti ini tidak sepadan dengan VLESS atau SIM modem. Mungkin guna WiFi atau VPN lain.", "Sambung peranti ke WiFi modem ini dan matikan VPN lain.")
+        val top = listOf(k.first to (Bhs.t("Kesimpulan") + ": " + Bhs.t(k.second)), Wr.tx to Bhs.t(k.third),
+            Wr.tx to Bhs.f("IP melalui VLESS: {0}", v.ifEmpty { "-" }),
+            Wr.tx to Bhs.f("IP melalui data SIM: {0}", m.ifEmpty { "-" }),
+            Wr.tx to Bhs.f("IP peranti ini: {0}", me.ifEmpty { "-" }))
+        h.addAll(0, top)
     }
     return h
 }
