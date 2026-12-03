@@ -98,8 +98,8 @@ object Modem {
     fun status() = obj("/api/status")
     fun ipInfo() = obj("/api/ip")
     /** Ujian sambungan: via = "vless" (melalui terowong) atau "sim" (data SIM asal, tanpa terowong). */
-    fun uji(via: String): JSONObject {
-        val (_, s) = req("/api/uji?via=$via", null, 45000)
+    fun uji(via: String, cepat: Boolean = false): JSONObject {
+        val (_, s) = req("/api/uji?via=$via" + if (cepat) "&cepat=1" else "", null, 45000)
         return try { JSONObject(s) } catch (_: Exception) { JSONObject() }
     }
     fun graphs() = obj("/api/graphs")

@@ -1,12 +1,21 @@
 {
-  "title": "Baharu: Uji Sambungan melalui VLESS atau data SIM asal",
+  "title": "Baharu: Uji Sambungan tunjuk internet melalui VLESS atau data SIM",
   "items": [
-    "Baharu: pada skrin Utama ada tiga butang Uji Sambungan: Melalui VLESS, Data SIM asal dan Kedua-duanya. Ia menunjukkan kependaman, kehilangan paket, kelajuan muat turun dan IP awam.",
-    "Dengan ini anda boleh lihat sama ada masalah datang daripada node VLESS atau daripada SIM dan liputan anda. Butang yang sama ada pada panel web VLESS Pro 1.2.14.",
-    "Panel NetWrt: VLESS Pro kini boleh dibuka terus daripada menu NetWrt.",
+    "Baharu: pada skrin Utama ada butang Uji Sambungan: Melalui VLESS, Data SIM asal, Kedua-duanya dan Dari mana internet saya?. Ia menunjukkan kependaman, kehilangan paket, kelajuan muat turun dan IP awam.",
+    "Butang Dari mana internet saya? membandingkan IP peranti anda dengan IP melalui VLESS dan IP melalui data SIM, supaya anda tahu internet sedang melalui node VLESS atau data SIM asal. Butang yang sama ada pada panel web VLESS Pro 1.2.15.",
     "Penambahbaikan dalaman. Semua fungsi lain sama."
   ],
   "history": [
+    {
+      "version": "1.0.106",
+      "date": "2026-12-04",
+      "title": "Baharu: Uji Sambungan melalui VLESS atau data SIM asal",
+      "items": [
+        "Baharu: pada skrin Utama ada tiga butang Uji Sambungan: Melalui VLESS, Data SIM asal dan Kedua-duanya. Ia menunjukkan kependaman, kehilangan paket, kelajuan muat turun dan IP awam.",
+        "Panel NetWrt: VLESS Pro kini boleh dibuka terus daripada menu NetWrt.",
+        "Penambahbaikan dalaman. Semua fungsi lain sama."
+      ]
+    },
     {
       "version": "1.0.104",
       "date": "2026-12-03",

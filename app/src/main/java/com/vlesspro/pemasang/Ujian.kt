@@ -125,12 +125,27 @@ object Ujian {
     }
 }
 
-/** Ujian melalui VLESS dan/atau data SIM asal (dijalankan oleh modem). */
-fun ujiModem(vias: List<String>): List<Pair<Color, String>> {
+/** IP awam peranti ini (melalui WiFi modem jika ada). Kosong jika gagal. */
+fun ipSaya(ctx: Context): String {
+    val n = Rangkaian.wifi(ctx)
+    return try {
+        val u = URL("https://api.ipify.org")
+        val c = (if (n != null) n.openConnection(u) else u.openConnection()) as HttpURLConnection
+        c.connectTimeout = 6000
+        c.readTimeout = 6000
+        c.inputStream.bufferedReader().use { it.readText() }.trim()
+    } catch (_: Exception) { "" }
+}
+
+/** Ujian melalui VLESS dan/atau data SIM asal (dijalankan oleh modem). cepat = IP sahaja. sumber = tentukan dari mana internet peranti ini. */
+fun ujiModem(ctx: Context, vias: List<String>, cepat: Boolean = false, sumber: Boolean = false): List<Pair<Color, String>> {
     val h = ArrayList<Pair<Color, String>>()
+    val ips = HashMap<String, String>()
     for (via in vias) {
         val nama = Bhs.t(if (via == "vless") "Melalui VLESS" else "Data SIM asal")
-        val r = try { Modem.uji(via) } catch (e: Exception) { org.json.JSONObject() }
+        val r = try { Modem.uji(via, cepat) } catch (e: Exception) { org.json.JSONObject() }
+        if (r.optBoolean("ok")) ips[via] = r.optString("ip")
+        if (cepat) continue
         if (!r.optBoolean("ok")) {
             val m = r.optString("msg").ifEmpty { "Tiada jawapan daripada modem" }
             h += Wr.bad to "$nama: " + Bhs.t("Gagal") + ". " + Bhs.t(m)
@@ -145,8 +160,23 @@ fun ujiModem(vias: List<String>): List<Pair<Color, String>> {
         val ip = r.optString("ip")
         if (ip.isNotEmpty()) h += Wr.tx to Bhs.f("IP awam: {0} {1}", ip, listOf(r.optString("country"), r.optString("isp")).filter { it.isNotEmpty() }.joinToString(" · "))
     }
+    if (sumber) {
+        val v = ips["vless"].orEmpty()
+        val m = ips["sim"].orEmpty()
+        val me = ipSaya(ctx)
+        h += if (me.isEmpty()) Wr.wn to Bhs.t("Tidak dapat menyemak IP peranti ini.")
+        else if (v.isNotEmpty() && v == m) Wr.wn to Bhs.t("IP VLESS dan SIM sama, tidak dapat dibezakan.")
+        else if (v.isNotEmpty() && me == v) Wr.ok to Bhs.t("Internet peranti ini melalui node VLESS.")
+        else if (m.isNotEmpty() && me == m) Wr.wn to Bhs.t("Internet peranti ini melalui data SIM asal, bukan VLESS.")
+        else Wr.bad to Bhs.t("IP peranti ini tidak sepadan dengan VLESS atau SIM modem. Mungkin guna WiFi atau VPN lain.")
+        h += Wr.tx to Bhs.f("IP melalui VLESS: {0}", v.ifEmpty { "-" })
+        h += Wr.tx to Bhs.f("IP melalui data SIM: {0}", m.ifEmpty { "-" })
+        h += Wr.tx to Bhs.f("IP peranti ini: {0}", me.ifEmpty { "-" })
+    }
     return h
 }
+
+private data class PilUji(val nama: String, val vias: List<String>, val cepat: Boolean, val sumber: Boolean)
 
 @Composable
 fun KadUjian() {
@@ -164,11 +194,12 @@ fun KadUjian() {
             }.start()
         }
         Spacer(Modifier.height(6.dp))
-        listOf("Uji melalui VLESS" to listOf("vless"), "Uji melalui data SIM asal" to listOf("sim"), "Uji kedua-duanya" to listOf("vless", "sim")).forEach { (nama, vias) ->
-            Btn(Bhs.t(nama), utama = false, aktif = !jalan && St.status != null) {
+        listOf(PilUji("Uji melalui VLESS", listOf("vless"), false, false), PilUji("Uji melalui data SIM asal", listOf("sim"), false, false),
+            PilUji("Uji kedua-duanya", listOf("vless", "sim"), false, true), PilUji("Dari mana internet saya?", listOf("vless", "sim"), true, true)).forEach { p ->
+            Btn(Bhs.t(p.nama), utama = false, aktif = !jalan && St.status != null) {
                 jalan = true; hasil = emptyList()
                 Thread {
-                    try { hasil = ujiModem(vias) } catch (e: Exception) { hasil = listOf(Wr.bad to (Bhs.t("Ralat") + ": ${e.message ?: e.javaClass.simpleName}")) }
+                    try { hasil = ujiModem(ctx, p.vias, p.cepat, p.sumber) } catch (e: Exception) { hasil = listOf(Wr.bad to (Bhs.t("Ralat") + ": ${e.message ?: e.javaClass.simpleName}")) }
                     jalan = false
                 }.start()
             }

@@ -1558,7 +1558,19 @@
     "Baharu: Uji Sambungan melalui VLESS atau data SIM asal": "New: Test connection via VLESS or original SIM data",
     "Baharu: pada skrin Utama ada tiga butang Uji Sambungan: Melalui VLESS, Data SIM asal dan Kedua-duanya. Ia menunjukkan kependaman, kehilangan paket, kelajuan muat turun dan IP awam.": "New: the Home screen has three Test Connection buttons: Via VLESS, Original SIM data and Both. They show latency, packet loss, download speed and public IP.",
     "Dengan ini anda boleh lihat sama ada masalah datang daripada node VLESS atau daripada SIM dan liputan anda. Butang yang sama ada pada panel web VLESS Pro 1.2.14.": "This lets you see whether a problem comes from the VLESS node or from your SIM and coverage. The same buttons are in the VLESS Pro web panel 1.2.14.",
-    "Panel NetWrt: VLESS Pro kini boleh dibuka terus daripada menu NetWrt.": "NetWrt panel: VLESS Pro can now be opened straight from the NetWrt menu."
+    "Panel NetWrt: VLESS Pro kini boleh dibuka terus daripada menu NetWrt.": "NetWrt panel: VLESS Pro can now be opened straight from the NetWrt menu.",
+    "Dari mana internet saya?": "Where is my internet coming from?",
+    "Tidak dapat menyemak IP peranti ini.": "Could not check this device's IP.",
+    "IP VLESS dan SIM sama, tidak dapat dibezakan.": "The VLESS and SIM IPs are the same, so they cannot be told apart.",
+    "Internet peranti ini melalui node VLESS.": "This device's internet goes through the VLESS node.",
+    "Internet peranti ini melalui data SIM asal, bukan VLESS.": "This device's internet goes through the original SIM data, not VLESS.",
+    "IP peranti ini tidak sepadan dengan VLESS atau SIM modem. Mungkin guna WiFi atau VPN lain.": "This device's IP matches neither VLESS nor the modem SIM. It may be using other WiFi or another VPN.",
+    "IP melalui VLESS: {0}": "IP via VLESS: {0}",
+    "IP melalui data SIM: {0}": "IP via SIM data: {0}",
+    "IP peranti ini: {0}": "This device's IP: {0}",
+    "Baharu: Uji Sambungan tunjuk internet melalui VLESS atau data SIM": "New: Test Connection shows whether the internet goes through VLESS or SIM data",
+    "Baharu: pada skrin Utama ada butang Uji Sambungan: Melalui VLESS, Data SIM asal, Kedua-duanya dan Dari mana internet saya?. Ia menunjukkan kependaman, kehilangan paket, kelajuan muat turun dan IP awam.": "New: the Home screen has Test Connection buttons: Via VLESS, Original SIM data, Both and Where is my internet coming from?. They show latency, packet loss, download speed and public IP.",
+    "Butang Dari mana internet saya? membandingkan IP peranti anda dengan IP melalui VLESS dan IP melalui data SIM, supaya anda tahu internet sedang melalui node VLESS atau data SIM asal. Butang yang sama ada pada panel web VLESS Pro 1.2.15.": "Where is my internet coming from? compares this device's IP with the IP via VLESS and the IP via SIM data, so you know whether the internet goes through the VLESS node or the original SIM data. The same buttons are in the VLESS Pro web panel 1.2.15."
   },
   "zh": {
     "Mod VPN": "VPN 模式",
@@ -2340,7 +2352,16 @@
     "Tiada jawapan melalui VLESS. Node mungkin tidak berfungsi.": "通过 VLESS 无响应。节点可能已失效。",
     "Tiada jawapan melalui data SIM. Semak liputan atau kuota.": "通过 SIM 数据无响应。请检查信号或流量。",
     "Ujian lain sedang berjalan": "另一项测试正在运行",
-    "Tiada jawapan daripada modem": "调制解调器无响应"
+    "Tiada jawapan daripada modem": "调制解调器无响应",
+    "Dari mana internet saya?": "我的网络来自哪里？",
+    "Tidak dapat menyemak IP peranti ini.": "无法检查此设备的 IP。",
+    "IP VLESS dan SIM sama, tidak dapat dibezakan.": "VLESS 与 SIM 的 IP 相同，无法区分。",
+    "Internet peranti ini melalui node VLESS.": "此设备的网络经过 VLESS 节点。",
+    "Internet peranti ini melalui data SIM asal, bukan VLESS.": "此设备的网络使用原始 SIM 数据，而非 VLESS。",
+    "IP peranti ini tidak sepadan dengan VLESS atau SIM modem. Mungkin guna WiFi atau VPN lain.": "此设备的 IP 与 VLESS 和调制解调器 SIM 都不符。可能使用了其他 WiFi 或 VPN。",
+    "IP melalui VLESS: {0}": "VLESS 的 IP：{0}",
+    "IP melalui data SIM: {0}": "SIM 数据的 IP：{0}",
+    "IP peranti ini: {0}": "此设备的 IP：{0}"
   },
   "ta": {
     "Mod VPN": "VPN முறை",
@@ -2912,6 +2933,15 @@
     "Tiada jawapan melalui VLESS. Node mungkin tidak berfungsi.": "VLESS வழியாக பதில் இல்லை. நோடு செயலிழந்திருக்கலாம்.",
     "Tiada jawapan melalui data SIM. Semak liputan atau kuota.": "SIM தரவு வழியாக பதில் இல்லை. சிக்னல் அல்லது ஒதுக்கீட்டைச் சரிபார்க்கவும்.",
     "Ujian lain sedang berjalan": "மற்றொரு சோதனை நடக்கிறது",
-    "Tiada jawapan daripada modem": "மோடமிடமிருந்து பதில் இல்லை"
+    "Tiada jawapan daripada modem": "மோடமிடமிருந்து பதில் இல்லை",
+    "Dari mana internet saya?": "என் இணையம் எங்கிருந்து வருகிறது?",
+    "Tidak dapat menyemak IP peranti ini.": "இந்தச் சாதனத்தின் IP-ஐச் சரிபார்க்க முடியவில்லை.",
+    "IP VLESS dan SIM sama, tidak dapat dibezakan.": "VLESS மற்றும் SIM IP ஒன்றே, வேறுபடுத்த முடியாது.",
+    "Internet peranti ini melalui node VLESS.": "இந்தச் சாதனத்தின் இணையம் VLESS நோடு வழியாகச் செல்கிறது.",
+    "Internet peranti ini melalui data SIM asal, bukan VLESS.": "இந்தச் சாதனத்தின் இணையம் அசல் SIM தரவு வழியாகச் செல்கிறது, VLESS அல்ல.",
+    "IP peranti ini tidak sepadan dengan VLESS atau SIM modem. Mungkin guna WiFi atau VPN lain.": "இந்தச் சாதன IP, VLESS அல்லது மோடம் SIM-உடன் பொருந்தவில்லை. வேறு WiFi அல்லது VPN பயன்படுத்தலாம்.",
+    "IP melalui VLESS: {0}": "VLESS வழி IP: {0}",
+    "IP melalui data SIM: {0}": "SIM தரவு வழி IP: {0}",
+    "IP peranti ini: {0}": "இச்சாதன IP: {0}"
   }
 }
