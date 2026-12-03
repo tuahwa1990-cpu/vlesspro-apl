@@ -1,12 +1,22 @@
 {
-  "title": "Paparan warna-warni, nama profil jelas dan butang kuasa pelangi",
+  "title": "Pembetulan: nod VLESS dan nod SSH susah/gagal sambung (VPN Telefon)",
   "items": [
-    "Pemasang kini memasang VLESS Pro 1.2.11 untuk AW1000 dan AW1000 Ultra.",
-    "Baharu: kad profil berwarna-warni dan nama profil dipaparkan penuh tanpa terpotong (sehingga 2 baris dalam apl).",
-    "Baharu: butang sambung bergerak dengan warna pelangi bila VLESS Pro diaktifkan, dengan cincin warna berputar. Paparan panel web turut berwarna-warni.",
-    "Penambahbaikan dalaman. Semua fungsi sama."
+    "Punca dijumpai: sambungan VPN Telefon ke nod (VLESS/VMess/Trojan/Shadowsocks) kadangkala cuba guna IPv6 walaupun rangkaian (data mudah alih/WiFi) tiada laluan IPv6 yang berfungsi — kini dipaksa guna IPv4 supaya sambungan ke nod sentiasa lebih stabil.",
+    "Sepadan dengan pembetulan yang sama pada modem VLESS Pro (B618-65D, AW1000, AW1000 Ultra) v1.2.13.",
+    "Penambahbaikan dalaman. Semua fungsi lain sama."
   ],
   "history": [
+    {
+      "version": "1.0.103",
+      "date": "2026-12-01",
+      "title": "Paparan warna-warni, nama profil jelas dan butang kuasa pelangi",
+      "items": [
+        "Pemasang kini memasang VLESS Pro 1.2.11 untuk AW1000 dan AW1000 Ultra.",
+        "Baharu: kad profil berwarna-warni dan nama profil dipaparkan penuh tanpa terpotong (sehingga 2 baris dalam apl).",
+        "Baharu: butang sambung bergerak dengan warna pelangi bila VLESS Pro diaktifkan, dengan cincin warna berputar. Paparan panel web turut berwarna-warni.",
+        "Penambahbaikan dalaman. Semua fungsi sama."
+      ]
+    },
     {
       "version": "1.0.102",
       "date": "2026-11-30",

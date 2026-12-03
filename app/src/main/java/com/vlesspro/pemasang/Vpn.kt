@@ -292,6 +292,18 @@ object VlessPautan {
         }
     }
 
+    /** domainStrategy "UseIPv4": paksa Xray selesaikan & sambung ke hos nod guna IPv4 sahaja.
+     *  Sesetengah rangkaian (mobile/WiFi) beri alamat IPv6 (AAAA) sah untuk hos nod tetapi tiada
+     *  laluan IPv6 yang benar-benar berfungsi — percubaan sambung IPv6 gagal/tersekat tanpa jatuh
+     *  balik baik ke IPv4, menyebabkan nod nampak "susah sambung" walaupun IPv4 berfungsi penuh.
+     *  Sama punca & pembetulan seperti pada modem VLESS Pro (backend) v1.2.13. */
+    private fun JSONObject.paksaIPv4(): JSONObject {
+        val ss = optJSONObject("streamSettings") ?: JSONObject().also { put("streamSettings", it) }
+        val sock = ss.optJSONObject("sockopt") ?: JSONObject().also { ss.put("sockopt", it) }
+        sock.put("domainStrategy", "UseIPv4")
+        return this
+    }
+
     fun konfig(h: Hasil, portSocks: Int, ctx: Context? = null): String {
         val ssh = h.ssh != null
         val dnsTersuai = ctx?.let { VpnTetapan.dns(it) }.orEmpty().split(",").map { it.trim() }.filter { it.isNotEmpty() }
@@ -299,7 +311,8 @@ object VlessPautan {
             if (dnsTersuai.isNotEmpty()) dnsTersuai.forEach { put(if (ssh) "tcp://$it" else it) }
             else if (ssh) { put("tcp://1.1.1.1"); put("tcp://8.8.8.8") } else { put("1.1.1.1"); put("8.8.8.8") }
         })
-        val keluar = JSONArray().put(h.outbound).put(JSONObject().put("tag", "direct").put("protocol", "freedom"))
+        val keluar = JSONArray().put(h.outbound.paksaIPv4())
+            .put(JSONObject().put("tag", "direct").put("protocol", "freedom").paksaIPv4())
         val j = JSONObject()
             .put("log", JSONObject().put("loglevel", "warning"))
             .put("dns", dns)
