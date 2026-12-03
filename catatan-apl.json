@@ -1,11 +1,22 @@
 {
-  "title": "Baharu: Uji Sambungan beri kesimpulan dan cadangan tindakan",
+  "title": "Baharu: sambungan ke nod lebih stabil dan laju",
   "items": [
-    "Dari mana internet saya? kini memberi kesimpulan yang jelas: internet melalui VLESS, melalui data SIM, VLESS tidak aktif, node bermasalah, atau SIM tiada internet.",
-    "Setiap keputusan gagal kini disertakan cadangan tindakan, contohnya tekan Sambung, tukar profil atau semak pakej data SIM.",
+    "Baharu: pilihan Mux / XUDP dan TCP Fast Open dalam Tetapan modem, serta Mux / XUDP dalam Tetapan VPN Telefon.",
+    "VPN Telefon: keepalive TCP mengelakkan sambungan senyap ke nod diputuskan oleh rangkaian.",
+    "Untuk modem dengan VLESS Pro 1.2.18: BBR, MTU probing, cache IP nod dan penukaran nod lebih pantas dalam kumpulan.",
     "Penambahbaikan dalaman. Semua fungsi lain sama."
   ],
   "history": [
+    {
+      "version": "1.0.108 – 1.0.109",
+      "date": "2026-12-04",
+      "title": "Baharu: Uji Sambungan beri kesimpulan dan cadangan tindakan",
+      "items": [
+        "Dari mana internet saya? kini memberi kesimpulan yang jelas: internet melalui VLESS, melalui data SIM, VLESS tidak aktif, node bermasalah, atau SIM tiada internet.",
+        "Setiap keputusan gagal kini disertakan cadangan tindakan, contohnya tekan Sambung, tukar profil atau semak pakej data SIM.",
+        "Penambahbaikan dalaman. Semua fungsi lain sama."
+      ]
+    },
     {
       "title": "Baharu: Uji Sambungan tunjuk internet melalui VLESS atau data SIM",
       "items": [

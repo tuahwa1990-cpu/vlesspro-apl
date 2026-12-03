@@ -301,7 +301,18 @@ object VlessPautan {
         val ss = optJSONObject("streamSettings") ?: JSONObject().also { put("streamSettings", it) }
         val sock = ss.optJSONObject("sockopt") ?: JSONObject().also { ss.put("sockopt", it) }
         sock.put("domainStrategy", "UseIPv4")
+        // Keepalive TCP: elak sambungan senyap ke nod diputuskan NAT telco (rasa "putus sendiri").
+        sock.put("tcpKeepAliveIdle", 30).put("tcpKeepAliveInterval", 15)
         return this
+    }
+
+    /** Mux/XUDP (pilihan pengguna): hanya untuk VLESS/VMess/Trojan tanpa flow XTLS-Vision dan bukan xhttp. */
+    private fun muxBoleh(h: Hasil): Boolean {
+        if (h.ssh != null || h.rangkaian.equals("xhttp", true)) return false
+        val proto = h.outbound.optString("protocol")
+        if (proto !in setOf("vless", "vmess", "trojan")) return false
+        val u = h.outbound.optJSONObject("settings")?.optJSONArray("vnext")?.optJSONObject(0)?.optJSONArray("users")?.optJSONObject(0)
+        return u?.optString("flow").isNullOrEmpty()
     }
 
     fun konfig(h: Hasil, portSocks: Int, ctx: Context? = null): String {
@@ -311,7 +322,10 @@ object VlessPautan {
             if (dnsTersuai.isNotEmpty()) dnsTersuai.forEach { put(if (ssh) "tcp://$it" else it) }
             else if (ssh) { put("tcp://1.1.1.1"); put("tcp://8.8.8.8") } else { put("1.1.1.1"); put("8.8.8.8") }
         })
-        val keluar = JSONArray().put(h.outbound.paksaIPv4())
+        val utama = JSONObject(h.outbound.toString()).paksaIPv4()
+        if (ctx != null && VpnTetapan.mux(ctx) && muxBoleh(h))
+            utama.put("mux", JSONObject().put("enabled", true).put("concurrency", 8).put("xudpConcurrency", 16).put("xudpProxyUDP443", "reject"))
+        val keluar = JSONArray().put(utama)
             .put(JSONObject().put("tag", "direct").put("protocol", "freedom").paksaIPv4())
         val j = JSONObject()
             .put("log", JSONObject().put("loglevel", "warning"))

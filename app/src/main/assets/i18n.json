@@ -1589,7 +1589,19 @@
     "Kesimpulan": "Summary",
     "Baharu: Uji Sambungan beri kesimpulan dan cadangan tindakan": "New: Test Connection gives a conclusion and suggested actions",
     "Dari mana internet saya? kini memberi kesimpulan yang jelas: internet melalui VLESS, melalui data SIM, VLESS tidak aktif, node bermasalah, atau SIM tiada internet.": "Where is my internet coming from? now gives a clear conclusion: internet through VLESS, through SIM data, VLESS inactive, a faulty node, or a SIM with no internet.",
-    "Setiap keputusan gagal kini disertakan cadangan tindakan, contohnya tekan Sambung, tukar profil atau semak pakej data SIM.": "Every failed result now comes with a suggested action, such as pressing Connect, changing the profile or checking the SIM data plan."
+    "Setiap keputusan gagal kini disertakan cadangan tindakan, contohnya tekan Sambung, tukar profil atau semak pakej data SIM.": "Every failed result now comes with a suggested action, such as pressing Connect, changing the profile or checking the SIM data plan.",
+    "Mux / XUDP": "Mux / XUDP",
+    "TCP Fast Open": "TCP Fast Open",
+    "Gabung banyak sambungan dalam satu terowong ke nod: kurang jabat tangan, UDP permainan lebih stabil. Tidak untuk nod XTLS-Vision. Matikan jika muat turun besar jadi perlahan.": "Combine many connections into one tunnel to the node: fewer handshakes, more stable game UDP. Not for XTLS-Vision nodes. Turn off if large downloads become slow.",
+    "Sambungan ke nod bermula lebih cepat. Nod mesti menyokongnya.": "Connections to the node start faster. The node must support it.",
+    "Tidak disokong kernel modem ini.": "Not supported by this modem's kernel.",
+    "Keepalive, MTU probing dan cache IP nod sentiasa aktif.": "Keepalive, MTU probing and node IP cache are always on.",
+    "BBR aktif.": "BBR active.",
+    "BBR tidak disokong kernel modem ini.": "BBR not supported by this modem's kernel.",
+    "Baharu: sambungan ke nod lebih stabil dan laju": "New: more stable and faster connections to nodes",
+    "Baharu: pilihan Mux / XUDP dan TCP Fast Open dalam Tetapan modem, serta Mux / XUDP dalam Tetapan VPN Telefon.": "New: Mux / XUDP and TCP Fast Open options in modem Settings, and Mux / XUDP in Phone VPN Settings.",
+    "VPN Telefon: keepalive TCP mengelakkan sambungan senyap ke nod diputuskan oleh rangkaian.": "Phone VPN: TCP keepalive prevents idle connections to the node from being cut by the network.",
+    "Untuk modem dengan VLESS Pro 1.2.18: BBR, MTU probing, cache IP nod dan penukaran nod lebih pantas dalam kumpulan.": "For modems with VLESS Pro 1.2.18: BBR, MTU probing, node IP cache and faster node switching in groups."
   },
   "zh": {
     "Mod VPN": "VPN 模式",
@@ -2399,7 +2411,19 @@
     "Kesimpulan": "结论",
     "Baharu: Uji Sambungan beri kesimpulan dan cadangan tindakan": "新功能：连接测试给出结论和建议操作",
     "Dari mana internet saya? kini memberi kesimpulan yang jelas: internet melalui VLESS, melalui data SIM, VLESS tidak aktif, node bermasalah, atau SIM tiada internet.": "“我的网络来自哪里？”现在会给出清晰结论：经由 VLESS、经由 SIM 数据、VLESS 未启用、节点有问题，或 SIM 无网络。",
-    "Setiap keputusan gagal kini disertakan cadangan tindakan, contohnya tekan Sambung, tukar profil atau semak pakej data SIM.": "每个失败结果现在都附有建议操作，例如点击连接、更换配置或检查 SIM 流量套餐。"
+    "Setiap keputusan gagal kini disertakan cadangan tindakan, contohnya tekan Sambung, tukar profil atau semak pakej data SIM.": "每个失败结果现在都附有建议操作，例如点击连接、更换配置或检查 SIM 流量套餐。",
+    "Mux / XUDP": "Mux / XUDP",
+    "TCP Fast Open": "TCP Fast Open",
+    "Gabung banyak sambungan dalam satu terowong ke nod: kurang jabat tangan, UDP permainan lebih stabil. Tidak untuk nod XTLS-Vision. Matikan jika muat turun besar jadi perlahan.": "将多个连接合并为一条到节点的隧道：握手更少，游戏 UDP 更稳定。不适用于 XTLS-Vision 节点。如果大文件下载变慢请关闭。",
+    "Sambungan ke nod bermula lebih cepat. Nod mesti menyokongnya.": "到节点的连接建立更快。节点必须支持此功能。",
+    "Tidak disokong kernel modem ini.": "此调制解调器的内核不支持。",
+    "Keepalive, MTU probing dan cache IP nod sentiasa aktif.": "Keepalive、MTU 探测和节点 IP 缓存始终启用。",
+    "BBR aktif.": "BBR 已启用。",
+    "BBR tidak disokong kernel modem ini.": "此调制解调器的内核不支持 BBR。",
+    "Baharu: sambungan ke nod lebih stabil dan laju": "新功能：与节点的连接更稳定、更快",
+    "Baharu: pilihan Mux / XUDP dan TCP Fast Open dalam Tetapan modem, serta Mux / XUDP dalam Tetapan VPN Telefon.": "新功能：调制解调器设置中新增 Mux / XUDP 和 TCP Fast Open 选项，手机 VPN 设置中新增 Mux / XUDP。",
+    "VPN Telefon: keepalive TCP mengelakkan sambungan senyap ke nod diputuskan oleh rangkaian.": "手机 VPN：TCP keepalive 防止到节点的空闲连接被网络断开。",
+    "Untuk modem dengan VLESS Pro 1.2.18: BBR, MTU probing, cache IP nod dan penukaran nod lebih pantas dalam kumpulan.": "适用于 VLESS Pro 1.2.18 的调制解调器：BBR、MTU 探测、节点 IP 缓存以及组内更快的节点切换。"
   },
   "ta": {
     "Mod VPN": "VPN முறை",
@@ -2999,6 +3023,18 @@
     "Kesimpulan": "முடிவு",
     "Baharu: Uji Sambungan beri kesimpulan dan cadangan tindakan": "புதியது: இணைப்புச் சோதனை முடிவையும் பரிந்துரைகளையும் தருகிறது",
     "Dari mana internet saya? kini memberi kesimpulan yang jelas: internet melalui VLESS, melalui data SIM, VLESS tidak aktif, node bermasalah, atau SIM tiada internet.": "“என் இணையம் எங்கிருந்து வருகிறது?” இப்போது தெளிவான முடிவைத் தருகிறது: VLESS வழியாக, சிம் தரவு வழியாக, VLESS செயலில் இல்லை, நோட் சிக்கல், அல்லது சிம்மில் இணையம் இல்லை.",
-    "Setiap keputusan gagal kini disertakan cadangan tindakan, contohnya tekan Sambung, tukar profil atau semak pakej data SIM.": "தோல்வியடைந்த ஒவ்வொரு முடிவிலும் இப்போது பரிந்துரை உண்டு, எ.கா. இணை அழுத்துதல், சுயவிவரத்தை மாற்றுதல், சிம் தரவுத் திட்டத்தைச் சரிபார்த்தல்."
+    "Setiap keputusan gagal kini disertakan cadangan tindakan, contohnya tekan Sambung, tukar profil atau semak pakej data SIM.": "தோல்வியடைந்த ஒவ்வொரு முடிவிலும் இப்போது பரிந்துரை உண்டு, எ.கா. இணை அழுத்துதல், சுயவிவரத்தை மாற்றுதல், சிம் தரவுத் திட்டத்தைச் சரிபார்த்தல்.",
+    "Mux / XUDP": "Mux / XUDP",
+    "TCP Fast Open": "TCP Fast Open",
+    "Gabung banyak sambungan dalam satu terowong ke nod: kurang jabat tangan, UDP permainan lebih stabil. Tidak untuk nod XTLS-Vision. Matikan jika muat turun besar jadi perlahan.": "பல இணைப்புகளை நோடுக்கான ஒரே சுரங்கத்தில் இணைக்கிறது: குறைவான கைகுலுக்கல்கள், விளையாட்டு UDP மேலும் நிலையானது. XTLS-Vision நோடுகளுக்கு அல்ல. பெரிய பதிவிறக்கங்கள் மெதுவானால் அணைக்கவும்.",
+    "Sambungan ke nod bermula lebih cepat. Nod mesti menyokongnya.": "நோடுக்கான இணைப்புகள் விரைவாகத் தொடங்கும். நோடு இதை ஆதரிக்க வேண்டும்.",
+    "Tidak disokong kernel modem ini.": "இந்த மோடத்தின் கர்னல் ஆதரிக்கவில்லை.",
+    "Keepalive, MTU probing dan cache IP nod sentiasa aktif.": "Keepalive, MTU probing மற்றும் நோடு IP தற்காலிக சேமிப்பு எப்போதும் இயக்கத்தில் உள்ளன.",
+    "BBR aktif.": "BBR இயக்கத்தில்.",
+    "BBR tidak disokong kernel modem ini.": "இந்த மோடத்தின் கர்னல் BBR ஐ ஆதரிக்கவில்லை.",
+    "Baharu: sambungan ke nod lebih stabil dan laju": "புதியது: நோடுகளுக்கான இணைப்புகள் மேலும் நிலையானதும் வேகமானதும்",
+    "Baharu: pilihan Mux / XUDP dan TCP Fast Open dalam Tetapan modem, serta Mux / XUDP dalam Tetapan VPN Telefon.": "புதியது: மோடம் அமைப்புகளில் Mux / XUDP மற்றும் TCP Fast Open விருப்பங்கள், தொலைபேசி VPN அமைப்புகளில் Mux / XUDP.",
+    "VPN Telefon: keepalive TCP mengelakkan sambungan senyap ke nod diputuskan oleh rangkaian.": "தொலைபேசி VPN: TCP keepalive நோடுக்கான செயலற்ற இணைப்புகள் நெட்வொர்க்கால் துண்டிக்கப்படுவதைத் தடுக்கிறது.",
+    "Untuk modem dengan VLESS Pro 1.2.18: BBR, MTU probing, cache IP nod dan penukaran nod lebih pantas dalam kumpulan.": "VLESS Pro 1.2.18 உள்ள மோடங்களுக்கு: BBR, MTU probing, நோடு IP தற்காலிக சேமிப்பு மற்றும் குழுக்களில் விரைவான நோடு மாற்றம்."
   }
 }

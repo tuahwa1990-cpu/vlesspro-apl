@@ -609,6 +609,7 @@ private fun SkrinTetapan(kembali: () -> Unit) {
     var cepat by remember { mutableStateOf(VpnTetapan.terpantas(ctx)) }
     var tukar by remember { mutableStateOf(VpnTetapan.tukar(ctx)) }
     var failover by remember { mutableStateOf(VpnTetapan.failover(ctx)) }
+    var mux by remember { mutableStateOf(VpnTetapan.mux(ctx)) }
     var rLan by remember { mutableStateOf(VpnTetapan.routingLan(ctx)) }
     var rIklan by remember { mutableStateOf(VpnTetapan.routingIklan(ctx)) }
     var rDoh by remember { mutableStateOf(VpnTetapan.routingDoh(ctx)) }
@@ -636,6 +637,8 @@ private fun SkrinTetapan(kembali: () -> Unit) {
         Text(Bhs.t("Memerlukan kebenaran VPN diberi sekali dan apl tidak dihentikan paksa."), color = Wr.mu, fontSize = 12.sp)
         Suis(Bhs.t("Pilih pelayan terpantas semasa sambung"), cepat) { cepat = it; VpnTetapan.set(ctx, "vpn_terpantas", it) }
         Text(Bhs.t("Menguji ping semua pelayan dan memilih yang terendah setiap kali menyambung."), color = Wr.mu, fontSize = 12.sp)
+        Suis("Mux / XUDP", mux) { mux = it; VpnTetapan.set(ctx, "vpn_mux", it) }
+        Text(Bhs.t("Gabung banyak sambungan dalam satu terowong ke nod: kurang jabat tangan, UDP permainan lebih stabil. Tidak untuk nod XTLS-Vision. Matikan jika muat turun besar jadi perlahan."), color = Wr.mu, fontSize = 12.sp)
         Spacer(Modifier.height(10.dp))
         Text(Bhs.t("Jadual automatik"), color = Wr.tx, fontWeight = FontWeight.Bold, fontSize = 14.sp)
         Suis(Bhs.t("Sambung/putus automatik ikut waktu"), jAktif) { v -> jAktif = v; VpnJadual.simpan(ctx, v, jOn, jOff) }

@@ -1119,6 +1119,8 @@ fun SubTetapan() {
     var reboot by remember { mutableStateOf("") }
     var rebootOn by remember { mutableStateOf(false) }
     var mod by remember { mutableStateOf("redirect") }
+    var mux by remember { mutableStateOf(false) }
+    var tfo by remember { mutableStateOf(false) }
     var kata by remember { mutableStateOf("") }
     var hook by remember { mutableStateOf(false) }
     var web by remember { mutableStateOf(true) }
@@ -1143,6 +1145,7 @@ fun SubTetapan() {
         logLevel = it.optString("loglevel").ifEmpty { "warning" }
         reboot = it.optString("reboot"); rebootOn = reboot.isNotEmpty()
         mod = it.optString("vpnmode").ifEmpty { "redirect" }
+        mux = it.optBoolean("mux"); tfo = it.optBoolean("tfo")
     } }
     LaunchedEffect(st.value) { hook = st.value?.optBoolean("hook") ?: false; web = st.value?.optBoolean("web", true) ?: true }
     Halaman {
@@ -1150,6 +1153,15 @@ fun SubTetapan() {
         KadWr {
             Suis("Sambung semula automatik", auto) { auto = it }
             Text("Mulakan semula xray jika terputus atau ujian gagal 3 kali.", color = Wr.mu, fontSize = 11.sp)
+            Suis("Mux / XUDP", mux) { mux = it }
+            Text("Gabung banyak sambungan dalam satu terowong ke nod: kurang jabat tangan, UDP permainan lebih stabil. Tidak untuk nod XTLS-Vision. Matikan jika muat turun besar jadi perlahan.", color = Wr.mu, fontSize = 11.sp)
+            val tfoOk = o.value?.optBoolean("cap_tfo") ?: false
+            Suis("TCP Fast Open", tfo && tfoOk) { if (tfoOk) tfo = it }
+            Text(if (tfoOk) "Sambungan ke nod bermula lebih cepat. Nod mesti menyokongnya." else "Tidak disokong kernel modem ini.", color = Wr.mu, fontSize = 11.sp)
+            if (o.value?.has("cap_bbr") == true) {
+                val bbr = o.value?.optBoolean("cap_bbr") == true
+                Text(Bhs.t("Keepalive, MTU probing dan cache IP nod sentiasa aktif.") + " " + Bhs.t(if (bbr) "BBR aktif." else "BBR tidak disokong kernel modem ini."), color = Wr.mu, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
+            }
             Pilihan("Pelayan DNS", dnsPilihan + lain, if (dnsSendiri) "__c" else dns) { v -> if (v == "__c") dnsSendiri = true else { dnsSendiri = false; dns = v } }
             if (dnsSendiri) OutlinedTextField(dns, { dns = it.trim() }, singleLine = true, label = { Text("Alamat IP (cth 1.1.1.1)") }, modifier = Modifier.fillMaxWidth().padding(top = 6.dp), colors = medan())
             Pilihan("Query strategy", qsPilihan, qs) { qs = it }
@@ -1181,7 +1193,7 @@ fun SubTetapan() {
                 else -> "TProxy dan TUN: TCP dan UDP (termasuk permainan dan panggilan) melalui nod, nod mesti menyokong UDP."
             }, color = Wr.mu, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
             Spacer(Modifier.height(8.dp))
-            Btn("Simpan tetapan") { bg { lapor(Modem.tindak("/api/opts", JSONObject().put("autorecon", auto).put("dns", dns).put("qs", qs).put("pingurl", ping).put("loglevel", logLevel).put("reboot", reboot).put("vpnmode", mod).toString())) } }
+            Btn("Simpan tetapan") { bg { lapor(Modem.tindak("/api/opts", JSONObject().put("autorecon", auto).put("dns", dns).put("qs", qs).put("pingurl", ping).put("loglevel", logLevel).put("reboot", reboot).put("vpnmode", mod).put("mux", mux).put("tfo", tfo).toString())) } }
         }
         KadWr {
             Suis("Suis boot (mula automatik selepas modem hidup)", hook) { hook = it; bg { lapor(Modem.tindak("/api/hook", if (it) "on" else "off")) } }

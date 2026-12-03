@@ -67,6 +67,7 @@ object VpnTetapan {
     fun apl(ctx: Context): Set<String> = p(ctx).getStringSet("vpn_apl", emptySet()) ?: emptySet()
     fun setApl(ctx: Context, s: Set<String>) { p(ctx).edit().putStringSet("vpn_apl", HashSet(s)).apply() }
     /** Failover: bila sambung semula ke pelayan sama gagal berulang, cuba pelayan lain yang disimpan. */
+    fun mux(ctx: Context) = p(ctx).getBoolean("vpn_mux", false)
     fun failover(ctx: Context) = p(ctx).getBoolean("vpn_failover", true)
     /** Penghalaan: pintas rangkaian tempatan (LAN) terus, tidak melalui pelayan. */
     fun routingLan(ctx: Context) = p(ctx).getBoolean("vpn_routing_lan", false)
