@@ -777,6 +777,7 @@ fun Utama() {
         }
 
         KadUjian()
+        KadKesihatan()
     }
 
     if (sahkan) {

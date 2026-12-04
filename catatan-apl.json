@@ -1,12 +1,21 @@
 {
-  "title": "Baharu: sambungan ke nod lebih stabil dan laju",
+  "title": "Baru: Kesihatan Modem dengan skor dan cadangan tindakan",
   "items": [
-    "Baharu: pilihan Mux / XUDP dan TCP Fast Open dalam Tetapan modem, serta Mux / XUDP dalam Tetapan VPN Telefon.",
-    "VPN Telefon: keepalive TCP mengelakkan sambungan senyap ke nod diputuskan oleh rangkaian.",
-    "Untuk modem dengan VLESS Pro 1.2.18: BBR, MTU probing, cache IP nod dan penukaran nod lebih pantas dalam kumpulan.",
-    "Penambahbaikan dalaman. Semua fungsi lain sama."
+    "Kad Kesihatan Modem pada skrin Utama: skor 0-100 berdasarkan RAM, ruang sementara, sambungan aktif dan beban CPU, dengan cadangan tindakan yang jelas.",
+    "Senarai proses paling banyak guna RAM. Butang Lepas cache RAM melepaskan cache halaman sahaja, tiada perkhidmatan dimatikan."
   ],
   "history": [
+    {
+      "title": "Baharu: sambungan ke nod lebih stabil dan laju",
+      "items": [
+        "Baharu: pilihan Mux / XUDP dan TCP Fast Open dalam Tetapan modem, serta Mux / XUDP dalam Tetapan VPN Telefon.",
+        "VPN Telefon: keepalive TCP mengelakkan sambungan senyap ke nod diputuskan oleh rangkaian.",
+        "Untuk modem dengan VLESS Pro 1.2.18: BBR, MTU probing, cache IP nod dan penukaran nod lebih pantas dalam kumpulan.",
+        "Penambahbaikan dalaman. Semua fungsi lain sama."
+      ],
+      "version": "1.0.109",
+      "date": "2026-12-04"
+    },
     {
       "version": "1.0.108 – 1.0.109",
       "date": "2026-12-04",

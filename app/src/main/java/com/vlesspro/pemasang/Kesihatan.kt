@@ -1,0 +1,86 @@
+package com.vlesspro.pemasang
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import org.json.JSONObject
+
+private fun khUp(s: Int): String {
+    val d = s / 86400; val h = s % 86400 / 3600; val m = s % 3600 / 60
+    return if (d > 0) "$d h $h j" else if (h > 0) "$h j $m m" else "$m m"
+}
+
+/** Kesihatan modem: skor, butiran, proses paling banyak guna RAM, dan pelepasan cache RAM (bacaan sahaja + satu tindakan selamat). */
+fun kesihatanModem(): List<Pair<Color, String>> {
+    val (_, s) = Modem.req("/api/kesihatan", null, 20000)
+    val k = try { JSONObject(s) } catch (_: Exception) { return listOf(Wr.bad to Bhs.t("Tiada jawapan daripada modem")) }
+    if (!k.has("skor")) return listOf(Wr.bad to Bhs.t("Tiada jawapan daripada modem"))
+    val w = when (k.optString("tahap")) { "ok" -> Wr.ok; "mid" -> Wr.wn; else -> Wr.bad }
+    val bd = when (k.optString("tahap")) { "ok" -> "Baik"; "mid" -> "Perhatian"; else -> "Masalah" }
+    val h = ArrayList<Pair<Color, String>>()
+    h += w to (Bhs.t("Skor kesihatan:") + " ${k.optInt("skor")} / 100 (" + Bhs.t(bd) + ")")
+    val tips = k.optJSONArray("tips")
+    if (tips != null) for (i in 0 until tips.length()) h += Wr.tx to Bhs.t(tips.optString(i))
+    h += Wr.tx to (Bhs.t("RAM tersedia") + ": ${k.optInt("ram_sedia")} / ${k.optInt("ram_jum")} MB (${k.optInt("ram_pct")}%)")
+    if (k.optInt("sampel") > 2) h += Wr.tx to (Bhs.t("RAM tersedia 24 jam") + ": ${k.optInt("min24")} - ${k.optInt("maks24")} MB")
+    if (k.optInt("tmp_pct", -1) >= 0) h += Wr.tx to (Bhs.t("Ruang sementara digunakan") + ": ${k.optInt("tmp_pct")}%")
+    if (k.optInt("conn", -1) >= 0) h += Wr.tx to (Bhs.t("Sambungan aktif") + ": ${k.optInt("conn")} / ${k.optInt("conn_maks")}")
+    h += Wr.tx to (Bhs.t("Beban CPU") + ": " + String.format("%.2f", k.optDouble("beban")))
+    h += Wr.tx to (Bhs.t("Hidup modem") + ": " + khUp(k.optInt("hidup")))
+    val p = k.optJSONArray("proses")
+    if (p != null && p.length() > 0) {
+        h += Wr.ac to Bhs.t("Proses paling banyak guna RAM")
+        for (i in 0 until p.length()) h += Wr.tx to ("${p.getJSONObject(i).optString("nama")}: ${p.getJSONObject(i).optInt("mb")} MB")
+    }
+    return h
+}
+
+fun lepasCacheRam(): List<Pair<Color, String>> {
+    val (_, s) = Modem.req("/api/kesihatan/cache", "", 20000)
+    val r = try { JSONObject(s) } catch (_: Exception) { JSONObject() }
+    return if (r.optBoolean("ok")) listOf(Wr.ok to (Bhs.t("Cache dilepaskan. RAM tersedia") + " ${r.optInt("sebelum")} → ${r.optInt("selepas")} MB"))
+    else listOf(Wr.bad to Bhs.t(r.optString("msg", "Tiada jawapan daripada modem")))
+}
+
+@Composable
+fun KadKesihatan() {
+    var jalan by remember { mutableStateOf(false) }
+    var hasil by remember { mutableStateOf<List<Pair<Color, String>>>(emptyList()) }
+    KadWr {
+        Text("KESIHATAN MODEM", color = Wr.mu, fontSize = 11.sp, letterSpacing = 1.sp)
+        Spacer(Modifier.height(8.dp))
+        Btn(if (jalan) "Sedang menguji ..." else "Semak kesihatan", aktif = !jalan && St.status != null) {
+            jalan = true
+            Thread {
+                try { hasil = kesihatanModem() } catch (e: Exception) { hasil = listOf(Wr.bad to (Bhs.t("Ralat") + ": ${e.message ?: e.javaClass.simpleName}")) }
+                jalan = false
+            }.start()
+        }
+        Spacer(Modifier.height(6.dp))
+        Btn("Lepas cache RAM", utama = false, aktif = !jalan && St.status != null) {
+            jalan = true
+            Thread {
+                try {
+                    val a = lepasCacheRam()
+                    hasil = a + try { kesihatanModem() } catch (_: Exception) { emptyList() }
+                } catch (e: Exception) { hasil = listOf(Wr.bad to (Bhs.t("Ralat") + ": ${e.message ?: e.javaClass.simpleName}")) }
+                jalan = false
+            }.start()
+        }
+        hasil.forEach { (w, t) ->
+            Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.Top) {
+                Box(Modifier.padding(top = 5.dp).size(8.dp).clip(CircleShape).background(w))
+                Spacer(Modifier.width(10.dp))
+                Text(t, color = Wr.tx, fontSize = 13.sp)
+            }
+        }
+    }
+}
