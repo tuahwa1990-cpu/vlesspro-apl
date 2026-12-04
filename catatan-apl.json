@@ -1,11 +1,20 @@
 {
-  "title": "Kesihatan Modem lebih tepat",
+  "title": "Butang Lepas cache RAM lebih jelas",
   "items": [
-    "Kesihatan Modem kini memaparkan peratus CPU sebenar, bukan beban purata yang mengelirukan pada modem Huawei.",
-    "Saiz fail sementara (/tmp) kini dipaparkan dan diberi amaran awal jika semakin penuh.",
-    "Butang Lepas cache RAM hanya muncul bila RAM rendah. Unit masa kini ikut bahasa apl."
+    "Butang Lepas cache RAM sentiasa kelihatan. Ia boleh ditekan bila RAM tersedia bawah 30%, dan penerangan di bawahnya menunjukkan sebabnya.",
+    "Selepas ditekan, butang berehat 5 minit dengan kiraan masa."
   ],
   "history": [
+    {
+      "title": "Kesihatan Modem lebih tepat",
+      "items": [
+        "Kesihatan Modem kini memaparkan peratus CPU sebenar, bukan beban purata yang mengelirukan pada modem Huawei.",
+        "Saiz fail sementara (/tmp) kini dipaparkan dan diberi amaran awal jika semakin penuh.",
+        "Butang Lepas cache RAM hanya muncul bila RAM rendah. Unit masa kini ikut bahasa apl."
+      ],
+      "version": "1.0.116",
+      "date": "2026-12-04"
+    },
     {
       "title": "Baru: Kesihatan Modem dengan skor dan cadangan tindakan",
       "items": [

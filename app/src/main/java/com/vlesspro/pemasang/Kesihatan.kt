@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 import org.json.JSONObject
 
 private fun khUp(s: Int): String {
@@ -26,6 +27,9 @@ private fun modemLama(s: String) = s.trimStart().startsWith("<")
 /** Hasil semakan terakhir: true jika RAM rendah dan butang Lepas cache RAM patut dipaparkan. */
 var khCachePerlu by mutableStateOf(false)
 var khOk by mutableStateOf(false)
+var khBaki by mutableStateOf(0)
+var khParas by mutableStateOf(30)
+var khPct by mutableStateOf(0)
 
 /** Kesihatan modem: skor, butiran, proses paling banyak guna RAM, dan pelepasan cache RAM (bacaan sahaja + satu tindakan selamat). */
 fun kesihatanModem(): List<Pair<Color, String>> {
@@ -43,6 +47,7 @@ fun kesihatanModem(): List<Pair<Color, String>> {
     h += Wr.tx to (Bhs.t("RAM tersedia") + ": ${k.optInt("ram_sedia")} / ${k.optInt("ram_jum")} MB (${k.optInt("ram_pct")}%)")
     if (k.optInt("sampel") > 2) h += Wr.tx to (Bhs.t("RAM tersedia 24 jam") + ": ${k.optInt("min24")} - ${k.optInt("maks24")} MB")
     khCachePerlu = k.optBoolean("cache_perlu"); khOk = true
+    khBaki = k.optInt("cache_baki"); khParas = k.optInt("cache_paras", 30); khPct = k.optInt("ram_pct")
     if (k.has("tmp_mb")) h += Wr.tx to (Bhs.t("Fail sementara (/tmp)") + ": ${k.optInt("tmp_mb")} MB" + if (k.optInt("tmp_had") > 0) " / ${k.optInt("tmp_had")} MB" else "")
     if (k.optInt("conn", -1) >= 0) h += Wr.tx to (Bhs.t("Sambungan aktif") + ": ${k.optInt("conn")} / ${k.optInt("conn_maks")}")
     if (k.optInt("cpu", -1) >= 0) h += Wr.tx to (Bhs.t("Penggunaan CPU") + ": ${k.optInt("cpu")}%")
@@ -59,6 +64,8 @@ fun lepasCacheRam(): List<Pair<Color, String>> {
     val (_, s) = Modem.req("/api/kesihatan/cache", "", 20000)
     if (modemLama(s)) return listOf(Wr.wn to Bhs.t(LAMA))
     val r = try { JSONObject(s) } catch (_: Exception) { JSONObject() }
+    if (r.optString("kod") == "rehat") khBaki = r.optInt("baki")
+    if (r.optString("kod") == "cukup") khCachePerlu = false
     return if (r.optBoolean("ok")) listOf(Wr.ok to (Bhs.t("Cache dilepaskan. RAM tersedia") + " ${r.optInt("sebelum")} → ${r.optInt("selepas")} MB"))
     else listOf(Wr.bad to Bhs.t(r.optString("msg", "Tiada jawapan daripada modem")))
 }
@@ -78,11 +85,8 @@ fun KadKesihatan() {
             }.start()
         }
         Spacer(Modifier.height(6.dp))
-        if (khOk && !khCachePerlu && !jalan) {
-            Spacer(Modifier.height(6.dp))
-            Text(Bhs.t("RAM mencukupi, tiada cache perlu dilepaskan."), color = Wr.mu, fontSize = 12.sp)
-        }
-        if (khCachePerlu) Btn("Lepas cache RAM", utama = false, aktif = !jalan && St.status != null) {
+        LaunchedEffect(khBaki) { if (khBaki > 0) { delay(1000); khBaki-- } }
+        Btn("Lepas cache RAM", utama = false, aktif = khOk && khCachePerlu && khBaki == 0 && !jalan && St.status != null) {
             jalan = true
             Thread {
                 try {
@@ -92,6 +96,14 @@ fun KadKesihatan() {
                 jalan = false
             }.start()
         }
+        val nota = when {
+            !khOk -> Bhs.t("Tekan Semak kesihatan dahulu.")
+            khBaki > 0 -> Bhs.t("Boleh ditekan semula dalam") + " ${khBaki / 60}:" + (khBaki % 60).toString().padStart(2, '0')
+            !khCachePerlu -> Bhs.t("Boleh ditekan bila RAM tersedia bawah") + " $khParas% (" + Bhs.t("sekarang") + " $khPct%)"
+            else -> Bhs.t("RAM rendah. Tekan untuk melepaskan cache.")
+        }
+        Spacer(Modifier.height(4.dp))
+        Text(nota, color = Wr.mu, fontSize = 12.sp, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         hasil.forEach { (w, t) ->
             Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.Top) {
                 Box(Modifier.padding(top = 5.dp).size(8.dp).clip(CircleShape).background(w))

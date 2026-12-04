@@ -1645,7 +1645,16 @@
     "Saiz fail sementara (/tmp) kini dipaparkan dan diberi amaran awal jika semakin penuh.": "The size of temporary files (/tmp) is now shown, with an early warning if it is filling up.",
     "Butang Lepas cache RAM hanya muncul bila RAM rendah. Unit masa kini ikut bahasa apl.": "The Release RAM cache button only appears when RAM is low. Time units now follow the app language.",
     "{0} jam {1} minit": "{0} h {1} min",
-    "{0} minit": "{0} min"
+    "{0} minit": "{0} min",
+    "Boleh ditekan semula dalam": "Can be pressed again in",
+    "Boleh ditekan bila RAM tersedia bawah": "Can be pressed when available RAM is below",
+    "sekarang": "now",
+    "RAM rendah. Tekan untuk melepaskan cache.": "RAM is low. Press to release the cache.",
+    "Tunggu sebentar sebelum menekan semula": "Please wait before pressing again",
+    "Tekan Semak kesihatan dahulu.": "Press Check health first.",
+    "Butang Lepas cache RAM lebih jelas": "Clearer Release RAM cache button",
+    "Butang Lepas cache RAM sentiasa kelihatan. Ia boleh ditekan bila RAM tersedia bawah 30%, dan penerangan di bawahnya menunjukkan sebabnya.": "The Release RAM cache button is always visible. It can be pressed when available RAM is below 30%, and the note below it shows why.",
+    "Selepas ditekan, butang berehat 5 minit dengan kiraan masa.": "After being pressed, the button rests for 5 minutes with a countdown."
   },
   "zh": {
     "Mod VPN": "VPN 模式",
@@ -2512,7 +2521,16 @@
     "Butang Lepas cache RAM hanya muncul bila RAM rendah. Unit masa kini ikut bahasa apl.": "释放内存缓存按钮仅在内存不足时出现。时间单位现在跟随应用语言。",
     "{0} hari {1} jam": "{0} 天 {1} 小时",
     "{0} jam {1} minit": "{0} 小时 {1} 分钟",
-    "{0} minit": "{0} 分钟"
+    "{0} minit": "{0} 分钟",
+    "Boleh ditekan semula dalam": "可再次点击，剩余",
+    "Boleh ditekan bila RAM tersedia bawah": "可用内存低于以下值时可点击",
+    "sekarang": "当前",
+    "RAM rendah. Tekan untuk melepaskan cache.": "内存不足。点击释放缓存。",
+    "Tunggu sebentar sebelum menekan semula": "请稍候再点击",
+    "Tekan Semak kesihatan dahulu.": "请先点击检查健康。",
+    "Butang Lepas cache RAM lebih jelas": "释放内存缓存按钮更清晰",
+    "Butang Lepas cache RAM sentiasa kelihatan. Ia boleh ditekan bila RAM tersedia bawah 30%, dan penerangan di bawahnya menunjukkan sebabnya.": "释放内存缓存按钮始终显示。可用内存低于 30% 时可点击，下方说明会显示原因。",
+    "Selepas ditekan, butang berehat 5 minit dengan kiraan masa.": "点击后，按钮会休息 5 分钟并显示倒计时。"
   },
   "ta": {
     "Mod VPN": "VPN முறை",
@@ -3170,6 +3188,15 @@
     "Butang Lepas cache RAM hanya muncul bila RAM rendah. Unit masa kini ikut bahasa apl.": "RAM குறைவாக இருக்கும்போது மட்டுமே RAM கேச் விடுவி பொத்தான் தோன்றும். நேர அலகுகள் இப்போது ஆப் மொழியைப் பின்பற்றுகின்றன.",
     "{0} hari {1} jam": "{0} நாள் {1} மணி",
     "{0} jam {1} minit": "{0} மணி {1} நிமி",
-    "{0} minit": "{0} நிமி"
+    "{0} minit": "{0} நிமி",
+    "Boleh ditekan semula dalam": "மீண்டும் அழுத்த முடியும்:",
+    "Boleh ditekan bila RAM tersedia bawah": "கிடைக்கும் RAM இதற்குக் கீழ் இருக்கும்போது அழுத்தலாம்",
+    "sekarang": "இப்போது",
+    "RAM rendah. Tekan untuk melepaskan cache.": "RAM குறைவு. கேச்சை விடுவிக்க அழுத்தவும்.",
+    "Tunggu sebentar sebelum menekan semula": "மீண்டும் அழுத்தும் முன் சற்று காத்திருக்கவும்",
+    "Tekan Semak kesihatan dahulu.": "முதலில் ஆரோக்கியத்தைச் சரிபார் என்பதை அழுத்தவும்.",
+    "Butang Lepas cache RAM lebih jelas": "RAM கேச் விடுவி பொத்தான் மேலும் தெளிவாக",
+    "Butang Lepas cache RAM sentiasa kelihatan. Ia boleh ditekan bila RAM tersedia bawah 30%, dan penerangan di bawahnya menunjukkan sebabnya.": "RAM கேச் விடுவி பொத்தான் எப்போதும் தெரியும். கிடைக்கும் RAM 30% க்குக் கீழ் இருக்கும்போது அழுத்தலாம்; கீழே உள்ள குறிப்பு காரணத்தைக் காட்டும்.",
+    "Selepas ditekan, butang berehat 5 minit dengan kiraan masa.": "அழுத்திய பிறகு, பொத்தான் 5 நிமிடம் ஓய்வெடுக்கும், நேரக் கணக்குடன்."
   }
 }
