@@ -15,7 +15,7 @@ import org.json.JSONObject
 
 private fun khUp(s: Int): String {
     val d = s / 86400; val h = s % 86400 / 3600; val m = s % 3600 / 60
-    return if (d > 0) "$d h $h j" else if (h > 0) "$h j $m m" else "$m m"
+    return if (d > 0) Bhs.f("{0} hari {1} jam", d, h) else if (h > 0) Bhs.f("{0} jam {1} minit", h, m) else Bhs.f("{0} minit", m)
 }
 
 private const val LAMA = "Modem ini belum ada ciri Kesihatan Modem. Kemas kini VLESS Pro pada modem ke 1.2.19 atau lebih baharu (Tetapan > Kemas kini), kemudian cuba lagi."
@@ -23,8 +23,13 @@ private const val LAMA = "Modem ini belum ada ciri Kesihatan Modem. Kemas kini V
 /** Modem lama tidak mengenali laluan baharu dan memulangkan halaman web (HTML), bukan JSON. */
 private fun modemLama(s: String) = s.trimStart().startsWith("<")
 
+/** Hasil semakan terakhir: true jika RAM rendah dan butang Lepas cache RAM patut dipaparkan. */
+var khCachePerlu by mutableStateOf(false)
+var khOk by mutableStateOf(false)
+
 /** Kesihatan modem: skor, butiran, proses paling banyak guna RAM, dan pelepasan cache RAM (bacaan sahaja + satu tindakan selamat). */
 fun kesihatanModem(): List<Pair<Color, String>> {
+    khOk = false; khCachePerlu = false
     val (_, s) = Modem.req("/api/kesihatan", null, 20000)
     if (modemLama(s)) return listOf(Wr.wn to Bhs.t(LAMA))
     val k = try { JSONObject(s) } catch (_: Exception) { return listOf(Wr.bad to Bhs.t("Tiada jawapan daripada modem")) }
@@ -37,9 +42,10 @@ fun kesihatanModem(): List<Pair<Color, String>> {
     if (tips != null) for (i in 0 until tips.length()) h += Wr.tx to Bhs.t(tips.optString(i))
     h += Wr.tx to (Bhs.t("RAM tersedia") + ": ${k.optInt("ram_sedia")} / ${k.optInt("ram_jum")} MB (${k.optInt("ram_pct")}%)")
     if (k.optInt("sampel") > 2) h += Wr.tx to (Bhs.t("RAM tersedia 24 jam") + ": ${k.optInt("min24")} - ${k.optInt("maks24")} MB")
-    if (k.optInt("tmp_pct", -1) >= 0) h += Wr.tx to (Bhs.t("Ruang sementara digunakan") + ": ${k.optInt("tmp_pct")}%")
+    khCachePerlu = k.optBoolean("cache_perlu"); khOk = true
+    if (k.has("tmp_mb")) h += Wr.tx to (Bhs.t("Fail sementara (/tmp)") + ": ${k.optInt("tmp_mb")} MB" + if (k.optInt("tmp_had") > 0) " / ${k.optInt("tmp_had")} MB" else "")
     if (k.optInt("conn", -1) >= 0) h += Wr.tx to (Bhs.t("Sambungan aktif") + ": ${k.optInt("conn")} / ${k.optInt("conn_maks")}")
-    h += Wr.tx to (Bhs.t("Beban CPU") + ": " + String.format("%.2f", k.optDouble("beban")))
+    if (k.optInt("cpu", -1) >= 0) h += Wr.tx to (Bhs.t("Penggunaan CPU") + ": ${k.optInt("cpu")}%")
     h += Wr.tx to (Bhs.t("Hidup modem") + ": " + khUp(k.optInt("hidup")))
     val p = k.optJSONArray("proses")
     if (p != null && p.length() > 0) {
@@ -72,7 +78,11 @@ fun KadKesihatan() {
             }.start()
         }
         Spacer(Modifier.height(6.dp))
-        Btn("Lepas cache RAM", utama = false, aktif = !jalan && St.status != null) {
+        if (khOk && !khCachePerlu && !jalan) {
+            Spacer(Modifier.height(6.dp))
+            Text(Bhs.t("RAM mencukupi, tiada cache perlu dilepaskan."), color = Wr.mu, fontSize = 12.sp)
+        }
+        if (khCachePerlu) Btn("Lepas cache RAM", utama = false, aktif = !jalan && St.status != null) {
             jalan = true
             Thread {
                 try {
