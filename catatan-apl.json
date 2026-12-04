@@ -2,7 +2,8 @@
   "title": "Baru: Kesihatan Modem dengan skor dan cadangan tindakan",
   "items": [
     "Kad Kesihatan Modem pada skrin Utama: skor 0-100 berdasarkan RAM, ruang sementara, sambungan aktif dan beban CPU, dengan cadangan tindakan yang jelas.",
-    "Senarai proses paling banyak guna RAM. Butang Lepas cache RAM melepaskan cache halaman sahaja, tiada perkhidmatan dimatikan."
+    "Senarai proses paling banyak guna RAM. Butang Lepas cache RAM melepaskan cache halaman sahaja, tiada perkhidmatan dimatikan.",
+    "Jika modem belum dikemas kini ke versi yang ada ciri ini, apl kini memberitahu dengan jelas dan bukannya memaparkan Tiada jawapan."
   ],
   "history": [
     {

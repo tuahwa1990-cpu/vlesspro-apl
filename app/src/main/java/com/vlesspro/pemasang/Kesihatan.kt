@@ -18,9 +18,15 @@ private fun khUp(s: Int): String {
     return if (d > 0) "$d h $h j" else if (h > 0) "$h j $m m" else "$m m"
 }
 
+private const val LAMA = "Modem ini belum ada ciri Kesihatan Modem. Kemas kini VLESS Pro pada modem ke 1.2.19 atau lebih baharu (Tetapan > Kemas kini), kemudian cuba lagi."
+
+/** Modem lama tidak mengenali laluan baharu dan memulangkan halaman web (HTML), bukan JSON. */
+private fun modemLama(s: String) = s.trimStart().startsWith("<")
+
 /** Kesihatan modem: skor, butiran, proses paling banyak guna RAM, dan pelepasan cache RAM (bacaan sahaja + satu tindakan selamat). */
 fun kesihatanModem(): List<Pair<Color, String>> {
     val (_, s) = Modem.req("/api/kesihatan", null, 20000)
+    if (modemLama(s)) return listOf(Wr.wn to Bhs.t(LAMA))
     val k = try { JSONObject(s) } catch (_: Exception) { return listOf(Wr.bad to Bhs.t("Tiada jawapan daripada modem")) }
     if (!k.has("skor")) return listOf(Wr.bad to Bhs.t("Tiada jawapan daripada modem"))
     val w = when (k.optString("tahap")) { "ok" -> Wr.ok; "mid" -> Wr.wn; else -> Wr.bad }
@@ -45,6 +51,7 @@ fun kesihatanModem(): List<Pair<Color, String>> {
 
 fun lepasCacheRam(): List<Pair<Color, String>> {
     val (_, s) = Modem.req("/api/kesihatan/cache", "", 20000)
+    if (modemLama(s)) return listOf(Wr.wn to Bhs.t(LAMA))
     val r = try { JSONObject(s) } catch (_: Exception) { JSONObject() }
     return if (r.optBoolean("ok")) listOf(Wr.ok to (Bhs.t("Cache dilepaskan. RAM tersedia") + " ${r.optInt("sebelum")} → ${r.optInt("selepas")} MB"))
     else listOf(Wr.bad to Bhs.t(r.optString("msg", "Tiada jawapan daripada modem")))
@@ -70,7 +77,7 @@ fun KadKesihatan() {
             Thread {
                 try {
                     val a = lepasCacheRam()
-                    hasil = a + try { kesihatanModem() } catch (_: Exception) { emptyList() }
+                    hasil = if (a.firstOrNull()?.first == Wr.ok) a + try { kesihatanModem() } catch (_: Exception) { emptyList() } else a
                 } catch (e: Exception) { hasil = listOf(Wr.bad to (Bhs.t("Ralat") + ": ${e.message ?: e.javaClass.simpleName}")) }
                 jalan = false
             }.start()

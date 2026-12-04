@@ -1632,7 +1632,9 @@
     "Semak kesihatan": "Check health",
     "Baru: Kesihatan Modem dengan skor dan cadangan tindakan": "New: Modem Health with a score and suggested actions",
     "Kad Kesihatan Modem pada skrin Utama: skor 0-100 berdasarkan RAM, ruang sementara, sambungan aktif dan beban CPU, dengan cadangan tindakan yang jelas.": "A Modem Health card on the Home screen: a 0-100 score based on RAM, temporary space, active connections and CPU load, with clear suggested actions.",
-    "Senarai proses paling banyak guna RAM. Butang Lepas cache RAM melepaskan cache halaman sahaja, tiada perkhidmatan dimatikan.": "A list of the processes using the most RAM. The Release RAM cache button releases the page cache only; no service is stopped."
+    "Senarai proses paling banyak guna RAM. Butang Lepas cache RAM melepaskan cache halaman sahaja, tiada perkhidmatan dimatikan.": "A list of the processes using the most RAM. The Release RAM cache button releases the page cache only; no service is stopped.",
+    "Modem ini belum ada ciri Kesihatan Modem. Kemas kini VLESS Pro pada modem ke 1.2.19 atau lebih baharu (Tetapan > Kemas kini), kemudian cuba lagi.": "This modem does not have the Modem Health feature yet. Update VLESS Pro on the modem to 1.2.19 or newer (Settings > Update), then try again.",
+    "Jika modem belum dikemas kini ke versi yang ada ciri ini, apl kini memberitahu dengan jelas dan bukannya memaparkan Tiada jawapan.": "If the modem has not been updated to a version with this feature, the app now says so clearly instead of showing No response."
   },
   "zh": {
     "Mod VPN": "VPN 模式",
@@ -2485,7 +2487,9 @@
     "Semak kesihatan": "检查健康",
     "Baru: Kesihatan Modem dengan skor dan cadangan tindakan": "新功能：带评分和建议操作的调制解调器健康",
     "Kad Kesihatan Modem pada skrin Utama: skor 0-100 berdasarkan RAM, ruang sementara, sambungan aktif dan beban CPU, dengan cadangan tindakan yang jelas.": "主页新增调制解调器健康卡片：根据内存、临时空间、活动连接和 CPU 负载给出 0-100 评分及清晰的建议操作。",
-    "Senarai proses paling banyak guna RAM. Butang Lepas cache RAM melepaskan cache halaman sahaja, tiada perkhidmatan dimatikan.": "列出占用内存最多的进程。释放内存缓存按钮仅释放页面缓存，不会停止任何服务。"
+    "Senarai proses paling banyak guna RAM. Butang Lepas cache RAM melepaskan cache halaman sahaja, tiada perkhidmatan dimatikan.": "列出占用内存最多的进程。释放内存缓存按钮仅释放页面缓存，不会停止任何服务。",
+    "Modem ini belum ada ciri Kesihatan Modem. Kemas kini VLESS Pro pada modem ke 1.2.19 atau lebih baharu (Tetapan > Kemas kini), kemudian cuba lagi.": "此调制解调器尚无调制解调器健康功能。请将调制解调器上的 VLESS Pro 更新到 1.2.19 或更高版本（设置 > 更新），然后重试。",
+    "Jika modem belum dikemas kini ke versi yang ada ciri ini, apl kini memberitahu dengan jelas dan bukannya memaparkan Tiada jawapan.": "如果调制解调器尚未更新到带有此功能的版本，应用现在会明确说明，而不是显示“无响应”。"
   },
   "ta": {
     "Mod VPN": "VPN முறை",
@@ -3129,6 +3133,8 @@
     "Semak kesihatan": "ஆரோக்கியத்தைச் சரிபார்",
     "Baru: Kesihatan Modem dengan skor dan cadangan tindakan": "புதியது: மதிப்பெண் மற்றும் பரிந்துரைகளுடன் மோடம் ஆரோக்கியம்",
     "Kad Kesihatan Modem pada skrin Utama: skor 0-100 berdasarkan RAM, ruang sementara, sambungan aktif dan beban CPU, dengan cadangan tindakan yang jelas.": "முகப்புத் திரையில் மோடம் ஆரோக்கிய அட்டை: RAM, தற்காலிக இடம், செயலில் உள்ள இணைப்புகள், CPU சுமை அடிப்படையில் 0-100 மதிப்பெண் மற்றும் தெளிவான பரிந்துரைகள்.",
-    "Senarai proses paling banyak guna RAM. Butang Lepas cache RAM melepaskan cache halaman sahaja, tiada perkhidmatan dimatikan.": "அதிக RAM பயன்படுத்தும் செயல்முறைகளின் பட்டியல். RAM கேச் விடுவி பொத்தான் பக்கக் கேச்சை மட்டும் விடுவிக்கும்; எந்தச் சேவையும் நிறுத்தப்படாது."
+    "Senarai proses paling banyak guna RAM. Butang Lepas cache RAM melepaskan cache halaman sahaja, tiada perkhidmatan dimatikan.": "அதிக RAM பயன்படுத்தும் செயல்முறைகளின் பட்டியல். RAM கேச் விடுவி பொத்தான் பக்கக் கேச்சை மட்டும் விடுவிக்கும்; எந்தச் சேவையும் நிறுத்தப்படாது.",
+    "Modem ini belum ada ciri Kesihatan Modem. Kemas kini VLESS Pro pada modem ke 1.2.19 atau lebih baharu (Tetapan > Kemas kini), kemudian cuba lagi.": "இந்த மோடமில் மோடம் ஆரோக்கிய அம்சம் இன்னும் இல்லை. மோடமில் VLESS Pro ஐ 1.2.19 அல்லது புதியதாக (அமைப்புகள் > புதுப்பிப்பு) புதுப்பித்து மீண்டும் முயலவும்.",
+    "Jika modem belum dikemas kini ke versi yang ada ciri ini, apl kini memberitahu dengan jelas dan bukannya memaparkan Tiada jawapan.": "மோடம் இந்த அம்சம் உள்ள பதிப்புக்குப் புதுப்பிக்கப்படாவிட்டால், பதில் இல்லை என்று காட்டாமல் ஆப் இப்போது தெளிவாகத் தெரிவிக்கும்."
   }
 }
