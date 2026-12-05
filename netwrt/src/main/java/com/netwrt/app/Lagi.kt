@@ -328,10 +328,7 @@ private fun Lesen() {
             Teks((if (bhg.size > 1) "NetWrt  " else "") + bhg[0], 16, Tema.pal.teks, true)
             if (bhg.size > 1) Teks("VLESS Pro  " + bhg[1], 16, Tema.pal.teks, true)
             fun salin(v: String) { (ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(android.content.ClipData.newPlainText("id", v)); msg = tx("ID disalin: ", "ID copied: ") + v; mj = 1 }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (bhg.size > 1) { Btn(tx("Salin ID NetWrt", "Copy NetWrt ID"), sekunder = true) { salin(bhg[0]) }; Btn(tx("Salin ID VLESS Pro", "Copy VLESS Pro ID"), sekunder = true) { salin(bhg[1]) } }
-                else Btn(tx("Salin ID", "Copy ID"), sekunder = true) { salin(bhg[0]) }
-            }
+            Btn(tx("Salin ID", "Copy ID"), sekunder = true) { salin(id) }
         }
         Medan(kunci, { kunci = it.trim() }, t("kunci_lesen"))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
