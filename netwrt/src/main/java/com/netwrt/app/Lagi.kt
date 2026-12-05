@@ -322,6 +322,21 @@ private fun Lesen() {
     Kad(t("lesen"), ikon = "🔑") {
         val s = st?.optString("state") ?: ""
         Baris(t("status"), when (s) { "licensed" -> t("berlesen"); "trial" -> t("percubaan"); "expired" -> t("tamat"); "revoked" -> t("dibatalkan"); "" -> "-"; else -> t("tidak_sah") }, if (s == "licensed" || s == "trial") Tema.ok else Tema.buruk)
+        run {
+            val exp = st?.optString("exp") ?: "0"
+            if (s == "licensed") {
+                val tgl = if (exp.length == 8) try { java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).parse(exp) } catch (_: Exception) { null } else null
+                if (tgl == null) Baris(tx("Tempoh", "Period"), tx("Seumur hidup", "Lifetime"), Tema.ok)
+                else {
+                    val baki = Math.ceil((tgl.time + 86400000L - System.currentTimeMillis()) / 86400000.0).toInt().coerceAtLeast(0)
+                    Baris(tx("Tamat pada", "Expires on"), java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.US).format(tgl), if (baki <= 3) Tema.amaran else Tema.ok)
+                    Baris(tx("Baki", "Remaining"), baki.toString() + tx(" hari", " days"), if (baki <= 3) Tema.amaran else Tema.ok)
+                }
+            } else if (s == "trial") {
+                val h = (st?.optLong("left") ?: 0L) / 3600
+                Baris(tx("Baki percubaan", "Trial remaining"), (h / 24).toString() + tx(" hari ", " d ") + (h % 24) + tx(" jam", " h"), Tema.amaran)
+            }
+        }
         if (id.isNotBlank()) {
             Sub(t("id_peranti"))
             val bhg = id.split("/")
