@@ -34,7 +34,7 @@ const val VER_APL = "1.2"
 
 val MENU = listOf(
     "lesen" to "🔑", "kemaskini_panel" to "🔄", "tema_bahasa" to "🎨",
-    "vless" to "🛡️", "persediaan" to "✅", "data_kuota" to "💾", "wifi_apn" to "📶", "sandar_pulih" to "💽", "alat_pintar" to "🧰",
+    "vless" to "🛡️", "persediaan" to "✅", "data_kuota" to "💾", "wifi_konfig" to "🔐", "wifi_apn" to "📶", "sandar_pulih" to "💽", "alat_pintar" to "🧰",
     "notifikasi" to "🔔", "data_peranti" to "📊", "baki_ussd" to "💳", "tetamu" to "🎫", "akses_jauh" to "🌍", "rangkaian_lanjut" to "🧭",
     "diagnosis" to "🩺", "cari_isyarat" to "📡", "slot_ab" to "🔀", "log_terminal" to "📜", "laporan" to "📝", "tindakan" to "⚙️"
 )
@@ -127,6 +127,7 @@ fun Lagi(bahagian: String, pilih: (String) -> Unit) {
                 "lesen" -> Lesen()
                 "tema_bahasa" -> { TemaBahasa(); Keselamatan(); Tentang() }
                 "tindakan" -> { Tindakan(); Pemasang() }
+                "wifi_konfig" -> { WifiKonfig(); Tetamu(); PortalTetamu() }
                 "wifi_apn" -> WifiApn()
                 "data_peranti" -> DataPeranti()
                 "rangkaian_lanjut" -> RangkaianLanjut()

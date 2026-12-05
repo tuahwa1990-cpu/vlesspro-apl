@@ -358,6 +358,7 @@ object Bhs {
         "tidak" to listOf("Tidak", "No", "否", "இல்லை"),
         "tidak_sah" to listOf("Tidak sah", "Invalid", "无效", "தவறானது"),
         "padam" to listOf("Padam", "Delete", "删除", "நீக்கு"),
+        "wifi_konfig" to listOf("Konfigurasi Wi-Fi", "Wi-Fi Configuration", "Wi-Fi 配置", "வைஃபை உள்ளமைவு"),
         "wifi_apn" to listOf("Wi-Fi & APN", "Wi-Fi & APN", "Wi-Fi 和 APN", "Wi-Fi & APN"),
         "data_peranti" to listOf("Data Peranti", "Device Data", "设备流量", "சாதன தரவு"),
         "rangkaian_lanjut" to listOf("WoL, DNS, Port", "WoL, DNS, Ports", "WoL、DNS、端口", "WoL, DNS, போர்ட்"),
