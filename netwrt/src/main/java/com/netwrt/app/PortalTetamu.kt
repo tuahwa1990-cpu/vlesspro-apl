@@ -41,6 +41,8 @@ fun namaTetamu(d: JSONObject): String {
     val n = d.optString("nama").let { if (it == "Tetamu") "" else it }
     return n.ifBlank { d.optString("model") }.ifBlank { d.optString("host") }.ifBlank { jenisTetamu(d.optString("jenis")) }
 }
+private fun bakiTeks(b: Int): String { val h = b / 86400; val j = b % 86400 / 3600; val m = b % 3600 / 60 + 1
+    return if (h > 0) "$h " + tx("hari", if (h > 1) "days" else "day") + (if (j > 0) " $j " + tx("jam", "h") else "") else if (j > 0) "$j " + tx("jam", "h") + " $m min" else "$m min" }
 private fun saizData(b: Long) = if (b >= 1073741824L) String.format("%.2f GB", b / 1073741824.0) else String.format(if (b < 10485760L) "%.1f MB" else "%.0f MB", b / 1048576.0)
 private fun tempohTeks(m: Int) = if (m % 1440 == 0) "${m / 1440} " + tx("hari", "day") + (if (m / 1440 > 1 && Bhs.kod != "ms") "s" else "") else "${m / 60} " + tx("jam", if (m == 60) "hour" else "hours")
 
@@ -142,7 +144,7 @@ fun PortalTetamu() {
             if (l.isEmpty()) Sub(tx("Tiada", "None"))
             l.forEach { d ->
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Peranti(d, if (d.optInt("baki") > 0) "  ·  " + (d.optInt("baki") / 60 + 1) + " min" else "  ·  " + tx("tanpa had", "no limit"))
+                    Peranti(d, if (d.optInt("baki") > 0) "  ·  " + bakiTeks(d.optInt("baki")) else "  ·  " + tx("selamanya", "forever"))
                     if (d.has("guna")) Sub((if (d.optBoolean("kuota_habis")) "📊 " + tx("Kuota habis", "Quota used up") + "  ·  " else "📶 ") + tx("Data hari ini: ", "Data today: ") + saizData(d.optLong("guna")))
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (d.optLong("tamat") > 0) {
