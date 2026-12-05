@@ -282,3 +282,86 @@ fun KemaskiniApl() {
         }
     }
 }
+
+// ---------------- Maklumat firmware (baca sahaja) ----------------
+@Composable
+fun MaklumatFw() {
+    var j by remember { mutableStateOf<JSONObject?>(null) }
+    LaunchedEffect(Unit) { val r = Api.skrip("fwinfo.sh"); if (r.optBoolean("ok")) j = r }
+    val x = j
+    Kad(tx("Maklumat firmware", "Firmware information"), ikon = "ℹ️") {
+        if (x == null) { Sub(t("memuatkan")); return@Kad }
+        Teks("NetWrt " + x.optString("netwrt"), 18, Tema.ok, true)
+        Sub(tx("Slot ", "Slot ") + x.optString("slot").uppercase() + tx(" berjalan", " running"))
+    }
+    if (x == null) return
+    val up = x.optLong("uptime")
+    Kad(tx("Sistem", "System"), ikon = "⚙️") {
+        Baris("Model", x.optString("model")); Baris("OpenWrt", x.optString("openwrt")); Baris("Platform", x.optString("sasaran"))
+        Baris("Kernel", x.optString("kernel")); Sub(x.optString("bina"))
+    }
+    Kad(tx("Modem 5G", "5G modem"), ikon = "📡") {
+        Baris(tx("Cip", "Chip"), x.optString("modem"))
+        Baris("Firmware", x.optString("modem_fw").ifBlank { tx("Tidak dapat dibaca", "Unreadable") })
+    }
+    Kad("WiFi", ikon = "📶") {
+        Baris(tx("Cip", "Chip"), x.optString("wifi_cip")); Baris(tx("Pemacu", "Driver"), x.optString("wifi_pemacu")); Baris("Firmware", x.optString("wifi_fw"))
+    }
+    Kad(tx("Storan dan masa", "Storage and uptime"), ikon = "💾") {
+        Baris("eMMC", saizB(x.optDouble("emmc_mb") * 1048576.0))
+        Baris(tx("Masa hidup", "Uptime"), (up / 86400).toString() + tx(" hari ", " d ") + (up % 86400 / 3600) + tx(" jam", " h"))
+        if (up > 2592000) Teks(tx("Modem sudah hidup lebih 30 hari. Mulakan semula sekali sekala.", "Modem has been up over 30 days. Restart it now and then."), 12, Tema.amaran)
+        Teks(tx("Buat Sandaran kritikal sebelum menukar firmware atau slot.", "Make a Critical backup before changing firmware or slot."), 12, Tema.amaran)
+    }
+}
+
+// ---------------- Sandaran kritikal (identiti dan kalibrasi) ----------------
+@Composable
+fun Kritikal() {
+    val ctx = LocalContext.current
+    var msg by remember { mutableStateOf("") }; var mj by remember { mutableStateOf(0) }
+    var sibuk by remember { mutableStateOf(false) }
+    var ada by remember { mutableStateOf(false) }; var waktu by remember { mutableStateOf(0L) }; var saiz by remember { mutableStateOf(0.0) }
+    var tanyaWifi by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    suspend fun muat(): Boolean {
+        val r = Api.skrip("kritikal.sh", "status")
+        if (r.optBoolean("ok")) { ada = r.optBoolean("ada"); waktu = r.optLong("waktu"); saiz = r.optDouble("saiz"); if (r.optBoolean("sibuk")) { msg = r.optString("tahap"); mj = 3 }; return r.optBoolean("sibuk") }
+        return false
+    }
+    LaunchedEffect(Unit) { if (muat()) { sibuk = true; while (muat()) delay(3000); sibuk = false; msg = tx("Sandaran kritikal siap.", "Critical backup is ready."); mj = 1 } }
+    val simpan = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/gzip")) { uri ->
+        if (uri != null) scope.launch {
+            sibuk = true; msg = tx("Memuat turun…", "Downloading…"); mj = 3
+            try {
+                val n = withContext(Dispatchers.IO) {
+                    val b = Ssh.runBytes("cat /data/netwrt-kritikal/kritikal.tgz", null, 240)
+                    if (b.size < 1000) throw Exception(tx("Tiada sandaran. Buat sandaran dahulu.", "No backup yet. Make one first."))
+                    ctx.contentResolver.openOutputStream(uri)?.use { it.write(b) }
+                    b.size
+                }
+                msg = tx("Disimpan", "Saved") + " (" + saizB(n.toDouble()) + "). " + tx("Simpan di tempat selamat, jangan kongsi.", "Keep it safe, do not share."); mj = 1
+            } catch (e: Exception) { msg = e.message ?: t("gagal"); mj = 2 }
+            sibuk = false
+        }
+    }
+    Kad(tx("Sandaran kritikal (identiti dan kalibrasi)", "Critical backup (identity and calibration)"), ikon = "🛡️") {
+        Sub(tx("Menyalin data yang tidak boleh diganti jika rosak: IMEI, MAC, kalibrasi radio 5G, data papan, sijil dan kalibrasi WiFi. Partition hanya dibaca. Fail mengandungi identiti peranti: simpan sendiri, jangan kongsi.", "Copies data that cannot be replaced if damaged: IMEI, MAC, 5G radio calibration, board data, certificates and WiFi calibration. Partitions are only read. The file contains device identity: keep it yourself, do not share."))
+        Baris(tx("Sandaran terakhir", "Last backup"), if (ada) tarikh(waktu) + " (" + saizB(saiz) + ")" else t("tiada"))
+        Btn(tx("Buat sandaran kritikal", "Make critical backup"), aktif = !sibuk) {
+            if (!Sesi.buka()) { msg = t("terkunci"); mj = 3 } else scope.launch {
+                sibuk = true; msg = t("memulakan"); mj = 3
+                val r = Api.skrip("kritikal.sh", "start")
+                if (!r.optBoolean("ok")) { msg = r.ralat(); mj = 2 } else { delay(3000); while (muat()) delay(3000); msg = tx("Sandaran kritikal siap. Tekan Muat turun.", "Critical backup ready. Tap Download."); mj = 1 }
+                sibuk = false
+            }
+        }
+        Btn(tx("Muat turun", "Download"), aktif = !sibuk && ada, sekunder = true) { simpan.launch("NetWrt-kritikal-AW1000-Ultra.tgz") }
+        Btn(tx("Pulihkan fail WiFi", "Restore WiFi files"), aktif = !sibuk && ada, sekunder = true) { tanyaWifi = true }
+        Mesej(msg, mj)
+    }
+    if (tanyaWifi) Sahkan(tx("Pulihkan fail WiFi", "Restore WiFi files"), tx("Hanya menulis semula fail tetapan dan kalibrasi WiFi, kemudian modem perlu dimulakan semula.", "Only rewrites the WiFi settings and calibration files; the modem then needs a restart."), {
+        tanyaWifi = false
+        scope.launch { val r = Api.skrip("kritikal.sh", "wifi", saat = 60); if (r.optBoolean("ok")) { msg = tx("Fail WiFi dipulihkan. Mulakan semula modem.", "WiFi files restored. Restart the modem."); mj = 1 } else { msg = r.ralat(); mj = 2 } }
+    }, { tanyaWifi = false })
+}
