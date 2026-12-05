@@ -44,7 +44,9 @@ fun VlessKad() {
     var d by remember { mutableStateOf<JSONObject?>(null) }
     var msg by remember { mutableStateOf("") }; var mj by remember { mutableStateOf(0) }
     val scope = rememberCoroutineScope()
-    suspend fun muat() { val r = Api.skrip("apl.sh", "vless_status"); if (r.optBoolean("ok")) d = r else { msg = r.ralat(); mj = 2 } }
+    var tamat by remember { mutableStateOf("") }
+    suspend fun muat() { val r = Api.skrip("apl.sh", "vless_status"); if (r.optBoolean("ok")) d = r else { msg = r.ralat(); mj = 2 }
+        val l = Api.skrip("vllic.sh"); if (l.optBoolean("ok")) tamat = l.optString("exp") }
     LaunchedEffect(Unit) { while (true) { muat(); delay(6000) } }
     fun act(a: String, tunggu: Long) { scope.launch { msg = t("memproses"); mj = 3; val r = Api.skrip("apl.sh", "vless_act", a); delay(tunggu); muat(); tm({ x, y -> msg = x; mj = y }, r, t("arahan_dihantar")) } }
     Kad("VLESS Pro", ikon = "🛡️") {
@@ -56,6 +58,7 @@ fun VlessKad() {
             Baris(t("mod"), x.optString("mod").ifBlank { "-" })
             val ls = x.optString("lesen")
             Baris(t("lesen_vless"), if (ls == "active") t("aktif") else t("belum_aktif"), if (ls == "active") Tema.ok else Tema.amaran)
+            if (ls == "active" && tamat.isNotEmpty()) Baris(tx("Tempoh lesen", "Licence period"), if (tamat == "0") tx("Seumur hidup", "Lifetime") else tx("Hingga ", "Until ") + tarikhLesen(tamat))
             Baris(t("id_peranti"), x.optString("id").ifBlank { "-" })
             Suis(t("auto_boot"), x.optBoolean("auto")) { v2 -> act(if (v2) "enable" else "disable", 1500) }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
