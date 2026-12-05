@@ -101,6 +101,10 @@ fun PortalTetamu() {
             Sub("🔒 " + tx("Peranti tetamu diasingkan antara satu sama lain (sentiasa aktif).", "Guest devices are isolated from each other (always on)."))
             if (x.has("had")) {
                 Suis(tx("Sekat torrent untuk tetamu (asas)", "Block torrents for guests (basic)"), x.optBoolean("torrent")) { v -> act("torrent", if (v) "1" else "0") }
+                if (x.has("hotspot")) {
+                    Suis(tx("Sekat perkongsian hotspot tetamu", "Block guest hotspot sharing"), x.optBoolean("hotspot")) { v -> act("hotspot", if (v) "1" else "0") }
+                    Sub("📵 " + tx("Telefon tetamu masih dapat internet, tetapi peranti lain yang bersambung ke hotspot telefon itu tidak dapat internet.", "The guest's phone still gets internet, but other devices connected to that phone's hotspot get no internet."))
+                }
                 Teks(tx("Had kelajuan setiap peranti tetamu", "Speed limit per guest device"), 13, Tema.pal.sub)
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(0, 2, 5, 10, 20, 50, 100).forEach { m -> val p = x.optInt("had") == m
