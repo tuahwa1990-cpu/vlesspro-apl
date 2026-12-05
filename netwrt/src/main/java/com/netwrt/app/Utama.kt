@@ -120,7 +120,7 @@ fun Utama() {
                 val st = lic.optString("state")
                 val h = lic.optLong("left") / 3600
                 when (st) {
-                    "licensed" -> Cip(if (lic.optString("exp", "0") != "0") t("berlesen_hingga") + " " + lic.optString("exp") else t("berlesen_hidup"), Tema.ok) { papan = "lesen" }
+                    "licensed" -> Cip(if (lic.optString("exp", "0") != "0") t("berlesen_hingga") + " " + tarikhLesen(lic.optString("exp")) else t("berlesen_hidup"), Tema.ok) { papan = "lesen" }
                     "trial" -> Cip(t("percubaan") + " " + (h / 24) + " " + t("hari") + " " + (h % 24) + " " + t("jam"), Tema.amaran) { papan = "lesen" }
                     else -> Cip(t("asas"), Tema.buruk) { papan = "lesen" }
                 }

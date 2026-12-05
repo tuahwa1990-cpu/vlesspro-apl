@@ -66,3 +66,7 @@ suspend fun cariModem(c: Context): List<String> = kotlinx.coroutines.withContext
     val pre = sendiri?.substringBeforeLast('.') ?: return@withContext emptyList()
     semak((1..254).map { "$pre.$it" }.filter { it != sendiri })
 }
+
+/** YYYYMMDD -> dd.MM.yyyy (tarikh tamat lesen). */
+fun tarikhLesen(exp: String): String =
+    if (exp.length == 8 && exp.all { it.isDigit() }) exp.substring(6, 8) + "." + exp.substring(4, 6) + "." + exp.substring(0, 4) else exp

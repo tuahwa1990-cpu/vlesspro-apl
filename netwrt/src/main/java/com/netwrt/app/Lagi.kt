@@ -329,7 +329,7 @@ private fun Lesen() {
                 if (tgl == null) Baris(tx("Tempoh", "Period"), tx("Seumur hidup", "Lifetime"), Tema.ok)
                 else {
                     val baki = Math.ceil((tgl.time + 86400000L - System.currentTimeMillis()) / 86400000.0).toInt().coerceAtLeast(0)
-                    Baris(tx("Tamat pada", "Expires on"), java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.US).format(tgl), if (baki <= 3) Tema.amaran else Tema.ok)
+                    Baris(tx("Tamat pada", "Expires on"), tarikhLesen(exp), if (baki <= 3) Tema.amaran else Tema.ok)
                     Baris(tx("Baki", "Remaining"), baki.toString() + tx(" hari", " days"), if (baki <= 3) Tema.amaran else Tema.ok)
                 }
             } else if (s == "trial") {
