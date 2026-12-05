@@ -132,11 +132,11 @@ fun Utama() {
             Jubin("🏓", if (pg == null) "-" else "%.0f ms".format(pg), "Ping", Color(0xFF34D399), Modifier.weight(1f)) { papan = "ping" }
             Jubin("🌡️", if (tp0 > 0) "%.0f°C".format(tp0) else "-", t("suhu"), Color(0xFFFB923C), Modifier.weight(1f)) { papan = "suhu" }
             Jubin("👥", x.a("clients").length().toString(), t("peranti"), Color(0xFF38BDF8), Modifier.weight(1f)) { papan = "peranti" }
-            Jubin("⏱️", if (up >= 86400) "${up / 86400} " + t("hari") else "${up / 3600} " + t("jam"), t("masa_hidup"), Color(0xFFA78BFA), Modifier.weight(1f)) { papan = "hidup" }
+            Jubin("⏱️", if (up >= 86400) "${up / 86400} " + (if (up / 86400 == 1L && Bhs.kod == "en") "day" else t("hari")) else "${up / 3600} " + t("jam"), t("masa_hidup"), Color(0xFFA78BFA), Modifier.weight(1f)) { papan = "hidup" }
         }
         Kad(tx("Kesihatan rangkaian", "Network health"), ikon = "💚", klik = { papan = "kesihatan" }) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Gelang(kes.skor / 100f, kes.skor.toString(), "/100", if (kes.skor >= 85) Tema.ok else if (kes.skor >= 60) Tema.amaran else Tema.buruk, 96)
+                Gelang(kes.skor / 100f, kes.skor.toString(), "/100", if (kes.skor >= 85) Tema.ok else if (kes.skor >= 60) Tema.amaran else Tema.buruk, 112)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Teks(labelKesihatan(kes.skor), 17, if (kes.skor >= 85) Tema.ok else if (kes.skor >= 60) Tema.amaran else Tema.buruk, true)
                     if (kes.sebab.isEmpty()) Sub(tx("Semua baik. Tiada tindakan diperlukan.", "All good. No action needed.")) else kes.sebab.take(2).forEach { Sub("• " + it.second) }

@@ -191,15 +191,15 @@ fun Gelang(pct: Float, tengah: String, bawah: String, warna: Color, saiz: Int = 
     val p = Tema.pal
     Box(Modifier.size(saiz.dp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
-            val w = 14.dp.toPx()
+            val w = (saiz * 0.09f).coerceIn(8f, 14f).dp.toPx()
             val tl = Offset(w, w); val sz = Size(size.width - 2 * w, size.height - 2 * w)
             drawArc(p.teks.copy(alpha = 0.1f), 135f, 270f, false, topLeft = tl, size = sz, style = Stroke(w, cap = StrokeCap.Round))
             drawArc(warna.copy(alpha = 0.22f), 135f, 270f * pct.coerceIn(0f, 1f), false, topLeft = tl, size = sz, style = Stroke(w + 10.dp.toPx(), cap = StrokeCap.Round))
             drawArc(warna, 135f, 270f * pct.coerceIn(0f, 1f), false, topLeft = tl, size = sz, style = Stroke(w, cap = StrokeCap.Round))
         }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Teks(tengah, 30, p.teks, true)
-            Sub(bawah)
+        Column(Modifier.padding((saiz * 0.2f).dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Teks(tengah, (saiz * 0.24f).toInt().coerceIn(16, 30), p.teks, true, tengah = true)
+            Teks(bawah, if (saiz < 130) 10 else 12, p.sub, false, tengah = true)
         }
     }
 }
