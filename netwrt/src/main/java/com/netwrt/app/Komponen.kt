@@ -153,15 +153,14 @@ fun Baris(a: String, b: String, warna: Color = Tema.pal.teks) {
 }
 
 @Composable
-fun Cip(t: String, warna: Color, klik: (() -> Unit)? = null) {
+fun Cip(t: String, warna: Color, titik: Boolean = true, klik: (() -> Unit)? = null) {
     val b = RoundedCornerShape(50)
     Row(
         Modifier.clip(b).background(warna.copy(alpha = 0.18f), b).border(1.dp, warna.copy(alpha = 0.4f), b)
             .then(if (klik != null) Modifier.clickable { klik() } else Modifier).padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(Modifier.size(8.dp).clip(CircleShape).background(warna))
-        Spacer(Modifier.size(7.dp))
+        if (titik) { Box(Modifier.size(8.dp).clip(CircleShape).background(warna)); Spacer(Modifier.size(7.dp)) }
         Teks(t, 12, Tema.pal.teks, true)
     }
 }

@@ -291,15 +291,22 @@ fun Tetamu() {
     Kad(t("tetamu"), ikon = "🎫") {
         Sub(tx("Wi-Fi berasingan untuk tetamu dengan masa tamat automatik. Imbas kod QR untuk sambung.", "Separate guest Wi-Fi with an automatic expiry. Scan the QR code to connect."))
         if (!on && perluReboot) Mesej(tx("Perlu reboot modem sekali untuk mengaktifkan Wi-Fi tetamu (hanya kali pertama).", "Reboot the modem once to activate guest Wi-Fi (first time only)."), 3)
-        if (on) Mesej(tx("Wi-Fi tetamu AKTIF", "Guest Wi-Fi ACTIVE") + if (left > 0) " · " + tx("tamat dalam ", "ends in ") + (left / 60 + 1) + " min" else "", 1)
+        if (on) Mesej(tx("Wi-Fi tetamu AKTIF", "Guest Wi-Fi ACTIVE") + if (left > 0) " · " + tx("tamat dalam ", "ends in ") + (if (left >= 86400) "${left / 86400} " + tx("hari ", "d ") else "") + (if (left >= 3600) "${left % 86400 / 3600} " + tx("jam ", "h ") else "") + "${left % 3600 / 60 + 1} min" else "", 1)
         Medan(ssid, { ssid = it }, "SSID"); Medan(kata, { kata = it }, tx("Kata laluan (8-63; kosong = tanpa kata laluan)", "Password (8-63; empty = no password)"))
-        Medan(min, { min = it.filter { c -> c.isDigit() }.take(4) }, tx("Tamat selepas (minit, 0 = tiada)", "Expires after (minutes, 0 = never)"), nombor = true)
+        Sub(tx("Tamat selepas (semua 0 = tiada had masa):", "Expires after (all 0 = no time limit):"))
+        val mn = min.toIntOrNull() ?: 0
+        fun setM(h: Int, j: Int, m: Int) { min = (h.coerceIn(0, 30) * 1440 + j.coerceIn(0, 23) * 60 + m.coerceIn(0, 59)).toString() }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Medan((mn / 1440).toString(), { v -> setM(v.filter { c -> c.isDigit() }.take(2).toIntOrNull() ?: 0, mn % 1440 / 60, mn % 60) }, tx("Hari", "Days"), Modifier.weight(1f), nombor = true)
+            Medan((mn % 1440 / 60).toString(), { v -> setM(mn / 1440, v.filter { c -> c.isDigit() }.take(2).toIntOrNull() ?: 0, mn % 60) }, tx("Jam", "Hours"), Modifier.weight(1f), nombor = true)
+            Medan((mn % 60).toString(), { v -> setM(mn / 1440, mn % 1440 / 60, v.filter { c -> c.isDigit() }.take(2).toIntOrNull() ?: 0) }, tx("Minit", "Minutes"), Modifier.weight(1f), nombor = true)
+        }
         Teks(tx("Kod tetamu berjangka masa", "Timed guest code"), 14, Tema.pal.teks, true)
         Sub(tx("Jana kata laluan rawak baharu dan hidupkan Wi-Fi tetamu untuk tempoh pilihan. Selepas tamat, Wi-Fi tetamu padam sendiri dan kod lama tidak sah.", "Generate a new random password and turn on guest Wi-Fi for a chosen period. When it ends, guest Wi-Fi turns off and the old code stops working."))
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             Sub(tx("Jana kod:", "Generate code:"))
             listOf(60 to "1 " + t("jam"), 180 to "3 " + t("jam"), 720 to "12 " + t("jam"), 1440 to "24 " + t("jam")).forEach { (m, n) ->
-                Cip("⚡ " + n, Tema.pal.ac) {
+                Cip("⚡ " + n, Tema.pal.ac, titik = false) {
                     if (!kunciLagi { a, b -> msg = a; mj = b }) scope.launch {
                         val aksara = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; val kod = (1..8).map { aksara[java.security.SecureRandom().nextInt(aksara.length)] }.joinToString("")
                         kata = kod; min = m.toString()
