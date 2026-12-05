@@ -32,6 +32,7 @@ fun Peranti() {
     var layari by remember { mutableStateOf<JSONObject?>(null) }
     var kw by remember { mutableStateOf<JSONObject?>(null) }
     var kwLama by remember { mutableStateOf(false) }
+    var sekatSah by remember { mutableStateOf<JSONObject?>(null) }
     val scope = rememberCoroutineScope()
     suspend fun muatKw() {
         val j = Api.skrip("kawal.sh", "list")
@@ -48,6 +49,14 @@ fun Peranti() {
     val p = pilih
     val kwMap = kw?.a("peranti")?.objs()?.associateBy { it.optString("mac") } ?: emptyMap()
     if (p != null) { Sunting(p, kwMap[p.optString("mac")], kwLama, { pilih = null }) { scope.launch { muat() } }; return }
+    sekatSah?.let { d ->
+        val nm = namaPeranti(d); val diri = d.optString("ip").isNotEmpty() && d.optString("ip") in ipSendiri()
+        Sahkan(tx("Sekat internet peranti?", "Block this device's internet?"),
+            (if (diri) tx("AMARAN: ini telefon yang anda sedang guna. Anda akan hilang internet; panel modem masih boleh dibuka untuk buka sekatan.\n\n", "WARNING: this is the phone you are using. You will lose internet; the modem panel stays reachable to unblock.\n\n") else "") +
+                nm + "\n" + d.optString("ip") + "  ·  " + d.optString("mac"),
+            ya = { sekatSah = null; scope.launch { val r = setPeranti(d, d.optString("nama"), 1); if (r.optBoolean("ok")) muat() else { msg = r.ralat(); mj = 2 } } },
+            tidak = { sekatSah = null })
+    }
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 12.dp)) {
         Hero {
             Teks("📱 " + t("peranti"), 24, Tema.pal.teks, true)
@@ -58,7 +67,7 @@ fun Peranti() {
         ModPantas(kw, kwLama) { muatKw() }
         senarai.forEach { d ->
             Kad(mod = Modifier, ikon = if (d.optBoolean("online")) "🟢" else "⚪") {
-                val nama = d.optString("nama").ifBlank { d.optString("host").let { if (it == "*" || it.isBlank()) t("tanpa_nama") else it } }
+                val nama = namaPeranti(d)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Teks(nama, 16, Tema.pal.teks, true)
                     Cip(if (d.optBoolean("online")) t("online") else t("offline"), if (d.optBoolean("online")) Tema.ok else Tema.pal.sub)
@@ -77,7 +86,7 @@ fun Peranti() {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Btn(t("urus"), sekunder = true) { if (!Sesi.buka()) { msg = t("terkunci"); mj = 3 } else pilih = d }
                     Btn(t(if (mod == 1) "buka_sekat" else "sekat_pantas"), sekunder = mod != 1) {
-                        if (!Sesi.buka()) { msg = t("terkunci"); mj = 3 } else scope.launch {
+                        if (!Sesi.buka()) { msg = t("terkunci"); mj = 3 } else if (mod != 1) sekatSah = d else scope.launch {
                             val r = Api.skrip("dev.sh", "set", d.optString("mac"), d.optString("nama").ifBlank { "-" }, (if (mod == 1) 0 else 1).toString(), d.optString("mula").ifBlank { "22:00" }, d.optString("tamat").ifBlank { "06:00" }, d.optString("hari").ifBlank { HARI.joinToString(" ") })
                             if (r.optBoolean("ok")) muat() else { msg = r.ralat(); mj = 2 }
                         }
@@ -91,7 +100,7 @@ fun Peranti() {
 
 @Composable
 private fun Sunting(d: JSONObject, k: JSONObject?, kwLama: Boolean, tutup: () -> Unit, siap: () -> Unit) {
-    var nama by remember { mutableStateOf(d.optString("nama")) }
+    var nama by remember { mutableStateOf(d.optString("nama").let { if (it == "-") "" else it }) }
     var mod by remember { mutableStateOf(d.optInt("mod")) }
     var mula by remember { mutableStateOf(d.optString("mula").ifBlank { "22:00" }) }
     var tamat by remember { mutableStateOf(d.optString("tamat").ifBlank { "06:00" }) }

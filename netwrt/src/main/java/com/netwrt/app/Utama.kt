@@ -307,9 +307,7 @@ fun Utama() {
                         if (kunciPerlu) Kunci() else {
                             baris.forEach { (a, b) -> Baris(a, b) }
                             if (papan == "peranti") {
-                                val cl = x.a("clients").objs()
-                                if (cl.isEmpty()) Sub(t("tiada_peranti"))
-                                cl.forEach { Baris(it.optString("name").let { n -> if (n == "*") t("tanpa_nama") else n }, it.optString("ip")); Sub(it.optString("mac")) }
+                                PerantiPantas()
                             }
                             if (baris.isEmpty() && papan != "peranti") Sub(t("tiada_data"))
                         }
