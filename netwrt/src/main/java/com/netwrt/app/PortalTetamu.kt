@@ -40,6 +40,7 @@ fun namaTetamu(d: JSONObject): String {
     val n = d.optString("nama").let { if (it == "Tetamu") "" else it }
     return n.ifBlank { d.optString("model") }.ifBlank { d.optString("host") }.ifBlank { jenisTetamu(d.optString("jenis")) }
 }
+private fun saizData(b: Long) = if (b >= 1073741824L) String.format("%.2f GB", b / 1073741824.0) else String.format(if (b < 10485760L) "%.1f MB" else "%.0f MB", b / 1048576.0)
 private fun tempohTeks(m: Int) = if (m % 1440 == 0) "${m / 1440} " + tx("hari", "day") + (if (m / 1440 > 1 && Bhs.kod != "ms") "s" else "") else "${m / 60} " + tx("jam", if (m == 60) "hour" else "hours")
 
 /** Portal Wi-Fi tetamu: setuju syarat, kelulusan pemilik, voucher, jadual, paparan portal. AW1000 dan AW1000 Ultra. */
@@ -98,6 +99,20 @@ fun PortalTetamu() {
                 Cip(tx("Kemas kini", "Update"), Tema.pal.ac, titik = false) { act("senarai") }
             }
             Sub("🔒 " + tx("Peranti tetamu diasingkan antara satu sama lain (sentiasa aktif).", "Guest devices are isolated from each other (always on)."))
+            if (x.has("had")) {
+                Suis(tx("Sekat torrent untuk tetamu (asas)", "Block torrents for guests (basic)"), x.optBoolean("torrent")) { v -> act("torrent", if (v) "1" else "0") }
+                Teks(tx("Had kelajuan setiap peranti tetamu", "Speed limit per guest device"), 13, Tema.pal.sub)
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(0, 2, 5, 10, 20, 50, 100).forEach { m -> val p = x.optInt("had") == m
+                        Cip((if (p) "✓ " else "") + if (m == 0) tx("Tiada had", "No limit") else "$m Mbps", if (p) Tema.pal.ac else Tema.pal.sub, titik = false) { if (!p) act("had", m.toString()) } }
+                }
+                if (x.optInt("had") > 0 && !x.optBoolean("had_ok")) Sub(tx("Had kelajuan sedang dipasang. Jika mesej ini kekal, pastikan Wi-Fi tetamu hidup.", "The speed limit is being applied. If this message stays, make sure guest Wi-Fi is on."))
+                Teks(tx("Kuota data sehari setiap tetamu", "Daily data quota per guest"), 13, Tema.pal.sub)
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(0 to tx("Tiada kuota", "No quota"), 500 to "500 MB", 1024 to "1 GB", 2048 to "2 GB", 5120 to "5 GB", 10240 to "10 GB").forEach { (m, n) -> val p = x.optInt("kuota") == m
+                        Cip((if (p) "✓ " else "") + n, if (p) Tema.pal.ac else Tema.pal.sub, titik = false) { if (!p) act("kuota", m.toString()) } }
+                }
+            }
             Teks(tx("Tempoh kelulusan", "Approval period"), 13, Tema.pal.sub)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 TEMPOH.forEach { (m, n) -> val p = x.optInt("minit") == m; Cip((if (p) "✓ " else "") + tx(n.first, n.second), if (p) Tema.pal.ac else Tema.pal.sub, titik = false) { if (!p) act("minit", m.toString()) } }
@@ -123,6 +138,7 @@ fun PortalTetamu() {
             l.forEach { d ->
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Peranti(d, if (d.optInt("baki") > 0) "  ·  " + (d.optInt("baki") / 60 + 1) + " min" else "  ·  " + tx("tanpa had", "no limit"))
+                    if (d.has("guna")) Sub((if (d.optBoolean("kuota_habis")) "📊 " + tx("Kuota habis", "Quota used up") + "  ·  " else "📶 ") + tx("Data hari ini: ", "Data today: ") + saizData(d.optLong("guna")))
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (d.optLong("tamat") > 0) {
                             Cip("+1 " + tx("jam", "hour"), Tema.pal.ac, titik = false) { act("tambah", d.optString("mac"), "60") }
