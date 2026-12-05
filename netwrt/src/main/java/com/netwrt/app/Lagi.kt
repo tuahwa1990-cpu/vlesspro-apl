@@ -127,7 +127,7 @@ fun Lagi(bahagian: String, pilih: (String) -> Unit) {
                 "lesen" -> Lesen()
                 "tema_bahasa" -> { TemaBahasa(); Keselamatan(); Tentang() }
                 "tindakan" -> { Tindakan(); Pemasang() }
-                "wifi_konfig" -> { WifiKonfig(); Tetamu(); PortalTetamu() }
+                "wifi_konfig" -> { WifiKonfig(); PerisaiWifi(); Tetamu(); PortalTetamu() }
                 "wifi_apn" -> WifiApn()
                 "data_peranti" -> DataPeranti()
                 "rangkaian_lanjut" -> RangkaianLanjut()

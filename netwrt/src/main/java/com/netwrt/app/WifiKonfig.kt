@@ -80,7 +80,7 @@ fun WifiKonfig() {
             }
             if (e == "none") Mesej(tx("Amaran: sesiapa dalam jangkauan boleh sambung tanpa kata laluan.", "Warning: anyone in range can connect without a password."), 3)
             if (e == "sae") Sub(tx("Sesetengah peranti lama tidak menyokong WPA3. Jika tidak dapat sambung, pilih WPA2/WPA3 campuran.", "Some older devices do not support WPA3. If they cannot connect, choose WPA2/WPA3 mixed."))
-            if (e != "none") Medan(k, { k = it }, tx("Kata laluan (8-63 aksara)", "Password (8-63 characters)"))
+            if (e != "none") { Medan(k, { k = it }, tx("Kata laluan (8-63 aksara)", "Password (8-63 characters)")); KekuatanKata(k) { k = janaKataKuat() } }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Btn(t("simpan"), aktif = !sibuk) {
                     if (!Sesi.buka()) { msg = t("terkunci"); mj = 3 }
