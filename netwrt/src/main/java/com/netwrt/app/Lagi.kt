@@ -33,9 +33,10 @@ import java.net.URL
 const val VER_APL = "1.2"
 
 val MENU = listOf(
-    "persediaan" to "✅", "vless" to "🛡️", "data_kuota" to "💾", "alat_pintar" to "🧰", "notifikasi" to "🔔", "sandar_pulih" to "💽",
-    "wifi_apn" to "📶", "data_peranti" to "📊", "rangkaian_lanjut" to "🧭", "tetamu" to "🎫", "diagnosis" to "🩺", "cari_isyarat" to "📡", "log_terminal" to "📜", "laporan" to "📝",
-    "akses_jauh" to "🌍", "baki_ussd" to "💳", "slot_ab" to "🔀", "kemaskini_panel" to "🔄", "lesen" to "🔑", "tema_bahasa" to "🎨", "tindakan" to "⚙️"
+    "lesen" to "🔑", "kemaskini_panel" to "🔄", "tema_bahasa" to "🎨",
+    "vless" to "🛡️", "persediaan" to "✅", "data_kuota" to "💾", "wifi_apn" to "📶", "sandar_pulih" to "💽", "alat_pintar" to "🧰",
+    "notifikasi" to "🔔", "data_peranti" to "📊", "baki_ussd" to "💳", "tetamu" to "🎫", "akses_jauh" to "🌍", "rangkaian_lanjut" to "🧭",
+    "diagnosis" to "🩺", "cari_isyarat" to "📡", "slot_ab" to "🔀", "log_terminal" to "📜", "laporan" to "📝", "tindakan" to "⚙️"
 )
 
 /** Menu mengikut model: AW1000 biasa tiada slot A/B tetapi ada Konfigurasi Modem. */
