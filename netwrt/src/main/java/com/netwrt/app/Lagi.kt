@@ -328,7 +328,8 @@ private fun Lesen() {
                 val tgl = if (exp.length == 8) try { java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).parse(exp) } catch (_: Exception) { null } else null
                 if (tgl == null) Baris(tx("Tempoh", "Period"), tx("Seumur hidup", "Lifetime"), Tema.ok)
                 else {
-                    val baki = Math.ceil((tgl.time + 86400000L - System.currentTimeMillis()) / 86400000.0).toInt().coerceAtLeast(0)
+                    val hari = java.util.Calendar.getInstance().also { it.set(java.util.Calendar.HOUR_OF_DAY, 0); it.set(java.util.Calendar.MINUTE, 0); it.set(java.util.Calendar.SECOND, 0); it.set(java.util.Calendar.MILLISECOND, 0) }
+                    val baki = Math.round((tgl.time - hari.timeInMillis) / 86400000.0).toInt().coerceAtLeast(0)
                     Baris(tx("Tamat pada", "Expires on"), tarikhLesen(exp), if (baki <= 3) Tema.amaran else Tema.ok)
                     Baris(tx("Baki", "Remaining"), baki.toString() + tx(" hari", " days"), if (baki <= 3) Tema.amaran else Tema.ok)
                 }
