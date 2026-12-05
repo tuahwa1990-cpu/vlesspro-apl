@@ -40,27 +40,56 @@ val MENU = listOf(
 )
 
 /** Menu mengikut model: AW1000 biasa tiada slot A/B tetapi ada Konfigurasi Modem. */
-fun menuKini(): List<Pair<String, String>> = MENU.filter { !(Sesi.biasa && it.first == "slot_ab") } + (if (Sesi.biasa) listOf("konfigurasi_modem" to "🧩") else listOf("info_modem" to "📟", "telefon" to "☎️"))
+fun menuAsal(): List<Pair<String, String>> = MENU.filter { !(Sesi.biasa && it.first == "slot_ab") } + (if (Sesi.biasa) listOf("konfigurasi_modem" to "🧩") else listOf("info_modem" to "📟", "telefon" to "☎️"))
+
+/** Susunan menu pilihan pengguna (disimpan); item baharu daripada kemas kini apl diletak di hujung. */
+fun menuKini(): List<Pair<String, String>> {
+    val asal = menuAsal()
+    val urut = Store.str("menu_urut").split(",").filter { it.isNotEmpty() }
+    if (urut.isEmpty()) return asal
+    val peta = asal.toMap()
+    val a = urut.filter { it in peta }.distinct().map { it to peta.getValue(it) }
+    return a + asal.filter { x -> a.none { it.first == x.first } }
+}
 
 fun namaMenu(id: String) = if (id == "vless") "VLESS Pro" else if (id == "akses_jauh") tx("Akses jauh", "Remote access") else if (id == "baki_ussd") tx("Semak baki", "Check balance") else t(id)
 
 @Composable
 fun MenuGrid(pilih: (String) -> Unit, semasa: String) {
-    menuKini().chunked(3).forEach { r ->
+    var ubah by remember { mutableStateOf(false) }
+    var dipilih by remember { mutableStateOf("") }
+    var senarai by remember { mutableStateOf(menuKini()) }
+    fun simpan(l: List<Pair<String, String>>) { senarai = l; Store.put("menu_urut", l.joinToString(",") { it.first }) }
+    Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Btn(if (ubah) tx("Siap", "Done") else tx("✏️ Susun menu", "✏️ Arrange menu"), sekunder = !ubah, mod = Modifier.weight(1f)) { ubah = !ubah; dipilih = "" }
+        if (ubah) Btn(tx("Set semula", "Reset"), sekunder = true, mod = Modifier.weight(1f)) { Store.buang("menu_urut"); senarai = menuAsal(); dipilih = "" }
+    }
+    if (ubah) Sub(if (dipilih.isEmpty()) tx("Ketik butang yang mahu dialih, kemudian ketik butang tempat ia hendak diletakkan.", "Tap the button to move, then tap where it should go.") else tx("Kini ketik butang tempat untuk meletakkannya.", "Now tap the spot to place it."))
+    senarai.chunked(3).forEach { r ->
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             r.forEach { (id, e) ->
                 val w = Tema.warnaIkon(e)
                 val b = androidx.compose.foundation.shape.RoundedCornerShape(18.dp)
+                val sel = id == semasa || id == dipilih
                 Column(
                     Modifier.weight(1f).height(96.dp).clip(b)
-                        .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(w.copy(alpha = if (id == semasa) 0.5f else 0.28f), w.copy(alpha = 0.08f))), b)
-                        .border(1.dp, w.copy(alpha = if (id == semasa) 0.9f else 0.4f), b)
-                        .clickable { pilih(id) }.padding(vertical = 6.dp, horizontal = 4.dp),
+                        .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(w.copy(alpha = if (sel) 0.5f else 0.28f), w.copy(alpha = 0.08f))), b)
+                        .border(if (id == dipilih) 2.dp else 1.dp, w.copy(alpha = if (sel) 0.9f else 0.4f), b)
+                        .clickable {
+                            if (!ubah) pilih(id)
+                            else if (dipilih.isEmpty()) dipilih = id
+                            else if (dipilih == id) dipilih = ""
+                            else {
+                                val l = senarai.toMutableList(); val d = l.indexOfFirst { it.first == dipilih }; val x = l.removeAt(d)
+                                l.add(l.indexOfFirst { it.first == id }.let { if (d < senarai.indexOfFirst { z -> z.first == id }) it + 1 else it }, x)
+                                simpan(l); dipilih = ""
+                            }
+                        }.padding(vertical = 6.dp, horizontal = 4.dp),
                     horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
                     androidx.compose.material3.Text(e, fontSize = 22.sp)
-                    Teks(namaMenu(id), 11, Tema.pal.teks, id == semasa, tengah = true)
+                    Teks(namaMenu(id), 11, Tema.pal.teks, sel, tengah = true)
                 }
             }
             repeat(3 - r.size) { androidx.compose.foundation.layout.Spacer(Modifier.weight(1f)) }
