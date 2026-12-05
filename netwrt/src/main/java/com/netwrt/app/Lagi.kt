@@ -316,6 +316,7 @@ private fun Lesen() {
     var msg by remember { mutableStateOf("") }; var mj by remember { mutableStateOf(0) }
     var tanya by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     suspend fun muat() { st = Api.skrip("licence.sh", "status"); id = withContext(Dispatchers.IO) { try { Ssh.run("/usr/libexec/netwrt/licence.sh id", null, 20).lineSequence().firstOrNull { it.isNotBlank() }?.trim() ?: "" } catch (_: Exception) { "" } }; Sesi.lesen = st?.optString("state") ?: "" }
     LaunchedEffect(Unit) { muat() }
     Kad(t("lesen"), ikon = "🔑") {
@@ -326,6 +327,11 @@ private fun Lesen() {
             val bhg = id.split("/")
             Teks((if (bhg.size > 1) "NetWrt  " else "") + bhg[0], 16, Tema.pal.teks, true)
             if (bhg.size > 1) Teks("VLESS Pro  " + bhg[1], 16, Tema.pal.teks, true)
+            fun salin(v: String) { (ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(android.content.ClipData.newPlainText("id", v)); msg = tx("ID disalin: ", "ID copied: ") + v; mj = 1 }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (bhg.size > 1) { Btn(tx("Salin ID NetWrt", "Copy NetWrt ID"), sekunder = true) { salin(bhg[0]) }; Btn(tx("Salin ID VLESS Pro", "Copy VLESS Pro ID"), sekunder = true) { salin(bhg[1]) } }
+                else Btn(tx("Salin ID", "Copy ID"), sekunder = true) { salin(bhg[0]) }
+            }
         }
         Medan(kunci, { kunci = it.trim() }, t("kunci_lesen"))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
