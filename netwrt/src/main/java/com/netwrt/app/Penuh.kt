@@ -292,7 +292,7 @@ fun MaklumatFw() {
     Kad(tx("Maklumat firmware", "Firmware information"), ikon = "ℹ️") {
         if (x == null) { Sub(t("memuatkan")); return@Kad }
         Teks("NetWrt " + x.optString("netwrt"), 18, Tema.ok, true)
-        Sub(tx("Slot ", "Slot ") + x.optString("slot").uppercase() + tx(" berjalan", " running"))
+        if (x.optString("slot").isNotBlank()) Sub("Slot " + x.optString("slot").uppercase() + tx(" berjalan", " running")) else Sub(x.optString("model"))
     }
     if (x == null) return
     val up = x.optLong("uptime")
@@ -308,7 +308,7 @@ fun MaklumatFw() {
         Baris(tx("Cip", "Chip"), x.optString("wifi_cip")); Baris(tx("Pemacu", "Driver"), x.optString("wifi_pemacu")); Baris("Firmware", x.optString("wifi_fw"))
     }
     Kad(tx("Storan dan masa", "Storage and uptime"), ikon = "💾") {
-        Baris("eMMC", saizB(x.optDouble("emmc_mb") * 1048576.0))
+        Baris(if (Sesi.biasa) "Flash NAND" else "eMMC", saizB(x.optDouble("emmc_mb") * 1048576.0))
         Baris(tx("Masa hidup", "Uptime"), (up / 86400).toString() + tx(" hari ", " d ") + (up % 86400 / 3600) + tx(" jam", " h"))
         if (up > 2592000) Teks(tx("Modem sudah hidup lebih 30 hari. Mulakan semula sekali sekala.", "Modem has been up over 30 days. Restart it now and then."), 12, Tema.amaran)
         Teks(tx("Buat Sandaran kritikal sebelum menukar firmware atau slot.", "Make a Critical backup before changing firmware or slot."), 12, Tema.amaran)
@@ -335,7 +335,7 @@ fun Kritikal() {
             sibuk = true; msg = tx("Memuat turun…", "Downloading…"); mj = 3
             try {
                 val n = withContext(Dispatchers.IO) {
-                    val b = Ssh.runBytes("cat /data/netwrt-kritikal/kritikal.tgz", null, 240)
+                    val b = Ssh.runBytes("cat " + (if (Sesi.biasa) "/etc/netwrt-data/kritikal/kritikal.tgz" else "/data/netwrt-kritikal/kritikal.tgz"), null, 240)
                     if (b.size < 1000) throw Exception(tx("Tiada sandaran. Buat sandaran dahulu.", "No backup yet. Make one first."))
                     ctx.contentResolver.openOutputStream(uri)?.use { it.write(b) }
                     b.size
@@ -356,8 +356,8 @@ fun Kritikal() {
                 sibuk = false
             }
         }
-        Btn(tx("Muat turun", "Download"), aktif = !sibuk && ada, sekunder = true) { simpan.launch("NetWrt-kritikal-AW1000-Ultra.tgz") }
-        Btn(tx("Pulihkan fail WiFi", "Restore WiFi files"), aktif = !sibuk && ada, sekunder = true) { tanyaWifi = true }
+        Btn(tx("Muat turun", "Download"), aktif = !sibuk && ada, sekunder = true) { simpan.launch(if (Sesi.biasa) "NetWrt-kritikal-AW1000.tgz" else "NetWrt-kritikal-AW1000-Ultra.tgz") }
+        if (!Sesi.biasa) Btn(tx("Pulihkan fail WiFi", "Restore WiFi files"), aktif = !sibuk && ada, sekunder = true) { tanyaWifi = true }
         Mesej(msg, mj)
     }
     if (tanyaWifi) Sahkan(tx("Pulihkan fail WiFi", "Restore WiFi files"), tx("Hanya menulis semula fail tetapan dan kalibrasi WiFi, kemudian modem perlu dimulakan semula.", "Only rewrites the WiFi settings and calibration files; the modem then needs a restart."), {
