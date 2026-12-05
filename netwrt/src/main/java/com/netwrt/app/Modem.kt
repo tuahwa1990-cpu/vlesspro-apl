@@ -63,23 +63,31 @@ object Kripto {
     } catch (_: Exception) { "" }
 }
 
-class MdmInfo(val nama: String, val ip: String, val kata: String)
+class MdmInfo(val nama: String, val ip: String, val kata: String, val id: String = "", val model: String = "")
 
 /** Senarai modem tersimpan (kata laluan disulitkan). */
 object Modem {
     fun senarai(): List<MdmInfo> = try {
         val a = JSONArray(Store.str("modem", "[]"))
-        (0 until a.length()).mapNotNull { i -> a.optJSONObject(i)?.let { MdmInfo(it.optString("n"), it.optString("i"), Kripto.buka(it.optString("k")).ifEmpty { Kripto.bukaLembut(it.optString("k2")) }) } }.filter { it.ip.isNotBlank() }
+        (0 until a.length()).mapNotNull { i -> a.optJSONObject(i)?.let { MdmInfo(it.optString("n"), it.optString("i"), Kripto.buka(it.optString("k")).ifEmpty { Kripto.bukaLembut(it.optString("k2")) }, it.optString("h"), it.optString("m")) } }.filter { it.ip.isNotBlank() }
     } catch (_: Exception) { listOf() }
 
     private fun tulis(l: List<MdmInfo>) {
         val a = JSONArray()
-        l.forEach { a.put(JSONObject().put("n", it.nama).put("i", it.ip).put("k", try { Kripto.sulit(it.kata) } catch (_: Exception) { "" }).put("k2", Kripto.sulitLembut(it.kata))) }
+        l.forEach { a.put(JSONObject().put("n", it.nama).put("i", it.ip).put("h", it.id).put("m", it.model).put("k", try { Kripto.sulit(it.kata) } catch (_: Exception) { "" }).put("k2", Kripto.sulitLembut(it.kata))) }
         Store.put("modem", a.toString())
     }
 
-    fun simpan(nama: String, ip: String, kata: String) { tulis(senarai().filter { it.ip != ip } + MdmInfo(nama, ip, kata)) }
-    fun buang(ip: String) { tulis(senarai().filter { it.ip != ip }) }
+    /** Simpan modem. Modem dikenal pasti oleh cap jari kunci hos, jadi beberapa modem dengan IP sama (cth 192.168.1.1) boleh disimpan. */
+    fun simpan(nama: String, ip: String, kata: String, id: String = "", model: String = "") {
+        val lama = senarai()
+        val baki = lama.filterNot { m -> (id.isNotEmpty() && m.id == id) || (m.id.isEmpty() && m.ip == ip && (id.isEmpty() || m.nama.equals(nama, true))) }
+        val idx = lama.indexOfFirst { m -> id.isNotEmpty() && m.id == id }
+        val baru = MdmInfo(nama, ip, kata, id, model)
+        tulis(if (idx >= 0) baki.toMutableList().apply { add(idx.coerceAtMost(size), baru) } else baki + baru)
+    }
+    fun buang(m: MdmInfo) { tulis(senarai().filterNot { it.nama == m.nama && it.ip == m.ip && it.id == m.id }) }
+    fun untukId(id: String): MdmInfo? = if (id.isEmpty()) null else senarai().firstOrNull { it.id == id }
 
     /** Nama modem yang pernah ditulis dan berjaya log masuk (kekal walaupun kata laluan tidak disimpan). */
     fun senaraiNama(): List<String> = try {

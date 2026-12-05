@@ -30,8 +30,9 @@ fun LogMasuk() {
     val ctx = LocalContext.current
     var senarai by remember { mutableStateOf(Modem.senarai()) }
     var ip by remember { mutableStateOf(gatewayIp(ctx) ?: "192.168.1.1") }
-    var nama by remember { mutableStateOf(Modem.namaUntuk(ip)) }
-    var namaAuto by remember { mutableStateOf(nama.isNotBlank()) }
+    var nama by remember { mutableStateOf("") }
+    var namaAuto by remember { mutableStateOf(false) }
+    var semasa by remember { mutableStateOf("") }
     var namaLama by remember { mutableStateOf(Modem.senaraiNama()) }
     var kata by remember { mutableStateOf("") }
     var ingat by remember { mutableStateOf(true) }
@@ -48,9 +49,10 @@ fun LogMasuk() {
         else if (!auto) { msg = t("modem_tak_dijumpai"); mj = 2 }
     }
     LaunchedEffect(Unit) { cari(true) }
-    LaunchedEffect(ip) { if (nama.isBlank() || namaAuto) { val x = Modem.namaUntuk(ip); if (x.isNotBlank()) { nama = x; namaAuto = true } } }
+    // kenal pasti modem yang sedang bersambung (tanpa log masuk), untuk penanda "Modem semasa"
+    LaunchedEffect(ip) { semasa = try { withContext(Dispatchers.IO) { Ssh.kenal(ip) } } catch (_: Exception) { "" } }
 
-    suspend fun cuba(n: String, i: String, k: String, simpan: Boolean) {
+    suspend fun cuba(n: String, i: String, k: String, simpan: Boolean, jangka: String = "") {
         sibuk = true; msg = t("menyambung"); mj = 3
         Ssh.tutup(); Ssh.host = i; Ssh.pass = k
         val r = try { withContext(Dispatchers.IO) { Ssh.run("ubus call system board; test -x /usr/libexec/netwrt/apl.sh -o -x /usr/libexec/netwrt/licence.sh && echo NETWRT_ADA", null, 20) } } catch (e: SalahKata) { "AUTH" } catch (e: Exception) { "ERR:" + (e.message ?: "") }
@@ -58,9 +60,19 @@ fun LogMasuk() {
         if (r == "AUTH") { msg = t("kata_salah"); mj = 2 }
         else if (r.startsWith("ERR:")) { msg = t("tiada_sambungan") + " " + r.drop(4); mj = 2 }
         else {
-            Modem.ingatNama(n, i); namaLama = Modem.senaraiNama()
-            if (simpan) { Modem.simpan(n.ifBlank { Modem.namaUntuk(i) }.ifBlank { i }, i, k); senarai = Modem.senarai() }
-            Store.put("ip_terakhir", i)
+            val id = Ssh.hostId
+            val model = Regex("\"model\":\\s*\"([^\"]+)\"").find(r)?.groupValues?.get(1) ?: ""
+            if (jangka.isNotEmpty() && id.isNotEmpty() && id != jangka) {
+                Ssh.tutup(); semasa = id
+                val lain = Modem.untukId(id)
+                msg = tx("Telefon sedang bersambung ke modem lain", "Your phone is connected to a different modem") + ": " + (lain?.nama ?: model.ifBlank { i }) +
+                    tx(". Tukar Wi-Fi ke modem yang betul, atau tekan Sambung pada modem itu.", ". Switch Wi-Fi to the right modem, or tap Connect on that modem."); mj = 3
+                return
+            }
+            val nm = n.trim().ifBlank { Modem.untukId(id)?.nama ?: "" }.ifBlank { model }.ifBlank { i }
+            Modem.ingatNama(nm, i); namaLama = Modem.senaraiNama()
+            if (simpan) { Modem.simpan(nm, i, k, id, model); senarai = Modem.senarai() }
+            Store.put("ip_terakhir", i); Store.put("id_terakhir", id); semasa = id
             Sesi.biasa = r.contains("AW1000", true) && !r.contains("Ultra", true)
             if (!r.contains("NETWRT_ADA")) { pasang = true; msg = t("belum_dipasang"); mj = 3 } else Sesi.masuk = true
         }
@@ -68,12 +80,12 @@ fun LogMasuk() {
 
     fun sambung(m: MdmInfo) {
         if (m.kata.isEmpty()) { nama = m.nama; ip = m.ip; namaAuto = false; msg = t("masuk_kata_semula"); mj = 3; return }
-        if (Store.bool("bio") && Bio.ada(ctx)) Bio.sahkan(ctx, t("bio_tajuk"), t("batal"), { scope.launch { cuba(m.nama, m.ip, m.kata, true) } }, { s -> if (s.isNotBlank()) { msg = s; mj = 2 } })
-        else scope.launch { cuba(m.nama, m.ip, m.kata, true) }
+        if (Store.bool("bio") && Bio.ada(ctx)) Bio.sahkan(ctx, t("bio_tajuk"), t("batal"), { scope.launch { cuba(m.nama, m.ip, m.kata, true, m.id) } }, { s -> if (s.isNotBlank()) { msg = s; mj = 2 } })
+        else scope.launch { cuba(m.nama, m.ip, m.kata, true, m.id) }
     }
 
     LaunchedEffect(Unit) {
-        if (Store.bool("bio") && Bio.ada(ctx)) { val m = senarai.firstOrNull { it.ip == Store.str("ip_terakhir") }; if (m != null) sambung(m) }
+        if (Store.bool("bio") && Bio.ada(ctx)) { val m = Modem.untukId(Store.str("id_terakhir")) ?: senarai.firstOrNull { it.ip == Store.str("ip_terakhir") }; if (m != null) sambung(m) }
     }
 
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = 24.dp)) {
@@ -82,11 +94,17 @@ fun LogMasuk() {
             Sub(t("log_info"))
         }
         if (senarai.isNotEmpty()) Kad(t("modem_saya"), ikon = "📡") {
-            senarai.forEach { m ->
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Column(Modifier.weight(1f)) { Teks(m.nama, 16, Tema.pal.teks, true); Sub(m.ip) }
-                    Btn(t("sambung"), aktif = !sibuk) { sambung(m) }
-                    Btn("✕", sekunder = true, aktif = !sibuk) { Modem.buang(m.ip); senarai = Modem.senarai() }
+            Sub(tx("Modem yang pernah log masuk dengan kata laluan disimpan. Tekan Sambung untuk masuk terus.", "Modems you have logged in to with a saved password. Tap Connect to go straight in."))
+            senarai.sortedBy { if (semasa.isNotEmpty() && it.id == semasa) 0 else 1 }.forEach { m ->
+                val ini = semasa.isNotEmpty() && m.id == semasa
+                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(Modifier.weight(1f)) {
+                        Teks(m.nama, 16, Tema.pal.teks, true)
+                        Sub(m.ip + if (m.model.isNotBlank() && m.model != m.nama) "  ·  " + m.model else "")
+                        if (ini) Cip("📶 " + tx("Modem semasa", "Current modem"), Tema.ok)
+                    }
+                    Btn(t("sambung"), aktif = !sibuk, sekunder = semasa.isNotEmpty() && !ini) { sambung(m) }
+                    Btn("✕", sekunder = true, aktif = !sibuk) { Modem.buang(m); senarai = Modem.senarai() }
                 }
             }
         }

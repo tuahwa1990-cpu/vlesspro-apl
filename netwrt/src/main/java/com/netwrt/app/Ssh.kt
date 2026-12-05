@@ -15,7 +15,25 @@ class SalahKata : Exception("Kata laluan salah")
 object Ssh {
     var host = ""
     var pass = ""
+    /** Cap jari kunci hos modem terakhir yang disambung (identiti unik modem walaupun IP sama). */
+    var hostId = ""
     private var sess: Session? = null
+
+    private fun cap(n: Session): String = try { n.hostKey?.getFingerPrint(JSch()) ?: "" } catch (_: Exception) { "" }
+
+    /** Kenal pasti modem pada alamat ini tanpa log masuk (cap jari kunci hos sahaja). */
+    fun kenal(h: String): String {
+        if (Demo.on) return ""
+        val n = JSch().getSession("root", h, 22)
+        n.setPassword("netwrt-semak")
+        n.setConfig("StrictHostKeyChecking", "no")
+        n.setConfig("PreferredAuthentications", "password")
+        n.setConfig("server_host_key", "ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,rsa-sha2-512,rsa-sha2-256,ssh-rsa")
+        try { n.connect(6000) } catch (_: Exception) {}
+        val c = cap(n)
+        try { n.disconnect() } catch (_: Exception) {}
+        return c
+    }
 
     private fun buat(h: String, kata: String): Session {
         val n = JSch().getSession("root", h, 22)
@@ -32,6 +50,7 @@ object Ssh {
         n.setConfig("mac.c2s", macs)
         try {
             n.connect(10000)
+            hostId = cap(n)
         } catch (e: com.jcraft.jsch.JSchException) {
             if ((e.message ?: "").contains("Auth fail", true) || (e.message ?: "").contains("auth cancel", true)) throw SalahKata()
             throw e
