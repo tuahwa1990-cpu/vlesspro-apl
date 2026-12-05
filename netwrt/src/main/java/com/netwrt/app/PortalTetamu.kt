@@ -48,8 +48,9 @@ fun PortalTetamu() {
         else {
             Suis(tx("Lulus automatik selepas tetamu bersetuju", "Approve automatically after the guest agrees"), x.optBoolean("auto")) { v -> act("auto", if (v) "1" else "0") }
             Suis(tx("Sekat laman lucah dan judi untuk tetamu", "Block adult and gambling sites for guests"), x.optBoolean("penapis")) { v -> act("penapis", if (v) "1" else "0") }
+            Suis(tx("Sekat iklan untuk tetamu (asas)", "Block ads for guests (basic)"), x.optBoolean("iklan")) { v -> act("iklan", if (v) "1" else "0"); if (v) { msg = tx("Muat turun senarai iklan bermula. Ia mengambil masa beberapa minit.", "Ad list download started. It takes a few minutes."); mj = 3 } }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Sub(tx("Senarai penapis: ", "Filter list: ") + x.optInt("senarai") + tx(" domain", " domains"))
+                Sub(tx("Senarai penapis: ", "Filter list: ") + x.optInt("senarai") + tx(" domain", " domains") + if (x.optBoolean("iklan")) tx(" · Iklan: ", " · Ads: ") + x.optInt("senarai_iklan") else "")
                 Cip(tx("Kemas kini", "Update"), Tema.pal.ac) { act("senarai") }
             }
             Teks(tx("Tempoh kelulusan", "Approval period"), 13, Tema.pal.sub)
@@ -61,7 +62,7 @@ fun PortalTetamu() {
             if (w.isEmpty()) Sub(tx("Tiada", "None"))
             w.forEach { d ->
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Teks("🛎️ " + d.optString("nama").ifBlank { "Tetamu" }, 14, Tema.pal.teks, true)
+                    Teks("🛎️ " + d.optString("nama").let { if (it.isBlank() || it == "Tetamu") tx("Tetamu", "Guest") else it }, 14, Tema.pal.teks, true)
                     Sub(d.optString("mac") + "  ·  " + d.optString("ip"))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Btn(tx("Luluskan", "Approve")) { act("lulus", d.optString("mac"), x.optInt("minit").toString()) }
@@ -75,7 +76,7 @@ fun PortalTetamu() {
             l.forEach { d ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Column(Modifier.weight(1f)) {
-                        Teks(d.optString("nama").ifBlank { "Tetamu" }, 14, Tema.pal.teks, true)
+                        Teks(d.optString("nama").let { if (it.isBlank() || it == "Tetamu") tx("Tetamu", "Guest") else it }, 14, Tema.pal.teks, true)
                         Sub(d.optString("mac") + (if (d.optInt("baki") > 0) "  ·  " + (d.optInt("baki") / 60 + 1) + " min" else "  ·  " + tx("tanpa had", "no limit")))
                     }
                     Btn(tx("Putuskan", "Disconnect"), sekunder = true) { act("putus", d.optString("mac")) }

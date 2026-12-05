@@ -275,7 +275,7 @@ fun LogTerminal() {
 @Composable
 fun Tetamu() {
     var on by remember { mutableStateOf(false) }
-    var ssid by remember { mutableStateOf("NetWrt-Tetamu") }
+    var ssid by remember { mutableStateOf(tx("NetWrt-Tetamu", "NetWrt-Guest")) }
     var kata by remember { mutableStateOf("") }
     var min by remember { mutableStateOf("60") }
     var left by remember { mutableStateOf(0) }
@@ -296,9 +296,10 @@ fun Tetamu() {
         Medan(min, { min = it.filter { c -> c.isDigit() }.take(4) }, tx("Tamat selepas (minit, 0 = tiada)", "Expires after (minutes, 0 = never)"), nombor = true)
         Teks(tx("Kod tetamu berjangka masa", "Timed guest code"), 14, Tema.pal.teks, true)
         Sub(tx("Jana kata laluan rawak baharu dan hidupkan Wi-Fi tetamu untuk tempoh pilihan. Selepas tamat, Wi-Fi tetamu padam sendiri dan kod lama tidak sah.", "Generate a new random password and turn on guest Wi-Fi for a chosen period. When it ends, guest Wi-Fi turns off and the old code stops working."))
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Sub(tx("Jana kod:", "Generate code:"))
             listOf(60 to "1 " + t("jam"), 180 to "3 " + t("jam"), 720 to "12 " + t("jam"), 1440 to "24 " + t("jam")).forEach { (m, n) ->
-                Btn(tx("Jana ", "Generate ") + n, sekunder = true) {
+                Cip("⚡ " + n, Tema.pal.ac) {
                     if (!kunciLagi { a, b -> msg = a; mj = b }) scope.launch {
                         val aksara = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; val kod = (1..8).map { aksara[java.security.SecureRandom().nextInt(aksara.length)] }.joinToString("")
                         kata = kod; min = m.toString()
