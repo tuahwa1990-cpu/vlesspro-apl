@@ -23,10 +23,9 @@ import org.json.JSONObject
 private val TEMPOH = listOf(60 to ("1 jam" to "1 hour"), 180 to ("3 jam" to "3 hours"), 720 to ("12 jam" to "12 hours"),
     1440 to ("1 hari" to "1 day"), 10080 to ("7 hari" to "7 days"), 0 to ("Tanpa had" to "No limit"))
 
-/** Portal Wi-Fi tetamu: setuju syarat, kelulusan pemilik, penapis lucah/judi. Buat masa ini untuk AW1000 biasa. */
+/** Portal Wi-Fi tetamu: setuju syarat, kelulusan pemilik, penapis lucah/judi. AW1000 dan AW1000 Ultra. */
 @Composable
 fun PortalTetamu() {
-    if (!Sesi.biasa) return
     var j by remember { mutableStateOf<JSONObject?>(null) }
     var msg by remember { mutableStateOf("") }
     var mj by remember { mutableStateOf(0) }

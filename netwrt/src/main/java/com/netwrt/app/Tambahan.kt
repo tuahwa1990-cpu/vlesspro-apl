@@ -253,16 +253,18 @@ fun Tetamu() {
     var kata by remember { mutableStateOf("") }
     var min by remember { mutableStateOf("60") }
     var left by remember { mutableStateOf(0) }
+    var perluReboot by remember { mutableStateOf(false) }
     var msg by remember { mutableStateOf("") }
     var mj by remember { mutableStateOf(0) }
     val scope = rememberCoroutineScope()
     suspend fun muat() {
         val j = Api.skrip("xtra.sh", "guest_get")
-        if (j.optBoolean("ok")) { on = j.optBoolean("on"); left = j.optInt("left"); if (j.optString("ssid").isNotBlank()) ssid = j.optString("ssid"); if (j.optString("key").isNotBlank()) kata = j.optString("key") }
+        if (j.optBoolean("ok")) { on = j.optBoolean("on"); perluReboot = j.optBoolean("reboot"); left = j.optInt("left"); if (j.optString("ssid").isNotBlank()) ssid = j.optString("ssid"); if (j.optString("key").isNotBlank()) kata = j.optString("key") }
     }
     LaunchedEffect(Unit) { muat() }
     Kad(t("tetamu"), ikon = "🎫") {
         Sub(tx("Wi-Fi berasingan untuk tetamu dengan masa tamat automatik. Imbas kod QR untuk sambung.", "Separate guest Wi-Fi with an automatic expiry. Scan the QR code to connect."))
+        if (!on && perluReboot) Mesej(tx("Perlu reboot modem sekali untuk mengaktifkan Wi-Fi tetamu (hanya kali pertama).", "Reboot the modem once to activate guest Wi-Fi (first time only)."), 3)
         if (on) Mesej(tx("Wi-Fi tetamu AKTIF", "Guest Wi-Fi ACTIVE") + if (left > 0) " · " + tx("tamat dalam ", "ends in ") + (left / 60 + 1) + " min" else "", 1)
         Medan(ssid, { ssid = it }, "SSID"); Medan(kata, { kata = it }, tx("Kata laluan (8-63; kosong = tanpa kata laluan)", "Password (8-63; empty = no password)"))
         Medan(min, { min = it.filter { c -> c.isDigit() }.take(4) }, tx("Tamat selepas (minit, 0 = tiada)", "Expires after (minutes, 0 = never)"), nombor = true)
