@@ -264,7 +264,7 @@ fun Tetamu() {
     Kad(t("tetamu"), ikon = "🎫") {
         Sub(tx("Wi-Fi berasingan untuk tetamu dengan masa tamat automatik. Imbas kod QR untuk sambung.", "Separate guest Wi-Fi with an automatic expiry. Scan the QR code to connect."))
         if (on) Mesej(tx("Wi-Fi tetamu AKTIF", "Guest Wi-Fi ACTIVE") + if (left > 0) " · " + tx("tamat dalam ", "ends in ") + (left / 60 + 1) + " min" else "", 1)
-        Medan(ssid, { ssid = it }, "SSID"); Medan(kata, { kata = it }, tx("Kata laluan (min 8)", "Password (min 8)"))
+        Medan(ssid, { ssid = it }, "SSID"); Medan(kata, { kata = it }, tx("Kata laluan (8-63; kosong = tanpa kata laluan)", "Password (8-63; empty = no password)"))
         Medan(min, { min = it.filter { c -> c.isDigit() }.take(4) }, tx("Tamat selepas (minit, 0 = tiada)", "Expires after (minutes, 0 = never)"), nombor = true)
         Teks(tx("Kod tetamu berjangka masa", "Timed guest code"), 14, Tema.pal.teks, true)
         Sub(tx("Jana kata laluan rawak baharu dan hidupkan Wi-Fi tetamu untuk tempoh pilihan. Selepas tamat, Wi-Fi tetamu padam sendiri dan kod lama tidak sah.", "Generate a new random password and turn on guest Wi-Fi for a chosen period. When it ends, guest Wi-Fi turns off and the old code stops working."))
@@ -280,11 +280,11 @@ fun Tetamu() {
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Btn(tx("Hidupkan", "Turn on")) { if (!kunciLagi { a, b -> msg = a; mj = b }) scope.launch { semuaOk({ a, b -> msg = a; mj = b }, Api.skrip("xtra.sh", "guest_set", "1", ssid, kata, min.ifBlank { "0" }), t("disimpan")); delay(1500); muat() } }
+            Btn(tx("Hidupkan", "Turn on")) { if (!kunciLagi { a, b -> msg = a; mj = b }) scope.launch { semuaOk({ a, b -> msg = a; mj = b }, Api.skrip("xtra.sh", "guest_set", "1", ssid, kata, min.ifBlank { "0" }), if (kata.isEmpty()) tx("Wi-Fi tetamu terbuka (tanpa kata laluan)", "Guest Wi-Fi open (no password)") else t("disimpan")); delay(1500); muat() } }
             Btn(tx("Matikan", "Turn off"), sekunder = true) { if (!kunciLagi { a, b -> msg = a; mj = b }) scope.launch { semuaOk({ a, b -> msg = a; mj = b }, Api.skrip("xtra.sh", "guest_set", "0"), t("disimpan")); delay(1500); muat() } }
         }
         Mesej(msg, mj)
-        if (on && kata.length >= 8) QrWifi(ssid, kata)
+        if (on && (kata.length >= 8 || kata.isEmpty())) QrWifi(ssid, kata)
     }
 }
 
