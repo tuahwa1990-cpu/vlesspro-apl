@@ -52,13 +52,15 @@ fun PerisaiWifi() {
     var msg by remember { mutableStateOf("") }; var mj by remember { mutableStateOf(0) }
     var pmfTanya by remember { mutableStateOf<Boolean?>(null) }
     val scope = rememberCoroutineScope()
-    suspend fun muat() { val r = Api.skrip("selamat.sh", "status"); if (r.optBoolean("ok")) j = r }
+    var tiada by remember { mutableStateOf(false) }
+    suspend fun muat() { val r = Api.skrip("selamat.sh", "status"); if (r.optBoolean("ok")) { j = r; tiada = false } else if (j == null) tiada = true }
     LaunchedEffect(Unit) { while (true) { muat(); delay(15000) } }
     fun act(vararg a: String) {
         if (!Sesi.buka()) { msg = t("terkunci"); mj = 3; return }
         scope.launch { msg = t("memproses"); mj = 3; val r = Api.skrip("selamat.sh", *a); if (r.optBoolean("ok")) { msg = t("disimpan"); mj = 1 } else { msg = r.ralat(); mj = 2 }; delay(800); muat() }
     }
     val fm = SimpleDateFormat("dd.MM HH:mm", Locale.getDefault())
+    if (tiada) return
     Kad(tx("Keselamatan Wi-Fi & panel", "Wi-Fi & panel security"), ikon = "🛡️") {
         Sub(tx("Lindungi Wi-Fi dan panel modem daripada dicuri atau digodam.", "Protect your Wi-Fi and modem panel from being stolen or hacked."))
         val x = j
