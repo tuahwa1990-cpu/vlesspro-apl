@@ -81,6 +81,7 @@ fun Peranti() {
                     Cip(if (d.optBoolean("online")) t("online") else t("offline"), if (d.optBoolean("online")) Tema.ok else Tema.pal.sub)
                 }
                 Sub(d.optString("mac") + "  ·  " + d.optString("ip"))
+                namaSambung(d.optString("sambung"))?.let { Sub(it) }
                 d.optString("kump").let { k -> Cip(namaKump(if (k == "k" || k == "t" || k == "b") k else ""), if (k == "k") Tema.ok else if (k == "b") Tema.amaran else Tema.pal.sub) }
                 val mod = d.optInt("mod")
                 kwMap[d.optString("mac")]?.let { k ->

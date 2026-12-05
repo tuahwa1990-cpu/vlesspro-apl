@@ -1,6 +1,8 @@
 package com.netwrt.app
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,6 +43,14 @@ suspend fun setPeranti(d: JSONObject, nama: String, mod: Int): JSONObject =
     Api.skrip("dev.sh", "set", d.optString("mac"), nama.trim().ifBlank { "-" }, mod.toString(),
         d.optString("mula").ifBlank { "22:00" }, d.optString("tamat").ifBlank { "06:00" },
         d.optString("hari").ifBlank { "mon tue wed thu fri sat sun" })
+
+/** Jenis sambungan peranti dari modem: 24, 5, t24, t5, lan, wifi. */
+fun namaSambung(j: String): String? = when (j) {
+    "24" -> "📶 Wi-Fi 2.4GHz"; "5" -> "📶 Wi-Fi 5GHz"; "6" -> "📶 Wi-Fi 6GHz"
+    "t24", "t5", "t6", "t" -> "🎫 " + tx("Wi-Fi Tetamu", "Guest Wi-Fi") + (if (j == "t24") " 2.4GHz" else if (j == "t5") " 5GHz" else "")
+    "lan" -> "🔌 " + tx("Kabel LAN", "LAN cable"); "wifi" -> "📶 Wi-Fi"
+    else -> null
+}
 
 fun namaKump(k: String): String = when (k) { "k" -> tx("Keluarga", "Family"); "t" -> tx("Tetamu", "Guest"); "b" -> tx("Baharu", "New"); else -> tx("Lain-lain", "Others") }
 fun urutKump(k: String): Int = when (k) { "k" -> 0; "t" -> 1; "b" -> 2; else -> 3 }
@@ -110,13 +120,14 @@ fun PerantiPantas() {
                 Teks(d.optString("ip").ifBlank { "-" }, 14, Tema.pal.teks, true)
             }
             Sub(mac)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                namaSambung(d.optString("sambung"))?.let { Cip(it, if (d.optString("sambung").startsWith("t")) Tema.amaran else Tema.pal.ac2) }
                 if (diri) Cip(tx("Telefon ini", "This phone"), Tema.pal.ac)
                 if (macRawak(mac) && nm == t("tanpa_nama")) Cip(tx("MAC rawak", "Random MAC"), Tema.pal.sub)
                 if (mod == 1) Cip(tx("Disekat", "Blocked"), Tema.buruk)
                 if (mod == 2) Cip(tx("Berjadual ", "Scheduled ") + d.optString("mula") + "–" + d.optString("tamat"), Tema.amaran)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (kp == "b") {
                     Cip("✓ " + tx("Luluskan: Keluarga", "Approve: Family"), Tema.ok) { if (!kunciP { a, b -> msg = a; mj = b }) scope.launch { val r = Api.skrip("dev.sh", "kump", mac, "k"); if (r.optBoolean("ok")) muat() else { msg = r.ralat(); mj = 2 } } }
                     Cip("✓ " + tx("Tetamu", "Guest"), Tema.pal.ac2) { if (!kunciP { a, b -> msg = a; mj = b }) scope.launch { val r = Api.skrip("dev.sh", "kump", mac, "t"); if (r.optBoolean("ok")) muat() else { msg = r.ralat(); mj = 2 } } }
