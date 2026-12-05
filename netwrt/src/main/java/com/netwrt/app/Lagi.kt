@@ -130,7 +130,7 @@ fun Lagi(bahagian: String, pilih: (String) -> Unit) {
                 "wifi_apn" -> WifiApn()
                 "data_peranti" -> DataPeranti()
                 "rangkaian_lanjut" -> RangkaianLanjut()
-                "tetamu" -> Tetamu()
+                "tetamu" -> { Tetamu(); PortalTetamu() }
                 "diagnosis" -> Diagnosis()
                 "cari_isyarat" -> CariIsyarat()
                 "log_terminal" -> LogTerminal()
