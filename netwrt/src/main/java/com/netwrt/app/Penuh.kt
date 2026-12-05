@@ -273,7 +273,7 @@ fun KemaskiniApl() {
                     if (android.os.Build.VERSION.SDK_INT >= 26 && !ctx.packageManager.canRequestPackageInstalls()) {
                         ctx.startActivity(Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + ctx.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                         msg = t("benarkan_pasang"); mj = 3
-                    } else { withContext(Dispatchers.IO) { pasangApk(ctx, base + "NetWrt-Apl-AW1000-Ultra.apk", b.optString("sha256")) }; msg = t("pasang_dibuka"); mj = 1 }
+                    } else { withContext(Dispatchers.IO) { pasangApk(ctx, base + "NetWrt-Apl-AW1000-dan-AW1000-Ultra.apk", b.optString("sha256")) }; msg = t("pasang_dibuka"); mj = 1 }
                 } catch (e: Exception) { msg = e.message ?: t("gagal"); mj = 2 }
                 sibuk = false
             }
