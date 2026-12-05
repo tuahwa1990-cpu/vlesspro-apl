@@ -277,7 +277,7 @@ fun Tetamu() {
     var on by remember { mutableStateOf(false) }
     var ssid by remember { mutableStateOf(tx("NetWrt-Tetamu", "NetWrt-Guest")) }
     var kata by remember { mutableStateOf("") }
-    var min by remember { mutableStateOf("60") }
+    var min by remember { mutableStateOf("") }
     var left by remember { mutableStateOf(0) }
     var perluReboot by remember { mutableStateOf(false) }
     var msg by remember { mutableStateOf("") }
@@ -295,11 +295,13 @@ fun Tetamu() {
         Medan(ssid, { ssid = it }, "SSID"); Medan(kata, { kata = it }, tx("Kata laluan (8-63; kosong = tanpa kata laluan)", "Password (8-63; empty = no password)"))
         Sub(tx("Tamat selepas (semua 0 = tiada had masa):", "Expires after (all 0 = no time limit):"))
         val mn = min.toIntOrNull() ?: 0
-        fun setM(h: Int, j: Int, m: Int) { min = (h.coerceIn(0, 30) * 1440 + j.coerceIn(0, 23) * 60 + m.coerceIn(0, 59)).toString() }
+        var hH by remember { mutableStateOf("") }; var hJ by remember { mutableStateOf("") }; var hM by remember { mutableStateOf("") }
+        fun setM() { min = ((hH.toIntOrNull() ?: 0).coerceIn(0, 30) * 1440 + (hJ.toIntOrNull() ?: 0).coerceIn(0, 23) * 60 + (hM.toIntOrNull() ?: 0).coerceIn(0, 59)).toString() }
+        LaunchedEffect(min) { if (min.isNotBlank() && min != "0" && hH.isEmpty() && hJ.isEmpty() && hM.isEmpty()) { val x = mn; if (x / 1440 > 0) hH = (x / 1440).toString(); if (x % 1440 / 60 > 0) hJ = (x % 1440 / 60).toString(); if (x % 60 > 0) hM = (x % 60).toString() } }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Medan((mn / 1440).toString(), { v -> setM(v.filter { c -> c.isDigit() }.take(2).toIntOrNull() ?: 0, mn % 1440 / 60, mn % 60) }, tx("Hari", "Days"), Modifier.weight(1f), nombor = true)
-            Medan((mn % 1440 / 60).toString(), { v -> setM(mn / 1440, v.filter { c -> c.isDigit() }.take(2).toIntOrNull() ?: 0, mn % 60) }, tx("Jam", "Hours"), Modifier.weight(1f), nombor = true)
-            Medan((mn % 60).toString(), { v -> setM(mn / 1440, mn % 1440 / 60, v.filter { c -> c.isDigit() }.take(2).toIntOrNull() ?: 0) }, tx("Minit", "Minutes"), Modifier.weight(1f), nombor = true)
+            Medan(hH, { v -> hH = v.filter { c -> c.isDigit() }.take(2); setM() }, tx("Hari", "Days"), Modifier.weight(1f), nombor = true)
+            Medan(hJ, { v -> hJ = v.filter { c -> c.isDigit() }.take(2); setM() }, tx("Jam", "Hours"), Modifier.weight(1f), nombor = true)
+            Medan(hM, { v -> hM = v.filter { c -> c.isDigit() }.take(2); setM() }, tx("Minit", "Minutes"), Modifier.weight(1f), nombor = true)
         }
         Teks(tx("Kod tetamu berjangka masa", "Timed guest code"), 14, Tema.pal.teks, true)
         Sub(tx("Jana kata laluan rawak baharu dan hidupkan Wi-Fi tetamu untuk tempoh pilihan. Selepas tamat, Wi-Fi tetamu padam sendiri dan kod lama tidak sah.", "Generate a new random password and turn on guest Wi-Fi for a chosen period. When it ends, guest Wi-Fi turns off and the old code stops working."))
@@ -309,7 +311,7 @@ fun Tetamu() {
                 Cip("⚡ " + n, Tema.pal.ac, titik = false) {
                     if (!kunciLagi { a, b -> msg = a; mj = b }) scope.launch {
                         val aksara = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; val kod = (1..8).map { aksara[java.security.SecureRandom().nextInt(aksara.length)] }.joinToString("")
-                        kata = kod; min = m.toString()
+                        kata = kod; min = m.toString(); hH = if (m >= 1440) (m / 1440).toString() else ""; hJ = if (m % 1440 / 60 > 0) (m % 1440 / 60).toString() else ""; hM = ""
                         semuaOk({ a, b -> msg = a; mj = b }, Api.skrip("xtra.sh", "guest_set", "1", ssid, kod, m.toString()), tx("Kod baharu: ", "New code: ") + kod); delay(1500); muat()
                     }
                 }
