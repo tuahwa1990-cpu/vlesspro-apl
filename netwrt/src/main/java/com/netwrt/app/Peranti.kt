@@ -33,6 +33,8 @@ fun Peranti() {
     var kw by remember { mutableStateOf<JSONObject?>(null) }
     var kwLama by remember { mutableStateOf(false) }
     var sekatSah by remember { mutableStateOf<JSONObject?>(null) }
+    var sekatSah2 by remember { mutableStateOf<JSONObject?>(null) }
+    var kelAktif by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     suspend fun muatKw() {
         val j = Api.skrip("kawal.sh", "list")
@@ -41,7 +43,7 @@ fun Peranti() {
     suspend fun muat() {
         muatKw()
         val j = Api.skrip("dev.sh", "list")
-        if (j.optBoolean("ok")) senarai = j.a("peranti").objs() else { msg = j.ralat(); mj = 2 }
+        if (j.optBoolean("ok")) { kelAktif = j.optBoolean("kel"); senarai = j.a("peranti").objs().sortedWith(compareBy({ urutKump(it.optString("kump")) }, { !it.optBoolean("online") })) } else { msg = j.ralat(); mj = 2 }
     }
     LaunchedEffect(Unit) { muat() }
     val lj = layari
@@ -54,8 +56,13 @@ fun Peranti() {
         Sahkan(tx("Sekat internet peranti?", "Block this device's internet?"),
             (if (diri) tx("AMARAN: ini telefon yang anda sedang guna. Anda akan hilang internet; panel modem masih boleh dibuka untuk buka sekatan.\n\n", "WARNING: this is the phone you are using. You will lose internet; the modem panel stays reachable to unblock.\n\n") else "") +
                 nm + "\n" + d.optString("ip") + "  ·  " + d.optString("mac"),
-            ya = { sekatSah = null; scope.launch { val r = setPeranti(d, d.optString("nama"), 1); if (r.optBoolean("ok")) muat() else { msg = r.ralat(); mj = 2 } } },
+            ya = { sekatSah = null; if (d.optString("kump") == "k") sekatSah2 = d else scope.launch { val r = setPeranti(d, d.optString("nama"), 1); if (r.optBoolean("ok")) muat() else { msg = r.ralat(); mj = 2 } } },
             tidak = { sekatSah = null })
+    }
+    sekatSah2?.let { d ->
+        Sahkan(tx("Peranti Keluarga", "Family device"), tx("Peranti ini dalam kumpulan Keluarga. Anda pasti mahu menyekatnya?", "This device is in the Family group. Are you sure you want to block it?") + "\n\n" + namaPeranti(d),
+            ya = { sekatSah2 = null; scope.launch { val r = setPeranti(d, d.optString("nama"), 1); if (r.optBoolean("ok")) muat() else { msg = r.ralat(); mj = 2 } } },
+            tidak = { sekatSah2 = null })
     }
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 12.dp)) {
         Hero {
@@ -65,6 +72,7 @@ fun Peranti() {
             Mesej(msg, mj)
         }
         ModPantas(kw, kwLama) { muatKw() }
+        KadKeluarga(kelAktif, senarai) { scope.launch { muat() } }
         senarai.forEach { d ->
             Kad(mod = Modifier, ikon = if (d.optBoolean("online")) "🟢" else "⚪") {
                 val nama = namaPeranti(d)
@@ -73,6 +81,7 @@ fun Peranti() {
                     Cip(if (d.optBoolean("online")) t("online") else t("offline"), if (d.optBoolean("online")) Tema.ok else Tema.pal.sub)
                 }
                 Sub(d.optString("mac") + "  ·  " + d.optString("ip"))
+                d.optString("kump").let { k -> Cip(namaKump(if (k == "k" || k == "t" || k == "b") k else ""), if (k == "k") Tema.ok else if (k == "b") Tema.amaran else Tema.pal.sub) }
                 val mod = d.optInt("mod")
                 kwMap[d.optString("mac")]?.let { k ->
                     val r = ArrayList<String>()
