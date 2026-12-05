@@ -23,8 +23,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
-private val TEMPOH = listOf(60 to ("1 jam" to "1 hour"), 180 to ("3 jam" to "3 hours"), 720 to ("12 jam" to "12 hours"),
-    1440 to ("1 hari" to "1 day"), 10080 to ("7 hari" to "7 days"), 0 to ("Tanpa had" to "No limit"))
+private val TEMPOH = listOf(60 to ("1 jam" to "1 hour"), 120 to ("2 jam" to "2 hours"), 180 to ("3 jam" to "3 hours"), 720 to ("12 jam" to "12 hours"),
+    1440 to ("1 hari" to "1 day"), 2880 to ("2 hari" to "2 days"), 10080 to ("7 hari" to "7 days"), 43200 to ("1 bulan" to "1 month"),
+    86400 to ("2 bulan" to "2 months"), 525600 to ("1 tahun" to "1 year"), 0 to ("Selamanya" to "Forever"))
 private val TEMPOH_V = listOf(60 to ("1 jam" to "1 hour"), 180 to ("3 jam" to "3 hours"), 720 to ("12 jam" to "12 hours"),
     1440 to ("1 hari" to "1 day"), 4320 to ("3 hari" to "3 days"), 10080 to ("7 hari" to "7 days"))
 
