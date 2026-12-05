@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -27,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -58,11 +60,35 @@ private fun kunciLagi(set: (String, Int) -> Unit): Boolean { if (Sesi.buka()) re
 fun QrWifi(ssid: String, kata: String) {
     fun e(s: String) = s.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace(":", "\\:").replace("\"", "\\\"")
     val teks = if (kata.isBlank()) "WIFI:T:nopass;S:${e(ssid)};;" else "WIFI:T:WPA;S:${e(ssid)};P:${e(kata)};;"
-    val m = remember(teks) { try { QRCodeWriter().encode(teks, BarcodeFormat.QR_CODE, 0, 0) } catch (_: Exception) { null } } ?: return
-    Box(Modifier.size(190.dp).background(Color.White).padding(8.dp)) {
-        Canvas(Modifier.size(174.dp)) {
-            val n = m.width; val s = size.width / n
-            for (y in 0 until n) for (x in 0 until n) if (m.get(x, y)) drawRect(Color.Black, Offset(x * s, y * s), Size(s + 0.6f, s + 0.6f))
+    val m = remember(teks) {
+        try {
+            val h = mapOf(com.google.zxing.EncodeHintType.MARGIN to 0, com.google.zxing.EncodeHintType.ERROR_CORRECTION to com.google.zxing.qrcode.decoder.ErrorCorrectionLevel.M)
+            QRCodeWriter().encode(teks, BarcodeFormat.QR_CODE, 0, 0, h)
+        } catch (_: Exception) { null }
+    } ?: return
+    val ungu = Color(0xFF5B21B6); val merah = Color(0xFFBE185D); val biru = Color(0xFF0E7490)
+    val bingkai = androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(0xFFEC4899), Color(0xFF8B5CF6), Color(0xFF22D3EE)))
+    Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Box(Modifier.size(136.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp)).background(bingkai).padding(4.dp)
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).background(Color.White).padding(9.dp)) {
+            Canvas(Modifier.fillMaxSize()) {
+                val n = m.width; val s = size.width / n
+                val warna = androidx.compose.ui.graphics.Brush.linearGradient(listOf(ungu, merah, biru), Offset.Zero, Offset(size.width, size.height))
+                fun dalamMata(x: Int, y: Int) = (x < 7 && y < 7) || (x >= n - 7 && y < 7) || (x < 7 && y >= n - 7)
+                for (y in 0 until n) for (x in 0 until n) if (m.get(x, y) && !dalamMata(x, y))
+                    drawRoundRect(warna, Offset(x * s, y * s), Size(s + 0.4f, s + 0.4f), androidx.compose.ui.geometry.CornerRadius(s * 0.2f))
+                listOf(0 to 0, n - 7 to 0, 0 to n - 7).forEach { (cx, cy) ->
+                    val o = Offset(cx * s, cy * s)
+                    drawRoundRect(ungu, o, Size(7 * s, 7 * s), androidx.compose.ui.geometry.CornerRadius(s * 0.6f))
+                    drawRoundRect(Color.White, Offset(o.x + s, o.y + s), Size(5 * s, 5 * s), androidx.compose.ui.geometry.CornerRadius(s * 0.42f))
+                    drawRoundRect(if (cx == 0 && cy == 0) merah else biru, Offset(o.x + 2 * s, o.y + 2 * s), Size(3 * s, 3 * s), androidx.compose.ui.geometry.CornerRadius(s * 0.3f))
+                }
+            }
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Teks("📶 " + ssid, 15, Tema.pal.teks, true)
+            Sub(if (kata.isBlank()) tx("🔓 Tanpa kata laluan", "🔓 No password") else "🔑 " + kata)
+            Sub(tx("Imbas dengan kamera telefon untuk terus sambung.", "Scan with a phone camera to connect."))
         }
     }
 }
